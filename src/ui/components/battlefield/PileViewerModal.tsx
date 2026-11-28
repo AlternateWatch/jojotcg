@@ -6,10 +6,11 @@ import { CardView } from '../cards/CardView';
 interface PileViewerModalProps {
   title: string;
   cardIds: string[];
+  foilCardIds?: readonly string[];
   onClose: () => void;
 }
 
-export function PileViewerModal({ title, cardIds, onClose }: PileViewerModalProps) {
+export function PileViewerModal({ title, cardIds, foilCardIds, onClose }: PileViewerModalProps) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -48,7 +49,14 @@ export function PileViewerModal({ title, cardIds, onClose }: PileViewerModalProp
             {cardIds.map((id, idx) => {
               const card = getCardById(id);
               if (!card) return null;
-              return <CardView key={`${id}-${idx}`} card={card} size="sm" />;
+              return (
+                <CardView
+                  key={`${id}-${idx}`}
+                  card={card}
+                  size="sm"
+                  foil={Boolean(foilCardIds?.includes(card.id))}
+                />
+              );
             })}
           </div>
         )}

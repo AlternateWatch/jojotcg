@@ -127,7 +127,14 @@ export function BattleModals({
             <div className="flex flex-wrap justify-center gap-3">
               {myPlayer.hand.map((cid, idx) => {
                 const c = getCardById(cid);
-                return c ? <CardView key={`${cid}-${idx}`} card={c} size="sm" /> : null;
+                return c ? (
+                  <CardView
+                    key={`${cid}-${idx}`}
+                    card={c}
+                    size="sm"
+                    foil={Boolean(myPlayer.foilCardIds?.includes(c.id))}
+                  />
+                ) : null;
               })}
             </div>
 
@@ -282,6 +289,7 @@ export function BattleModals({
                       key={`${cid}-${idx}`}
                       card={c}
                       size="sm"
+                      foil={Boolean(myPlayer.foilCardIds?.includes(c.id))}
                       selected={isSelectedActive || isSelectedBench}
                       highlighted={isSelectedActive || isSelectedBench || (setupActiveIdx === null && isReady)}
                       disabled={!canClick}

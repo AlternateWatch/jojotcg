@@ -83,6 +83,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     key={`${cardId}-${idx}`}
                     card={card}
                     size="sm"
+                    foil={Boolean(player.foilCardIds?.includes(card.id))}
                     highlighted
                     badgeText="DESCARTAR"
                     onClick={() =>
@@ -125,6 +126,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     <CardView
                       card={card}
                       size="md"
+                      foil={Boolean(player.foilCardIds?.includes(card.id))}
                       highlighted
                       badgeText={`${b.currentHp} HP`}
                       onClick={() =>
@@ -279,6 +281,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     key={`${cardId}-${idx}`}
                     card={card}
                     size="sm"
+                    foil={Boolean(player.foilCardIds?.includes(card.id))}
                     selected={isSelected}
                     badgeText={isSelected ? 'ELEGIDA' : undefined}
                     onClick={() => {
@@ -396,6 +399,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     key={b.instanceId}
                     card={card}
                     size="md"
+                    foil={Boolean(state.players[prompt.targetPlayerId].foilCardIds?.includes(card.id))}
                     highlighted
                     badgeText={`${b.currentHp} HP`}
                     onClick={() =>
@@ -467,6 +471,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     key={`${cardId}-${idx}`}
                     card={card}
                     size="sm"
+                    foil={Boolean(player.foilCardIds?.includes(card.id))}
                     highlighted
                     onClick={() =>
                       onRespond({ kind: 'RECOVER_ITEM_FROM_DISCARD', discardIndex: idx })
@@ -550,6 +555,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                       key={`${card.id}-${deckIdx}`}
                       card={card}
                       size="sm"
+                      foil={Boolean(player.foilCardIds?.includes(card.id))}
                       selected={isSelected}
                       highlighted={!isSelected && pickedIndices.length < maxSelectable}
                       badgeText={isSelected ? 'ELEGIDA' : undefined}
@@ -597,6 +603,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     key={`${cardId}-${idx}`}
                     card={card}
                     size="sm"
+                    foil={Boolean(player.foilCardIds?.includes(card.id))}
                     highlighted
                     badgeText="RECUPERAR"
                     onClick={() =>
@@ -647,6 +654,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                       <CardView
                         card={card}
                         size="md"
+                        foil={Boolean(player.foilCardIds?.includes(card.id))}
                         highlighted
                         badgeText={
                           prompt.coinFlipDamageAmount
@@ -693,6 +701,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     <CardView
                       card={card}
                       size="md"
+                      foil={Boolean(player.foilCardIds?.includes(card.id))}
                       highlighted
                       badgeText="A ACTIVO"
                       onClick={() =>
@@ -756,11 +765,16 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     (cardId, idx) => {
                       const card = getCardById(cardId);
                       if (!card) return null;
+                      const peekOwner =
+                        peekTarget === 'SELF'
+                          ? player
+                          : state.players[prompt.playerId === 'P1' ? 'P2' : 'P1'];
                       return (
                         <CardView
                           key={`${cardId}-${idx}`}
                           card={card}
                           size="sm"
+                          foil={Boolean(peekOwner.foilCardIds?.includes(card.id))}
                           badgeText={`#${idx + 1}`}
                         />
                       );
@@ -895,7 +909,12 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                             }}
                           >
                             {card && (
-                              <CardView card={card} size="md" showInspectButton={false} />
+                              <CardView
+                                card={card}
+                                size="md"
+                                showInspectButton={false}
+                                foil={Boolean(player.foilCardIds?.includes(card.id))}
+                              />
                             )}
                           </div>
                         </motion.div>
@@ -971,6 +990,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                     key={standId}
                     card={card}
                     size="sm"
+                    foil={Boolean(player.foilCardIds?.includes(card.id))}
                     highlighted
                     badgeText="INVOCAR"
                     onClick={() =>
@@ -1020,6 +1040,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                       <CardView
                         card={itemCard}
                         size="md"
+                        foil={Boolean(targetPlayer.foilCardIds?.includes(itemCard.id))}
                         highlighted
                         badgeText="DESCARTAR"
                         onClick={() =>

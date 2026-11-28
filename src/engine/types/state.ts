@@ -140,6 +140,8 @@ export interface PlayerState {
   koEnemyLastTurn?: boolean;
   /** Number of cards drawn during the current turn (Mannish Boy — Geniecillo) */
   cardsDrawnThisTurn?: number;
+  /** Card IDs that THIS player has equipped as Holographic/Foil for this match */
+  foilCardIds?: string[];
 }
 
 export type PromptContinuation =

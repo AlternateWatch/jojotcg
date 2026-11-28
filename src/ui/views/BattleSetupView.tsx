@@ -174,6 +174,8 @@ export function BattleSetupView() {
     const res = await onlineService.findPublicMatch(
       p1Name.trim() || 'Jugador',
       p1Deck.cardIds,
+      'CASUAL',
+      progression.equippedFoilCardIds ?? [],
     );
     setOnlineBusy(false);
     if (!res.ok) {
@@ -195,6 +197,7 @@ export function BattleSetupView() {
     const res = await onlineService.createPrivateRoom(
       p1Name.trim() || 'Jugador 1',
       p1Deck.cardIds,
+      progression.equippedFoilCardIds ?? [],
     );
     setOnlineBusy(false);
     if (!res.ok) {
@@ -217,6 +220,7 @@ export function BattleSetupView() {
       code,
       p1Name.trim() || 'Jugador 2',
       p1Deck.cardIds,
+      progression.equippedFoilCardIds ?? [],
     );
     setOnlineBusy(false);
     if (!res.ok) {

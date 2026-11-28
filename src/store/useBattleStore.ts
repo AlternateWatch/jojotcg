@@ -18,6 +18,7 @@ import {
 } from '../services/onlineService';
 import type { OpenPackOutcome } from '../services/progressionService';
 import type { CompetitiveMode } from '../services/competitiveService';
+import { useAppStore } from './useAppStore';
 import {
   extractAttackingPlayerId,
   extractCardPopups,
@@ -353,6 +354,7 @@ export const useBattleStore = create<BattleStoreState>((set, get) => ({
 
   startBattle: (config, _usePrivacyCurtain) => {
     const rng = createSystemRng();
+    const myFoilCardIds = useAppStore.getState().progression.equippedFoilCardIds ?? [];
     const state = createGame({
       p1Name: config.p1Name,
       p2Name: config.p2Name,
@@ -360,6 +362,8 @@ export const useBattleStore = create<BattleStoreState>((set, get) => ({
       p2Deck: config.p2DeckIds,
       p1IsAi: false,
       p2IsAi: config.mode === 'VS_AI',
+      p1FoilCardIds: myFoilCardIds,
+      p2FoilCardIds: [],
       p2GuaranteedOpeningCardId: config.p2GuaranteedOpeningCardId,
       initialLocationId: config.initialLocationId,
       firstPlayerId: config.firstPlayerId,
@@ -418,6 +422,8 @@ export const useBattleStore = create<BattleStoreState>((set, get) => ({
         p2Deck: room.p2.deckIds,
         p1IsAi: false,
         p2IsAi: false,
+        p1FoilCardIds: room.p1.foilCardIds ?? [],
+        p2FoilCardIds: room.p2.foilCardIds ?? [],
         firstPlayerId: room.firstPlayerId ?? 'P1',
         rng,
       });

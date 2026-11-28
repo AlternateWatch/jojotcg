@@ -158,7 +158,11 @@ export function BattleView() {
   const [codeCopied, setCodeCopied] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showCampaignPacks, setShowCampaignPacks] = useState(false);
-  const [pileModal, setPileModal] = useState<{ title: string; cardIds: string[] } | null>(null);
+  const [pileModal, setPileModal] = useState<{
+    title: string;
+    cardIds: string[];
+    foilCardIds?: string[];
+  } | null>(null);
   const [showThemePicker, setShowThemePicker] = useState(false);
   const tabletopControls = useAnimationControls();
 
@@ -1020,11 +1024,13 @@ export function BattleView() {
               deckCount={enemyPlayer.deck.length}
               prizeCount={enemyPlayer.prizeCards.length}
               discardIds={enemyPlayer.discard}
+              foilCardIds={enemyPlayer.foilCardIds}
               label={enemyPlayer.name}
               onOpenDiscard={() =>
                 setPileModal({
                   title: `Descartes — ${enemyPlayer.name}`,
                   cardIds: enemyPlayer.discard,
+                  foilCardIds: enemyPlayer.foilCardIds,
                 })
               }
             />
@@ -1110,7 +1116,11 @@ export function BattleView() {
                           whileHover={{ scale: 1.35, y: 14, zIndex: 50 }}
                           className="relative"
                         >
-                          <CardView card={c} size="xs" />
+                          <CardView
+                            card={c}
+                            size="xs"
+                            foil={Boolean(enemyPlayer.foilCardIds?.includes(c.id))}
+                          />
                         </motion.div>
                       ) : null;
                     })}
@@ -1124,7 +1134,11 @@ export function BattleView() {
                         const c = getCardById(cid);
                         return c ? (
                           <div key={`${cid}-${i}`} style={{ marginLeft: i === 0 ? 0 : -18 }}>
-                            <CardView card={c} size="xs" />
+                            <CardView
+                              card={c}
+                              size="xs"
+                              foil={Boolean(enemyPlayer.foilCardIds?.includes(c.id))}
+                            />
                           </div>
                         ) : null;
                       }
@@ -1167,7 +1181,17 @@ export function BattleView() {
                     >
                       <div className="relative flex h-[74px] w-[104px] shrink-0 items-center justify-center overflow-visible">
                         <div className="-rotate-90 transition-transform duration-150 group-hover:scale-105">
-                          <CardView card={locCard} size="xs" showInspectButton={false} />
+                          <CardView
+                            card={locCard}
+                            size="xs"
+                            showInspectButton={false}
+                            foil={Boolean(
+                              gameState.activeLocation.playedBy !== 'CAMPAIGN' &&
+                                gameState.players[
+                                  gameState.activeLocation.playedBy
+                                ].foilCardIds?.includes(locCard.id),
+                            )}
+                          />
                         </div>
                       </div>
                       <div className="max-w-[165px] pr-0.5">
@@ -1451,11 +1475,13 @@ export function BattleView() {
               deckCount={myPlayer.deck.length}
               prizeCount={myPlayer.prizeCards.length}
               discardIds={myPlayer.discard}
+              foilCardIds={myPlayer.foilCardIds}
               label={myPlayer.name}
               onOpenDiscard={() =>
                 setPileModal({
                   title: `Descartes — ${myPlayer.name}`,
                   cardIds: myPlayer.discard,
+                  foilCardIds: myPlayer.foilCardIds,
                 })
               }
             />
@@ -1529,6 +1555,7 @@ export function BattleView() {
                   <CardView
                     card={card}
                     size="sm"
+                    foil={Boolean(myPlayer.foilCardIds?.includes(card.id))}
                     selected={isSelected}
                     highlighted={
                       Boolean(
@@ -1686,6 +1713,7 @@ export function BattleView() {
             key={pileModal.title}
             title={pileModal.title}
             cardIds={pileModal.cardIds}
+            foilCardIds={pileModal.foilCardIds}
             onClose={() => setPileModal(null)}
           />
         )}

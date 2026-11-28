@@ -260,8 +260,20 @@ function serializeOnlineRoom(room, role) {
     role,
     status: room.status,
     isPrivate: room.isPrivate,
-    p1: room.p1 ? { name: room.p1.name, deckIds: room.p1.deckIds } : null,
-    p2: room.p2 ? { name: room.p2.name, deckIds: room.p2.deckIds } : null,
+    p1: room.p1
+      ? {
+          name: room.p1.name,
+          deckIds: room.p1.deckIds,
+          foilCardIds: Array.isArray(room.p1.foilCardIds) ? room.p1.foilCardIds : [],
+        }
+      : null,
+    p2: room.p2
+      ? {
+          name: room.p2.name,
+          deckIds: room.p2.deckIds,
+          foilCardIds: Array.isArray(room.p2.foilCardIds) ? room.p2.foilCardIds : [],
+        }
+      : null,
     firstPlayerId: room.firstPlayerId,
     gameState: room.gameState,
     lastEvents: room.lastEvents,
@@ -279,6 +291,9 @@ async function handleApiRequest(req, res, pathname) {
       const playerToken = String(body.playerToken || '').trim();
       const playerName = String(body.playerName || 'Jugador').trim().slice(0, 24) || 'Jugador';
       const deckIds = Array.isArray(body.deckIds) ? body.deckIds : [];
+      const foilCardIds = Array.isArray(body.foilCardIds)
+        ? body.foilCardIds.filter((id) => typeof id === 'string')
+        : [];
       const isCompetitive = body.queue === 'COMPETITIVE';
       const targetQueue = isCompetitive ? competitiveMatchmakingQueue : matchmakingQueue;
 
@@ -303,7 +318,7 @@ async function handleApiRequest(req, res, pathname) {
         const queuedCode = targetQueue.shift();
         const room = onlineRooms.get(queuedCode);
         if (room && room.status === 'WAITING' && room.p1.token !== playerToken) {
-          room.p2 = { token: playerToken, name: playerName, deckIds };
+          room.p2 = { token: playerToken, name: playerName, deckIds, foilCardIds };
           room.status = 'PLAYING';
           room.firstPlayerId = Math.random() < 0.5 ? 'P1' : 'P2';
           room.version += 1;
@@ -321,7 +336,7 @@ async function handleApiRequest(req, res, pathname) {
         isPrivate: false,
         isCompetitive,
         status: 'WAITING',
-        p1: { token: playerToken, name: playerName, deckIds },
+        p1: { token: playerToken, name: playerName, deckIds, foilCardIds },
         p2: null,
         firstPlayerId: 'P1',
         gameState: null,
@@ -343,6 +358,9 @@ async function handleApiRequest(req, res, pathname) {
       const playerToken = String(body.playerToken || '').trim();
       const playerName = String(body.playerName || 'Jugador 1').trim().slice(0, 24) || 'Jugador 1';
       const deckIds = Array.isArray(body.deckIds) ? body.deckIds : [];
+      const foilCardIds = Array.isArray(body.foilCardIds)
+        ? body.foilCardIds.filter((id) => typeof id === 'string')
+        : [];
 
       if (!playerToken || deckIds.length === 0) {
         sendJson(res, 400, { error: 'Token de jugador y mazo requeridos.' });
@@ -354,7 +372,7 @@ async function handleApiRequest(req, res, pathname) {
         code,
         isPrivate: true,
         status: 'WAITING',
-        p1: { token: playerToken, name: playerName, deckIds },
+        p1: { token: playerToken, name: playerName, deckIds, foilCardIds },
         p2: null,
         firstPlayerId: Math.random() < 0.5 ? 'P1' : 'P2',
         gameState: null,
@@ -376,6 +394,9 @@ async function handleApiRequest(req, res, pathname) {
       const playerToken = String(body.playerToken || '').trim();
       const playerName = String(body.playerName || 'Jugador 2').trim().slice(0, 24) || 'Jugador 2';
       const deckIds = Array.isArray(body.deckIds) ? body.deckIds : [];
+      const foilCardIds = Array.isArray(body.foilCardIds)
+        ? body.foilCardIds.filter((id) => typeof id === 'string')
+        : [];
 
       const room = onlineRooms.get(code);
       if (!room) {
@@ -397,7 +418,7 @@ async function handleApiRequest(req, res, pathname) {
       const qIdx = matchmakingQueue.indexOf(code);
       if (qIdx !== -1) matchmakingQueue.splice(qIdx, 1);
 
-      room.p2 = { token: playerToken, name: playerName, deckIds };
+      room.p2 = { token: playerToken, name: playerName, deckIds, foilCardIds };
       room.status = 'PLAYING';
       room.version += 1;
       room.updatedAt = Date.now();

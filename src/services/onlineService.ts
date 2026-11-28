@@ -14,6 +14,7 @@ export interface OnlineChatMessage {
 export interface OnlinePlayerInfo {
   name: string;
   deckIds: string[];
+  foilCardIds?: string[];
 }
 
 export interface OnlineRoomSnapshot {
@@ -59,6 +60,7 @@ export const onlineService = {
     playerName: string,
     deckIds: string[],
     queue: 'CASUAL' | 'COMPETITIVE' = 'CASUAL',
+    foilCardIds: string[] = [],
   ): Promise<{ ok: true; room: OnlineRoomSnapshot } | { ok: false; error: string }> {
     try {
       const res = await fetch('/api/online/find-match', {
@@ -68,6 +70,7 @@ export const onlineService = {
           playerToken: getOnlinePlayerToken(),
           playerName,
           deckIds,
+          foilCardIds,
           queue,
         }),
       });
@@ -84,6 +87,7 @@ export const onlineService = {
   async createPrivateRoom(
     playerName: string,
     deckIds: string[],
+    foilCardIds: string[] = [],
   ): Promise<{ ok: true; room: OnlineRoomSnapshot } | { ok: false; error: string }> {
     try {
       const res = await fetch('/api/online/create-private', {
@@ -93,6 +97,7 @@ export const onlineService = {
           playerToken: getOnlinePlayerToken(),
           playerName,
           deckIds,
+          foilCardIds,
         }),
       });
       const json = (await res.json()) as OnlineRoomSnapshot & { error?: string };
@@ -109,6 +114,7 @@ export const onlineService = {
     roomCode: string,
     playerName: string,
     deckIds: string[],
+    foilCardIds: string[] = [],
   ): Promise<{ ok: true; room: OnlineRoomSnapshot } | { ok: false; error: string }> {
     try {
       const res = await fetch('/api/online/join-private', {
@@ -119,6 +125,7 @@ export const onlineService = {
           playerToken: getOnlinePlayerToken(),
           playerName,
           deckIds,
+          foilCardIds,
         }),
       });
       const json = (await res.json()) as OnlineRoomSnapshot & { error?: string };

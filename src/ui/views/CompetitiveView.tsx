@@ -219,6 +219,7 @@ export function CompetitiveView() {
       playerName,
       [...selectedDeck.cardIds],
       'COMPETITIVE',
+      progression.equippedFoilCardIds ?? [],
     );
     if (!res.ok) {
       refundCoins(fee);

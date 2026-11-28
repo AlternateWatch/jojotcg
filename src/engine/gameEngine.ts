@@ -58,6 +58,9 @@ export interface CreateGameOptions {
   p2IsAi?: boolean;
   p1GuaranteedOpeningCardId?: string;
   p2GuaranteedOpeningCardId?: string;
+  /** Equipped Holographic/Foil card IDs for P1 and P2 respectively */
+  p1FoilCardIds?: readonly string[];
+  p2FoilCardIds?: readonly string[];
   /** Optional Location card pre-placed in the active Location zone at battle start (e.g. Campaign) */
   initialLocationId?: string;
   firstPlayerId?: PlayerId;
@@ -200,6 +203,7 @@ function createPlayerState(
   prizeCardCount: number,
   rng: RngProvider,
   guaranteedOpeningCardId?: string,
+  foilCardIds?: readonly string[],
 ): PlayerState {
   const shuffled = rng.shuffle(deckIds);
   const { prizeCards, remainingDeck } = extractPrizeCardsSafely(
@@ -236,6 +240,7 @@ function createPlayerState(
     permanentWaterAttackBonus: 0,
     handRevealedToOpponent: false,
     guaranteedOpeningCardId,
+    foilCardIds: foilCardIds ? Array.from(new Set(foilCardIds)) : [],
   };
 }
 
@@ -253,6 +258,7 @@ export function createGame(options: CreateGameOptions): GameState {
     rules.prizeCardCount,
     rng,
     options.p1GuaranteedOpeningCardId,
+    options.p1FoilCardIds,
   );
   const p2 = createPlayerState(
     'P2',
@@ -263,6 +269,7 @@ export function createGame(options: CreateGameOptions): GameState {
     rules.prizeCardCount,
     rng,
     options.p2GuaranteedOpeningCardId,
+    options.p2FoilCardIds,
   );
 
   const initialLocation = options.initialLocationId

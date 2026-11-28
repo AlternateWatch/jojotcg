@@ -54,6 +54,7 @@ export function CharacterSlot({
     ? getEffectiveStandProfile(character.attachedStand)
     : null;
   const standCard = standProfile ? getCardById(standProfile.currentCardId) : undefined;
+  const ownerFoilIds = state.players[ownerId].foilCardIds;
 
   const maxHp = computeEffectiveMaxHp(state, ownerId, character);
   const hpPercent = Math.min(100, Math.round((character.currentHp / maxHp) * 100));
@@ -151,6 +152,7 @@ export function CharacterSlot({
             card={charCard}
             size={zone === 'ACTIVE' ? 'md' : 'sm'}
             highlighted={isTargetable}
+            foil={Boolean(ownerFoilIds?.includes(charCard.id))}
           />
 
           {/* Anime Impact Slash + Shockwave Ring + Hit Flash directly on target card */}
@@ -280,6 +282,7 @@ export function CharacterSlot({
               card={standCard}
               size={zone === 'ACTIVE' ? 'sm' : 'xs'}
               badgeText={zone === 'ACTIVE' ? 'STAND' : 'BANCA'}
+              foil={Boolean(ownerFoilIds?.includes(standCard.id))}
             />
             {character.attachedStand &&
               (character.attachedStand.permanentDamageBonus > 0 ||
