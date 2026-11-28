@@ -63,6 +63,7 @@ export type AppScreen =
   | 'BATTLE'
   | 'COLLECTION'
   | 'DECK_BUILDER'
+  | 'COMMUNITY_DECKS'
   | 'SHOP'
   | 'MILESTONES';
 

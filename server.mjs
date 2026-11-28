@@ -79,6 +79,9 @@ setInterval(cleanupStaleRooms, 60 * 1000).unref?.();
 const memoryDailyScores = new Map();
 // In-memory fallback for Competitive Weekly Rankings (key: `${weekKey}:${mode}` -> Map<username, entry>)
 const memoryCompetitiveScores = new Map();
+// In-memory fallback for Community Decks when MySQL is unavailable
+let memoryCommunityDeckSeq = 1;
+const memoryCommunityDecks = [];
 
 async function initDatabase() {
   try {
@@ -133,6 +136,22 @@ async function initDatabase() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         UNIQUE KEY uq_comp_week_mode_user (week_key, mode, username),
         INDEX idx_comp_rank (week_key, mode, points DESC, wins DESC)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS community_decks (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(80) NOT NULL,
+        description VARCHAR(240) NOT NULL DEFAULT '',
+        author_name VARCHAR(40) NOT NULL,
+        user_id INT NULL,
+        cover_card_id VARCHAR(64) NULL,
+        card_ids_json LONGTEXT NOT NULL,
+        imports_count INT NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_community_decks_created (created_at DESC),
+        INDEX idx_community_decks_imports (imports_count DESC)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
     console.log(`[JoJo TCG] MySQL connected (${DB_CONFIG.user}@${DB_CONFIG.host}/${DB_CONFIG.database})`);
@@ -1036,6 +1055,205 @@ async function handleApiRequest(req, res, pathname) {
         .sort((a, b) => b.score - a.score || b.floorsCleared - a.floorsCleared)
         .slice(0, 20);
       sendJson(res, 200, { ok: true, date: dateStr, entries: list });
+      return;
+    }
+
+    // ===================== COMMUNITY DECKS =====================
+    if (req.method === 'GET' && pathname === '/api/community-decks') {
+      const fullUrl = new URL(req.url || pathname, 'http://localhost');
+      const sort = fullUrl.searchParams.get('sort') === 'popular' ? 'popular' : 'recent';
+      const query = (fullUrl.searchParams.get('q') || '').trim().toLowerCase();
+
+      const mapRow = (r) => ({
+        id: Number(r.id),
+        name: String(r.name || ''),
+        description: String(r.description || ''),
+        authorName: String(r.authorName || r.author_name || 'Invitado'),
+        userId: r.userId !== undefined ? (r.userId === null ? null : Number(r.userId)) : (r.user_id === null || r.user_id === undefined ? null : Number(r.user_id)),
+        coverCardId: r.coverCardId || r.cover_card_id || null,
+        cardIds: Array.isArray(r.cardIds) ? r.cardIds : safeParseJson(r.card_ids_json, []),
+        importsCount: Number(r.importsCount ?? r.imports_count ?? 0),
+        createdAt: r.createdAt || r.created_at || new Date().toISOString(),
+      });
+
+      if (pool) {
+        try {
+          const orderSql =
+            sort === 'popular'
+              ? 'ORDER BY imports_count DESC, created_at DESC'
+              : 'ORDER BY created_at DESC, id DESC';
+          const [rows] = await pool.query(
+            `SELECT id, name, description, author_name, user_id, cover_card_id, card_ids_json, imports_count, created_at
+             FROM community_decks
+             ${orderSql}
+             LIMIT 100`,
+          );
+          let decks = (Array.isArray(rows) ? rows : []).map(mapRow);
+          if (query) {
+            decks = decks.filter(
+              (d) =>
+                d.name.toLowerCase().includes(query) ||
+                d.authorName.toLowerCase().includes(query) ||
+                d.description.toLowerCase().includes(query),
+            );
+          }
+          sendJson(res, 200, { ok: true, decks });
+          return;
+        } catch (err) {
+          console.error('[JoJo TCG] community_decks GET fallback:', err.message);
+        }
+      }
+
+      let decks = memoryCommunityDecks.map(mapRow);
+      if (query) {
+        decks = decks.filter(
+          (d) =>
+            d.name.toLowerCase().includes(query) ||
+            d.authorName.toLowerCase().includes(query) ||
+            d.description.toLowerCase().includes(query),
+        );
+      }
+      decks.sort((a, b) =>
+        sort === 'popular'
+          ? b.importsCount - a.importsCount || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id,
+      );
+      sendJson(res, 200, { ok: true, decks: decks.slice(0, 100) });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/community-decks') {
+      const body = await readJsonBody(req);
+      const token = extractBearerToken(req);
+      const authUser = token ? await getUserByToken(token) : null;
+
+      const name = String(body.name || '').trim().slice(0, 80);
+      const description = String(body.description || '').trim().slice(0, 240);
+      const rawCardIds = Array.isArray(body.cardIds) ? body.cardIds : [];
+      const cardIds = rawCardIds
+        .filter((id) => typeof id === 'string' && id.trim().length > 0 && id.length <= 80)
+        .slice(0, 60);
+
+      if (!name) {
+        sendJson(res, 400, { error: 'Debes indicar un nombre para el mazo.' });
+        return;
+      }
+      if (cardIds.length < 1) {
+        sendJson(res, 400, { error: 'El mazo debe contener al menos 1 carta.' });
+        return;
+      }
+
+      const authorName = authUser
+        ? authUser.username
+        : String(body.authorName || 'Invitado').trim().slice(0, 40) || 'Invitado';
+      const userId = authUser ? authUser.id : null;
+      const coverCardId =
+        typeof body.coverCardId === 'string' && body.coverCardId.trim().length > 0
+          ? body.coverCardId.trim().slice(0, 64)
+          : cardIds[0] || null;
+
+      if (pool) {
+        try {
+          const [result] = await pool.query(
+            `INSERT INTO community_decks (name, description, author_name, user_id, cover_card_id, card_ids_json)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [name, description, authorName, userId, coverCardId, JSON.stringify(cardIds)],
+          );
+          const insertedId = Number(result.insertId);
+          sendJson(res, 201, {
+            ok: true,
+            deck: {
+              id: insertedId,
+              name,
+              description,
+              authorName,
+              userId,
+              coverCardId,
+              cardIds,
+              importsCount: 0,
+              createdAt: new Date().toISOString(),
+            },
+          });
+          return;
+        } catch (err) {
+          console.error('[JoJo TCG] community_decks POST fallback:', err.message);
+        }
+      }
+
+      const memDeck = {
+        id: memoryCommunityDeckSeq++,
+        name,
+        description,
+        authorName,
+        userId,
+        coverCardId,
+        cardIds,
+        importsCount: 0,
+        createdAt: new Date().toISOString(),
+      };
+      memoryCommunityDecks.unshift(memDeck);
+      sendJson(res, 201, { ok: true, deck: memDeck });
+      return;
+    }
+
+    const importDeckMatch = /^\/api\/community-decks\/(\d+)\/import$/.exec(pathname);
+    if (req.method === 'POST' && importDeckMatch) {
+      const deckId = Number.parseInt(importDeckMatch[1], 10);
+      if (pool) {
+        try {
+          await pool.query(
+            `UPDATE community_decks SET imports_count = imports_count + 1 WHERE id = ?`,
+            [deckId],
+          );
+          const [rows] = await pool.query(
+            `SELECT imports_count AS importsCount FROM community_decks WHERE id = ? LIMIT 1`,
+            [deckId],
+          );
+          const row = Array.isArray(rows) ? rows[0] : null;
+          sendJson(res, 200, { ok: true, importsCount: row ? Number(row.importsCount) : 1 });
+          return;
+        } catch (err) {
+          console.error('[JoJo TCG] community_decks IMPORT fallback:', err.message);
+        }
+      }
+      const found = memoryCommunityDecks.find((d) => d.id === deckId);
+      if (found) found.importsCount += 1;
+      sendJson(res, 200, { ok: true, importsCount: found ? found.importsCount : 1 });
+      return;
+    }
+
+    const deleteDeckMatch = /^\/api\/community-decks\/(\d+)$/.exec(pathname);
+    if (req.method === 'DELETE' && deleteDeckMatch) {
+      const deckId = Number.parseInt(deleteDeckMatch[1], 10);
+      const token = extractBearerToken(req);
+      const authUser = token ? await getUserByToken(token) : null;
+      if (!authUser) {
+        sendJson(res, 401, { error: 'Inicia sesión para eliminar tus mazos publicados.' });
+        return;
+      }
+      if (pool) {
+        try {
+          const [result] = await pool.query(
+            `DELETE FROM community_decks WHERE id = ? AND user_id = ?`,
+            [deckId, authUser.id],
+          );
+          if (!result.affectedRows) {
+            sendJson(res, 403, { error: 'No tienes permiso para eliminar este mazo.' });
+            return;
+          }
+          sendJson(res, 200, { ok: true });
+          return;
+        } catch (err) {
+          console.error('[JoJo TCG] community_decks DELETE fallback:', err.message);
+        }
+      }
+      const idx = memoryCommunityDecks.findIndex((d) => d.id === deckId && d.userId === authUser.id);
+      if (idx === -1) {
+        sendJson(res, 403, { error: 'No tienes permiso para eliminar este mazo.' });
+        return;
+      }
+      memoryCommunityDecks.splice(idx, 1);
+      sendJson(res, 200, { ok: true });
       return;
     }
 

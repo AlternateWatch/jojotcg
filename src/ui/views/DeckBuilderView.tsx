@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, Lock, Minus, Play, Plus, Save, Search, ShoppingBag, Trash2, Upload, Wand2 } from 'lucide-react';
+import { Download, Lock, Minus, Play, Plus, Save, Search, Share2, ShoppingBag, Trash2, Upload, Wand2 } from 'lucide-react';
 import { ALL_CARDS, getCardById } from '../../data/cardRegistry';
 import { DEFAULT_RULES_CONFIG } from '../../data/rulesConfig';
 import type { CardType } from '../../data/schemas/cardTypes';
+import { pickCoverCardId, publishCommunityDeck } from '../../services/communityDecksService';
 import { autoCompleteDeck } from '../../services/deckAutoComplete';
 import { validateDeck } from '../../services/deckValidator';
 import {
@@ -25,6 +26,8 @@ const TYPE_LEFT_BAR: Record<CardType, string> = {
 
 export function DeckBuilderView() {
   const allDecks = useAppStore((s) => s.allDecks);
+  const authUser = useAppStore((s) => s.authUser);
+  const settings = useAppStore((s) => s.settings);
   const progression = useAppStore((s) => s.progression);
   const setScreen = useAppStore((s) => s.setScreen);
   const saveDeck = useAppStore((s) => s.saveDeck);
@@ -32,7 +35,10 @@ export function DeckBuilderView() {
   const openInspector = useAppStore((s) => s.openInspector);
   const openBattleSetup = useAppStore((s) => s.openBattleSetup);
 
-  const [selectedDeckId, setSelectedDeckId] = useState(allDecks[0]?.id ?? '');
+  const initialDeckId =
+    allDecks.find((d) => d.id === settings.selectedDeckId)?.id ?? allDecks[0]?.id ?? '';
+  const [selectedDeckId, setSelectedDeckId] = useState(initialDeckId);
+  const [sharingToCommunity, setSharingToCommunity] = useState(false);
   const activeSaved = allDecks.find((d) => d.id === selectedDeckId);
 
   const [deckName, setDeckName] = useState(activeSaved?.name ?? 'Mi Mazo JoJo');
@@ -179,6 +185,28 @@ export function DeckBuilderView() {
     }
   };
 
+  const handleShareToCommunity = async () => {
+    const cleanName = deckName.trim() || 'Mazo sin nombre';
+    if (cardIds.length === 0) {
+      setDeckNotice('Añade cartas al mazo antes de compartirlo en la comunidad.');
+      return;
+    }
+    setSharingToCommunity(true);
+    setDeckNotice(null);
+    const res = await publishCommunityDeck({
+      name: cleanName,
+      authorName: authUser?.username ?? 'Invitado',
+      coverCardId: pickCoverCardId(cardIds),
+      cardIds,
+    });
+    setSharingToCommunity(false);
+    if (res.ok) {
+      setSaveFeedback(`¡"${cleanName}" publicado en Mazos de la Comunidad!`);
+    } else {
+      setDeckNotice(res.error ?? 'No se pudo compartir el mazo en la comunidad.');
+    }
+  };
+
   const handleImportDeck = () => {
     try {
       const parsed = JSON.parse(importJson) as { name?: string; cardIds?: unknown };
@@ -298,6 +326,15 @@ export function DeckBuilderView() {
               className="jojo-btn-ink inline-flex items-center gap-1 px-2.5 py-2 font-jojo-heading text-xs tracking-wider uppercase"
             >
               <Upload size={13} /> Importar
+            </button>
+            <button
+              type="button"
+              disabled={sharingToCommunity || cardIds.length === 0}
+              onClick={() => void handleShareToCommunity()}
+              title="Publicar este mazo en Mazos de la Comunidad para que otros jugadores puedan importarlo"
+              className="inline-flex items-center gap-1 border-2 border-[#060508] bg-[#00b87c] px-2.5 py-2 font-jojo-heading text-xs tracking-wider text-[#0b090e] uppercase shadow-[2px_2px_0_#060508] transition hover:bg-[#00e599] disabled:opacity-40"
+            >
+              <Share2 size={13} /> {sharingToCommunity ? 'Publicando...' : 'Compartir'}
             </button>
           </div>
 

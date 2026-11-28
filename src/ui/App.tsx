@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { BookOpen, Coins, Compass, GraduationCap, Layers, Map, Shuffle, Trophy, User, UserCheck, Wrench } from 'lucide-react';
+import { BookOpen, Coins, Compass, Globe, GraduationCap, Layers, Map, Shuffle, Trophy, User, UserCheck, Wrench } from 'lucide-react';
 import { CAMPAIGN_PARTS } from '../data/campaignData';
 import { ALL_MILESTONES } from '../data/milestonesData';
 import { TUTORIAL_LESSONS } from '../data/tutorialData';
@@ -15,6 +15,7 @@ import { BattleSetupView } from './views/BattleSetupView';
 import { BattleView } from './views/BattleView';
 import { CampaignView } from './views/CampaignView';
 import { CollectionView } from './views/CollectionView';
+import { CommunityDecksView } from './views/CommunityDecksView';
 import { CompetitiveView } from './views/CompetitiveView';
 import { DeckBuilderView } from './views/DeckBuilderView';
 import { DraftView } from './views/DraftView';
@@ -41,7 +42,7 @@ const NAV_ITEMS: NavGroupItem[] = [
     id: 'COLLECTION',
     num: '06',
     label: 'Cartas',
-    matchScreens: ['COLLECTION', 'DECK_BUILDER', 'MILESTONES'],
+    matchScreens: ['COLLECTION', 'DECK_BUILDER', 'COMMUNITY_DECKS', 'MILESTONES'],
   },
   { id: 'SHOP', num: '07', label: 'Tienda', matchScreens: ['SHOP'] },
 ];
@@ -56,9 +57,10 @@ const SCREEN_ORDER: Record<AppScreen, number> = {
   BATTLE_SETUP: 6,
   COLLECTION: 7,
   DECK_BUILDER: 8,
-  SHOP: 9,
-  MILESTONES: 10,
-  BATTLE: 11,
+  COMMUNITY_DECKS: 9,
+  SHOP: 10,
+  MILESTONES: 11,
+  BATTLE: 12,
 };
 
 const pageVariants = {
@@ -323,7 +325,10 @@ export function App() {
             </div>
           )}
 
-          {(screen === 'COLLECTION' || screen === 'DECK_BUILDER' || screen === 'MILESTONES') && (
+          {(screen === 'COLLECTION' ||
+            screen === 'DECK_BUILDER' ||
+            screen === 'COMMUNITY_DECKS' ||
+            screen === 'MILESTONES') && (
             <div className="border-b-2 border-[#060508] bg-[#16111f]">
               <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 px-4 py-2 sm:px-6">
                 <button
@@ -349,6 +354,18 @@ export function App() {
                 >
                   <Wrench size={14} />
                   <span>Constructor de Mazos</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreen('COMMUNITY_DECKS')}
+                  className={`inline-flex items-center gap-1.5 border-2 border-[#060508] px-3.5 py-1.5 font-jojo-heading text-xs tracking-wider uppercase shadow-[2px_2px_0_#060508] transition ${
+                    screen === 'COMMUNITY_DECKS'
+                      ? 'bg-[#00b87c] text-[#0b090e]'
+                      : 'bg-[#1d1727] text-zinc-300 hover:bg-[#272035] hover:text-white'
+                  }`}
+                >
+                  <Globe size={14} />
+                  <span>Mazos de la Comunidad</span>
                 </button>
                 <button
                   type="button"
@@ -392,6 +409,7 @@ export function App() {
               {screen === 'BATTLE' && <BattleView />}
               {screen === 'COLLECTION' && <CollectionView />}
               {screen === 'DECK_BUILDER' && <DeckBuilderView />}
+              {screen === 'COMMUNITY_DECKS' && <CommunityDecksView />}
               {screen === 'SHOP' && <ShopView />}
               {screen === 'MILESTONES' && <MilestonesView />}
             </motion.div>
