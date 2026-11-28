@@ -462,7 +462,7 @@ export const STAND_CARDS: StandCard[] = [
         baseDamage: 70,
         damageLabel: '70',
         effectText:
-          'Si Mundo de los Sueños no está activo, roba una carta de Estadio de tu mazo. Si Mundo de los Sueños está activo, este ataque inflige 20 puntos de daño extra.',
+          'Si Mundo de los Sueños no está activo, roba una carta de Lugar de tu mazo. Si Mundo de los Sueños está activo, este ataque inflige 20 puntos de daño extra.',
         specialEffects: [
           {
             kind: 'DREAM_WORLD_CONTROL',

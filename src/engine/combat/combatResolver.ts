@@ -910,7 +910,7 @@ export function executeAttack(
               type: 'ABILITY_TRIGGERED',
               playerId,
               abilityName: attack.name,
-              message: `Mundo de los Sueños no está activo, pero no quedan cartas de Estadio/Lugar en el mazo de ${player.name}.`,
+              message: `Mundo de los Sueños no está activo, pero no quedan cartas de Lugar en el mazo de ${player.name}.`,
             });
           }
         }
