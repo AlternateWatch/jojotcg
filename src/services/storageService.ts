@@ -8,6 +8,7 @@ export interface SavedDeck {
   id: string;
   name: string;
   description?: string;
+  coverCardId?: string;
   cardIds: string[];
   updatedAt: string;
   isPreset?: boolean;

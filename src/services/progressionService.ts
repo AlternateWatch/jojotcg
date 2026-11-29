@@ -330,8 +330,13 @@ export function normalizeSavedDecks(decks: readonly SavedDeck[]): SavedDeck[] {
       counts.set(mappedId, current + 1);
       nextIds.push(mappedId);
     }
+    const mappedCover = deck.coverCardId
+      ? (LEGACY_ITEM_ID_MIGRATION[deck.coverCardId] ?? deck.coverCardId)
+      : undefined;
+    const validCover = mappedCover && nextIds.includes(mappedCover) ? mappedCover : undefined;
     return {
       ...deck,
+      coverCardId: validCover,
       cardIds: nextIds,
     };
   });

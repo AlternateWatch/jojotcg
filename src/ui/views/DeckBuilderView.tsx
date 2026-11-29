@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, Lock, Minus, Play, Plus, Save, Search, Share2, ShoppingBag, Trash2, Upload, Wand2 } from 'lucide-react';
+import { Download, Lock, Minus, Play, Plus, Save, Search, Share2, ShoppingBag, Star, Trash2, Upload, Wand2 } from 'lucide-react';
 import { ALL_CARDS, getCardById } from '../../data/cardRegistry';
 import { DEFAULT_RULES_CONFIG } from '../../data/rulesConfig';
 import type { CardType } from '../../data/schemas/cardTypes';
@@ -43,6 +43,7 @@ export function DeckBuilderView() {
 
   const [deckName, setDeckName] = useState(activeSaved?.name ?? 'Mi Mazo JoJo');
   const [cardIds, setCardIds] = useState<string[]>(activeSaved?.cardIds ?? []);
+  const [coverCardId, setCoverCardId] = useState<string | undefined>(activeSaved?.coverCardId);
   const [editingCustomId, setEditingCustomId] = useState<string | null>(
     activeSaved && !activeSaved.isPreset ? activeSaved.id : null,
   );
@@ -74,6 +75,7 @@ export function DeckBuilderView() {
     setSelectedDeckId(found.id);
     setDeckName(found.isPreset ? `${found.name} (Copia)` : found.name);
     setCardIds([...found.cardIds]);
+    setCoverCardId(found.coverCardId);
     setEditingCustomId(found.isPreset ? null : found.id);
     setSaveFeedback(null);
   };
@@ -83,6 +85,7 @@ export function DeckBuilderView() {
     setEditingCustomId(null);
     setDeckName('Nuevo Mazo');
     setCardIds([]);
+    setCoverCardId(undefined);
     setSaveFeedback(null);
   };
 
@@ -143,11 +146,16 @@ export function DeckBuilderView() {
     );
   };
 
+  const effectiveCoverCardId =
+    (coverCardId && counts.has(coverCardId) ? coverCardId : pickCoverCardId(cardIds)) ?? undefined;
+  const coverCard = effectiveCoverCardId ? getCardById(effectiveCoverCardId) : undefined;
+
   const handleSave = (): string => {
     const id = editingCustomId ?? `custom-deck-${Date.now()}`;
     saveDeck({
       id,
       name: deckName.trim() || 'Mazo sin nombre',
+      coverCardId: effectiveCoverCardId,
       cardIds,
     });
     setEditingCustomId(id);
@@ -196,7 +204,7 @@ export function DeckBuilderView() {
     const res = await publishCommunityDeck({
       name: cleanName,
       authorName: authUser?.username ?? 'Invitado',
-      coverCardId: pickCoverCardId(cardIds),
+      coverCardId: effectiveCoverCardId ?? null,
       cardIds,
     });
     setSharingToCommunity(false);
@@ -516,6 +524,42 @@ export function DeckBuilderView() {
               </span>
             </div>
 
+            {/* Cover Card Picker */}
+            {groupedDeckEntries.length > 0 && (
+              <div className="flex items-center gap-2.5 border-2 border-[#060508] bg-[#0e0b14] p-2">
+                {coverCard && (
+                  <button
+                    type="button"
+                    onClick={() => openInspector(coverCard.id)}
+                    title={`Portada actual: ${coverCard.name}`}
+                    className="shrink-0 transition-transform hover:scale-105"
+                  >
+                    <CardView card={coverCard} size="xs" showInspectButton={false} />
+                  </button>
+                )}
+                <div className="min-w-0 flex-1">
+                  <label className="mb-1 flex items-center gap-1 font-mono text-[9px] font-black tracking-[0.18em] text-[#f2c12e] uppercase">
+                    <Star size={10} fill="currentColor" />
+                    <span>Carta de Portada</span>
+                  </label>
+                  <select
+                    value={effectiveCoverCardId ?? ''}
+                    onChange={(e) => {
+                      setCoverCardId(e.target.value || undefined);
+                      setSaveFeedback(null);
+                    }}
+                    className="w-full border border-[#060508] bg-[#181223] px-2 py-1 text-[11px] font-bold text-[#f5efe0] focus:border-[#f2c12e] focus:outline-none"
+                  >
+                    {groupedDeckEntries.map((entry) => (
+                      <option key={entry.cardId} value={entry.cardId}>
+                        {entry.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
             {/* Composition Bar */}
             <div className="grid grid-cols-5 border-2 border-[#060508] bg-[#0e0b14] text-center">
               {[
@@ -596,6 +640,28 @@ export function DeckBuilderView() {
                         isMissingCopy ? 'bg-[#2a0c16]' : 'bg-[#0e0b14]'
                       } ${TYPE_LEFT_BAR[entry.type]}`}
                     >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCoverCardId(entry.cardId);
+                          setSaveFeedback(null);
+                        }}
+                        title={
+                          effectiveCoverCardId === entry.cardId
+                            ? 'Carta de portada del mazo'
+                            : 'Usar como portada del mazo'
+                        }
+                        className={`shrink-0 transition ${
+                          effectiveCoverCardId === entry.cardId
+                            ? 'text-[#f2c12e]'
+                            : 'text-zinc-600 hover:text-[#f2c12e]'
+                        }`}
+                      >
+                        <Star
+                          size={12}
+                          fill={effectiveCoverCardId === entry.cardId ? 'currentColor' : 'none'}
+                        />
+                      </button>
                       <button
                         type="button"
                         onClick={() => openInspector(entry.cardId)}

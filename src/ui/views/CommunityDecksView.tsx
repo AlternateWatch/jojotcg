@@ -68,11 +68,14 @@ export function CommunityDecksView() {
 
   // Publish form state
   const [showPublishPanel, setShowPublishPanel] = useState(false);
+  const initialSourceDeck = customDecks[0] ?? allDecks[0];
   const [selectedSourceDeckId, setSelectedSourceDeckId] = useState<string>(
-    customDecks[0]?.id ?? allDecks[0]?.id ?? '',
+    initialSourceDeck?.id ?? '',
   );
-  const [publishName, setPublishName] = useState<string>(
-    customDecks[0]?.name ?? allDecks[0]?.name ?? '',
+  const [publishName, setPublishName] = useState<string>(initialSourceDeck?.name ?? '');
+  const [publishCoverCardId, setPublishCoverCardId] = useState<string>(
+    initialSourceDeck?.coverCardId ??
+      (initialSourceDeck ? (pickCoverCardId(initialSourceDeck.cardIds) ?? '') : ''),
   );
   const [publishDescription, setPublishDescription] = useState('');
   const [publishAuthor, setPublishAuthor] = useState(authUser?.username ?? '');
@@ -101,11 +104,29 @@ export function CommunityDecksView() {
     }
   }, [authUser?.username]);
 
+  const selectedSourceDeck = useMemo(
+    () => allDecks.find((d) => d.id === selectedSourceDeckId),
+    [allDecks, selectedSourceDeckId],
+  );
+  const publishUniqueCards = useMemo(() => {
+    if (!selectedSourceDeck) return [];
+    const seen = new Set<string>();
+    const list: { id: string; name: string }[] = [];
+    for (const cid of selectedSourceDeck.cardIds) {
+      if (seen.has(cid)) continue;
+      seen.add(cid);
+      const c = getCardById(cid);
+      if (c) list.push({ id: c.id, name: c.name });
+    }
+    return list;
+  }, [selectedSourceDeck]);
+
   const handleSelectSourceDeck = (deckId: string) => {
     setSelectedSourceDeckId(deckId);
     const found = allDecks.find((d) => d.id === deckId);
     if (found) {
       setPublishName(found.name);
+      setPublishCoverCardId(found.coverCardId ?? pickCoverCardId(found.cardIds) ?? '');
     }
     setPublishError(null);
   };
@@ -132,7 +153,10 @@ export function CommunityDecksView() {
       name: trimmedName,
       description: publishDescription.trim(),
       authorName: authUser?.username ?? (publishAuthor.trim() || 'Invitado'),
-      coverCardId: pickCoverCardId(source.cardIds),
+      coverCardId:
+        (publishCoverCardId && source.cardIds.includes(publishCoverCardId)
+          ? publishCoverCardId
+          : pickCoverCardId(source.cardIds)) ?? null,
       cardIds: source.cardIds,
     });
     setPublishing(false);
@@ -156,6 +180,7 @@ export function CommunityDecksView() {
     saveDeck({
       id: newDeckId,
       name: deck.name,
+      coverCardId: deck.coverCardId ?? undefined,
       cardIds: validCardIds,
     });
     setImportedDeckIds((prev) => ({ ...prev, [deck.id]: newDeckId }));
@@ -339,6 +364,39 @@ export function CommunityDecksView() {
                 />
               </div>
             </div>
+
+            {publishUniqueCards.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-3 border-2 border-[#060508] bg-[#0e0b14] p-2.5">
+                {(() => {
+                  const previewCard = publishCoverCardId ? getCardById(publishCoverCardId) : undefined;
+                  return previewCard ? (
+                    <button
+                      type="button"
+                      onClick={() => openInspector(previewCard.id)}
+                      className="shrink-0 transition-transform hover:scale-105"
+                    >
+                      <CardView card={previewCard} size="xs" showInspectButton={false} />
+                    </button>
+                  ) : null;
+                })()}
+                <div className="min-w-[220px] flex-1">
+                  <label className="mb-1 block font-mono text-[10px] font-bold tracking-wider text-[#f2c12e] uppercase">
+                    Carta de portada del mazo
+                  </label>
+                  <select
+                    value={publishCoverCardId}
+                    onChange={(e) => setPublishCoverCardId(e.target.value)}
+                    className="w-full max-w-sm border-2 border-[#060508] bg-[#181223] px-3 py-2 text-xs font-bold text-[#f5efe0] focus:border-[#f2c12e] focus:outline-none"
+                  >
+                    {publishUniqueCards.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
 
             {publishError && (
               <div className="mt-3 border border-[#e6194b] bg-[#e6194b]/15 px-3 py-2 text-xs font-semibold text-rose-300">
