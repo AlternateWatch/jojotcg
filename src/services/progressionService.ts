@@ -639,13 +639,14 @@ export function getRarityInventoryStats(
 export function buildAutoCraftSelection(
   progression: PlayerProgression,
   recipeId: CraftRecipeId,
+  keepThreeItems = false,
 ): Record<string, number> {
   const recipe = CRAFT_RECIPES[recipeId];
   const stats = getRarityInventoryStats(progression, recipe.inputRarity);
   const selected: Record<string, number> = {};
   let remaining = recipe.inputCount;
 
-  // Pass 1: consume copies exceeding deck copy limit (1 for CHAR/STAND/EVO, 3 for ITEM)
+  // Pass 1: consume copies exceeding deck copy limit (1 for CHAR/STAND/EVO/LOC, 3 for ITEM)
   for (const entry of stats.cards) {
     if (remaining <= 0) break;
     const take = Math.min(remaining, entry.surplusDeck);
@@ -655,15 +656,17 @@ export function buildAutoCraftSelection(
     }
   }
 
-  // Pass 2: consume any remaining duplicate copies exceeding 1 (e.g. 2nd/3rd copy of an ITEM)
-  for (const entry of stats.cards) {
-    if (remaining <= 0) break;
-    const already = selected[entry.cardId] ?? 0;
-    const availAboveOne = Math.max(0, entry.owned - 1 - already);
-    const take = Math.min(remaining, availAboveOne);
-    if (take > 0) {
-      selected[entry.cardId] = already + take;
-      remaining -= take;
+  // Pass 2: unless keepThreeItems is enabled, consume remaining duplicates exceeding 1 (2nd/3rd ITEM copies)
+  if (!keepThreeItems) {
+    for (const entry of stats.cards) {
+      if (remaining <= 0) break;
+      const already = selected[entry.cardId] ?? 0;
+      const availAboveOne = Math.max(0, entry.owned - 1 - already);
+      const take = Math.min(remaining, availAboveOne);
+      if (take > 0) {
+        selected[entry.cardId] = already + take;
+        remaining -= take;
+      }
     }
   }
 

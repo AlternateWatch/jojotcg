@@ -26,6 +26,7 @@ import { createSeededRng } from '../../engine/rng';
 import { autoCompleteDeck } from '../../services/deckAutoComplete';
 import { validateDeck } from '../../services/deckValidator';
 import {
+  buildAutoCraftSelection,
   claimAllReadyMilestones,
   claimCampaignStageReward,
   claimMilestoneReward,
@@ -612,5 +613,24 @@ describe('Progression, Starter Deck & Booster Pack Shop', () => {
     expect(normalized.draftChampionWins).toBe(2);
     expect(normalized.claimedRoguelikeAchievements).toEqual(['ach-asc-1', 'ach-draft-1']);
     expect(normalized.claimedCompetitiveWeeks).toEqual(['2026-W47:AI', '2026-W47:PVP']);
+  });
+
+  it('respects keepThreeItems in buildAutoCraftSelection (only takes Item duplicates beyond 3 copies)', () => {
+    const prog = {
+      ...createInitialProgression(),
+      ownedCards: {
+        'item-pluck': 5, // 2 surplus beyond 3, 4 surplus beyond 1
+        'item-clackers': 3, // 0 surplus beyond 3, 2 surplus beyond 1
+        'char-jonathan-joestar': 2, // 1 surplus beyond 1
+      },
+    };
+    const keepThreeSel = buildAutoCraftSelection(prog, 'COMMON_TO_RARE', true);
+    expect(keepThreeSel['item-pluck']).toBe(2);
+    expect(keepThreeSel['item-clackers']).toBeUndefined();
+    expect(keepThreeSel['char-jonathan-joestar']).toBe(1);
+
+    const keepOneSel = buildAutoCraftSelection(prog, 'COMMON_TO_RARE', false);
+    const totalKeepOne = Object.values(keepOneSel).reduce((s, n) => s + n, 0);
+    expect(totalKeepOne).toBe(5);
   });
 });

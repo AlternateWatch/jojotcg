@@ -70,9 +70,10 @@ export function CollectionView() {
   const [onlySynergies, setOnlySynergies] = useState(false);
 
   const [showCraftPanel, setShowCraftPanel] = useState(false);
+  const [keepThreeItemsInCraft, setKeepThreeItemsInCraft] = useState(false);
   const [activeRecipeId, setActiveRecipeId] = useState<CraftRecipeId>('COMMON_TO_RARE');
   const [craftSelection, setCraftSelection] = useState<Record<string, number>>(() =>
-    buildAutoCraftSelection(progression, 'COMMON_TO_RARE'),
+    buildAutoCraftSelection(progression, 'COMMON_TO_RARE', false),
   );
   const [targetCraftCardId, setTargetCraftCardId] = useState<string>('');
   const [craftError, setCraftError] = useState<string | null>(null);
@@ -84,8 +85,11 @@ export function CollectionView() {
     [progression, activeRecipe.inputRarity],
   );
   const duplicateEligibleCards = useMemo(
-    () => inputRarityStats.cards.filter((entry) => entry.surplusOne > 0),
-    [inputRarityStats],
+    () =>
+      inputRarityStats.cards.filter((entry) =>
+        keepThreeItemsInCraft ? entry.surplusDeck > 0 : entry.surplusOne > 0,
+      ),
+    [inputRarityStats, keepThreeItemsInCraft],
   );
   const selectableTargetCards = useMemo(() => {
     if (!activeRecipe.selectableTarget) return [];
@@ -112,18 +116,26 @@ export function CollectionView() {
     setActiveRecipeId(recipeId);
     setCraftError(null);
     setTargetCraftCardId('');
-    setCraftSelection(buildAutoCraftSelection(progression, recipeId));
+    setCraftSelection(buildAutoCraftSelection(progression, recipeId, keepThreeItemsInCraft));
   };
 
   const handleAutoSelectDuplicates = () => {
     setCraftError(null);
-    setCraftSelection(buildAutoCraftSelection(progression, activeRecipeId));
+    setCraftSelection(buildAutoCraftSelection(progression, activeRecipeId, keepThreeItemsInCraft));
+  };
+
+  const handleToggleKeepThreeItems = () => {
+    const next = !keepThreeItemsInCraft;
+    setKeepThreeItemsInCraft(next);
+    setCraftError(null);
+    setCraftSelection(buildAutoCraftSelection(progression, activeRecipeId, next));
   };
 
   const adjustCraftCard = (cardId: string, delta: number) => {
     setCraftError(null);
     const owned = getOwnedCount(progression, cardId);
-    const maxSacrificeable = Math.max(0, owned - 1);
+    const keepCopies = keepThreeItemsInCraft ? getMaxCollectibleCopies(cardId) : 1;
+    const maxSacrificeable = Math.max(0, owned - keepCopies);
     setCraftSelection((prev) => {
       const current = prev[cardId] ?? 0;
       const currentTotal = Object.values(prev).reduce((s, n) => s + n, 0);
@@ -148,7 +160,9 @@ export function CollectionView() {
       return;
     }
     setCraftOutcome(outcome);
-    setCraftSelection(buildAutoCraftSelection(outcome.nextProgression, activeRecipeId));
+    setCraftSelection(
+      buildAutoCraftSelection(outcome.nextProgression, activeRecipeId, keepThreeItemsInCraft),
+    );
   };
 
   const collProgress = useMemo(() => getCollectionProgress(progression), [progression]);
@@ -238,7 +252,9 @@ export function CollectionView() {
                   const next = !showCraftPanel;
                   setShowCraftPanel(next);
                   if (next) {
-                    setCraftSelection(buildAutoCraftSelection(progression, activeRecipeId));
+                    setCraftSelection(
+                      buildAutoCraftSelection(progression, activeRecipeId, keepThreeItemsInCraft),
+                    );
                   }
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 font-jojo-heading text-xs tracking-widest uppercase ${
@@ -473,6 +489,18 @@ export function CollectionView() {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
+                      onClick={handleToggleKeepThreeItems}
+                      title="Si está activo, solo cuenta como repetidos los Objetos a partir de 3 copias (conserva 3 copias de cada Objeto para tus mazos)"
+                      className={`border-2 border-[#060508] px-2.5 py-1 font-jojo-heading text-xs tracking-wider uppercase transition ${
+                        keepThreeItemsInCraft
+                          ? 'bg-[#00b87c] text-[#0b090e] shadow-[2px_2px_0_#060508]'
+                          : 'bg-[#1a1426] text-zinc-300 hover:text-white'
+                      }`}
+                    >
+                      Objetos repetidos &gt;3: {keepThreeItemsInCraft ? 'ON' : 'OFF'}
+                    </button>
+                    <button
+                      type="button"
                       onClick={handleAutoSelectDuplicates}
                       className="jojo-btn-ink px-2.5 py-1 font-jojo-heading text-xs tracking-wider text-[#f2c12e] uppercase"
                     >
@@ -595,6 +623,9 @@ export function CollectionView() {
                       if (!card) return null;
                       const chosen = craftSelection[entry.cardId] ?? 0;
                       const deckMax = getMaxCollectibleCopies(entry.cardId);
+                      const maxAvailable = keepThreeItemsInCraft
+                        ? entry.surplusDeck
+                        : entry.surplusOne;
                       return (
                         <div
                           key={entry.cardId}
@@ -613,7 +644,7 @@ export function CollectionView() {
                               {card.name}
                             </button>
                             <div className="font-mono text-[10px] text-zinc-400">
-                              Repetidas: <strong className="text-[#00e599]">×{entry.surplusOne}</strong>{' '}
+                              Repetidas: <strong className="text-[#00e599]">×{maxAvailable}</strong>{' '}
                               (Total: ×{entry.owned} · mazo máx: {deckMax})
                             </div>
                           </div>
@@ -633,7 +664,7 @@ export function CollectionView() {
                             <button
                               type="button"
                               disabled={
-                                chosen >= entry.surplusOne ||
+                                chosen >= maxAvailable ||
                                 totalSelectedForCraft >= activeRecipe.inputCount
                               }
                               onClick={() => adjustCraftCard(entry.cardId, 1)}
