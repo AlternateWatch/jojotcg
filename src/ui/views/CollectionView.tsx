@@ -36,6 +36,15 @@ const RECIPE_ORDER: CraftRecipeId[] = [
   'BIZARRE_RARE_TO_CHOSEN_UR',
 ];
 
+const COLLECTION_GROUP_ORDER: Record<CardType, number> = {
+  CHARACTER: 0,
+  STAND: 0,
+  EVOLUTION: 0,
+  ITEM: 1,
+  LOCATION: 2,
+  ENERGY: 3,
+};
+
 const TYPE_SORT_ORDER: Record<CardType, number> = {
   CHARACTER: 0,
   STAND: 1,
@@ -183,8 +192,16 @@ export function CollectionView() {
       }
       return true;
     }).sort((a, b) => {
-      if (a.part !== b.part) return a.part - b.part;
-      return TYPE_SORT_ORDER[a.type] - TYPE_SORT_ORDER[b.type];
+      const groupDiff = COLLECTION_GROUP_ORDER[a.type] - COLLECTION_GROUP_ORDER[b.type];
+      if (groupDiff !== 0) return groupDiff;
+      if (COLLECTION_GROUP_ORDER[a.type] === 0) {
+        if (a.part !== b.part) return a.part - b.part;
+        return TYPE_SORT_ORDER[a.type] - TYPE_SORT_ORDER[b.type];
+      }
+      if (a.type === 'ITEM' || a.type === 'LOCATION') {
+        return a.part - b.part;
+      }
+      return 0;
     });
   }, [query, typeFilter, categoryFilter, partFilter, rarityFilter, ownedFilter, onlySynergies, progression]);
 
