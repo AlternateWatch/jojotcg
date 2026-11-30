@@ -165,6 +165,7 @@ export type SignatureEffectId =
   | 'AUDACITY_STEELY_DAN'
   | 'ESCONDITE_ARABIA_FATS'
   | 'GENIECILLO_MANNISH_BOY'
+  | 'DIVING_CAMEO'
   | 'NONE';
 
 export interface SignatureAbilityDef {

@@ -24,6 +24,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'bruford',
   'bruno-bucciarati',
   'caesar-zeppeli',
+  'cameo',
   'capitan-tenille',
   'crazy-diamond',
   'cream',

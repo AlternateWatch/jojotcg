@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 98 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 99 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(98);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(99);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2155,5 +2155,45 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     });
     expect(dreamActiveState.players.P2.active!.currentHp).toBe(70); // 160 - 90
     expect(dreamActiveState.players.P1.hand).not.toContain('loc-mansion-de-los-joestar');
+  });
+
+  it('resolves Cameo (120 HP, DG 3): Buceo searches up to 3 Water energies from deck into hand on entry', () => {
+    // 1. Deck has 4 Water energies + 1 Psychic -> extracts exactly 3 Water energies into hand
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-hol-horse',
+      p1Hand: ['char-cameo'],
+      p1Deck: ['energy-water', 'energy-psychic', 'energy-water', 'energy-water', 'energy-water'],
+      p2ActiveId: 'char-dio',
+      phase: 'PREPARATION',
+    });
+
+    state = mustDispatch(state, {
+      type: 'PLAY_TO_BENCH',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+
+    expect(state.players.P1.hand.filter((id) => id === 'energy-water')).toHaveLength(3);
+    expect(state.players.P1.deck.filter((id) => id === 'energy-water')).toHaveLength(1);
+    expect(state.players.P1.deck).toContain('energy-psychic');
+
+    // 2. Deck has only 1 Water energy -> extracts 1 cleanly
+    let oneWaterState = buildControlledBattleState({
+      p1ActiveId: 'char-hol-horse',
+      p1Hand: ['char-cameo'],
+      p1Deck: ['energy-psychic', 'energy-water', 'energy-fire'],
+      p2ActiveId: 'char-dio',
+      phase: 'PREPARATION',
+    });
+
+    oneWaterState = mustDispatch(oneWaterState, {
+      type: 'PLAY_TO_BENCH',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+
+    expect(oneWaterState.players.P1.hand).toEqual(['energy-water']);
+    expect(oneWaterState.players.P1.deck).toHaveLength(2);
+    expect(oneWaterState.players.P1.deck).not.toContain('energy-water');
   });
 });

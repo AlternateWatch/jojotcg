@@ -182,6 +182,42 @@ export function triggerOnEnterFieldAbility(
     }
   }
 
+  if (profile.signatureAbility.id === 'DIVING_CAMEO') {
+    const found: string[] = [];
+    for (let i = 0; i < player.deck.length && found.length < 3; ) {
+      if (player.deck[i] === 'energy-water') {
+        found.push(player.deck.splice(i, 1)[0]!);
+      } else {
+        i++;
+      }
+    }
+    if (found.length > 0) {
+      player.hand.push(...found);
+      const effectiveRng = rng ?? createSystemRng();
+      player.deck = effectiveRng.shuffle(player.deck);
+      pushEvent(state, eventsOut, {
+        type: 'CARD_DRAWN',
+        playerId,
+        count: found.length,
+        message: `${player.name} añade ${found.length} Energía(s) de Agua a su mano por Buceo.`,
+      });
+      pushEvent(state, eventsOut, {
+        type: 'ABILITY_TRIGGERED',
+        playerId,
+        abilityName: 'Buceo',
+        message: `¡Buceo! Cameo busca ${found.length} Energía(s) de Agua en el mazo y las añade a la mano de ${player.name}.`,
+      });
+      checkImmediateDeckOut(state, eventsOut, playerId);
+    } else {
+      pushEvent(state, eventsOut, {
+        type: 'ABILITY_TRIGGERED',
+        playerId,
+        abilityName: 'Buceo',
+        message: `Buceo: no había Energías de Agua en el mazo de ${player.name}.`,
+      });
+    }
+  }
+
   if (profile.signatureAbility.id === 'ESCONDITE_ARABIA_FATS') {
     const effectiveRng = rng ?? createSystemRng();
     const flip = effectiveRng.flipCoin();

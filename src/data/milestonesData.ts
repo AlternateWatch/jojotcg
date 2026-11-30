@@ -167,6 +167,7 @@ export const CARD_SET_MILESTONES: MilestoneDef[] = [
       'stand-the-sun',
       'char-mannish-boy',
       'stand-death-13',
+      'char-cameo',
       'char-hol-horse',
       'char-n-doul',
       'char-mariah',
