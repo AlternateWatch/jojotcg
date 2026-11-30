@@ -64,6 +64,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'joseph-joestar',
   'josuke-higashikata',
   'jotaro-kujo',
+  'judgement',
   'justice',
   'kars-forma-de-vida-definitiva',
   'kars',

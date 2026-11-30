@@ -1029,6 +1029,34 @@ export const STAND_CARDS: StandCard[] = [
       },
     ],
   },
+  {
+    id: 'stand-judgement',
+    name: 'Judgement',
+    type: 'STAND',
+    part: 3,
+    imageId: 'judgement',
+    assetFolder: 'official',
+    requiredDg: 3,
+    attacks: [
+      {
+        id: 'atk-falso-deseo',
+        name: 'Falso Deseo',
+        energyCost: ['PSYCHIC', 'PSYCHIC'],
+        baseDamage: 50,
+        damageLabel: '50',
+        effectText:
+          'Lanza una moneda. Si sale cara, el oponente roba una carta, y pasa a tener sangrado. Si sale cruz, el oponente pasa a tener sangrado.',
+        coinFlip: {
+          count: 1,
+          onHeads: [
+            { kind: 'DRAW_CARDS', target: 'DEFENDER', count: 1 },
+            { kind: 'STATUS', status: 'BLEED', target: 'DEFENDER' },
+          ],
+          onTails: [{ kind: 'STATUS', status: 'BLEED', target: 'DEFENDER' }],
+        },
+      },
+    ],
+  },
 
   // ===================== PART 5: GOLDEN WIND (VENTO AUREO) =====================
   {

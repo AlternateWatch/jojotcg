@@ -494,6 +494,8 @@ export function executeAttack(
   const statusesToDefender: ('STUNNED' | 'BLEED' | 'BURN')[] = [];
   const statusesToSelf: ('STUNNED' | 'BLEED' | 'BURN')[] = [];
   const discardEnemyFieldEnergies: string[] = [];
+  let coinDrawSelf = 0;
+  let coinDrawDefender = 0;
   let burnEnemyBenchChoice = false;
   let bounceDefenderToHand = false;
 
@@ -553,6 +555,10 @@ export function executeAttack(
             break;
           case 'DISCARD_ENEMY_FIELD_ENERGY':
             discardEnemyFieldEnergies.push(outcome.energyType);
+            break;
+          case 'DRAW_CARDS':
+            if (outcome.target === 'DEFENDER') coinDrawDefender += outcome.count;
+            else coinDrawSelf += outcome.count;
             break;
         }
       }
@@ -699,6 +705,42 @@ export function executeAttack(
   if (!defenderDodgedOrImmune && findCharacterOnBoard(state, opponentId, defender.instanceId)) {
     for (const st of statusesToDefender) {
       tryApplyElementalStatus(state, eventsOut, opponentId, defender.instanceId, st, attack.name);
+    }
+  }
+  if (coinDrawSelf > 0) {
+    let drawn = 0;
+    for (let i = 0; i < coinDrawSelf; i++) {
+      if (player.deck.length === 0) checkImmediateDeckOut(state, eventsOut, playerId, rng);
+      if (player.deck.length > 0) {
+        player.hand.push(player.deck.shift()!);
+        drawn++;
+      }
+    }
+    if (drawn > 0) {
+      pushEvent(state, eventsOut, {
+        type: 'CARD_DRAWN',
+        playerId,
+        count: drawn,
+        message: `${player.name} roba ${drawn} carta(s) por ${attack.name}.`,
+      });
+    }
+  }
+  if (!defenderDodgedOrImmune && coinDrawDefender > 0) {
+    let drawn = 0;
+    for (let i = 0; i < coinDrawDefender; i++) {
+      if (opponent.deck.length === 0) checkImmediateDeckOut(state, eventsOut, opponentId, rng);
+      if (opponent.deck.length > 0) {
+        opponent.hand.push(opponent.deck.shift()!);
+        drawn++;
+      }
+    }
+    if (drawn > 0) {
+      pushEvent(state, eventsOut, {
+        type: 'CARD_DRAWN',
+        playerId: opponentId,
+        count: drawn,
+        message: `${opponent.name} roba ${drawn} carta(s) por ${attack.name}.`,
+      });
     }
   }
   if (!defenderDodgedOrImmune && discardEnemyFieldEnergies.length > 0) {

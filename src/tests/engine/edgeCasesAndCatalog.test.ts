@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 99 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 100 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(99);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(100);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2195,5 +2195,49 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(oneWaterState.players.P1.hand).toEqual(['energy-water']);
     expect(oneWaterState.players.P1.deck).toHaveLength(2);
     expect(oneWaterState.players.P1.deck).not.toContain('energy-water');
+  });
+
+  it('resolves Judgement (DG 3): Falso Deseo (2 PSYCHIC, 50 dmg: HEADS opponent draws 1 + Bleed; TAILS opponent gets Bleed)', () => {
+    const headsRng = { ...createSeededRng(1), flipCoin: () => 'HEADS' as const };
+    const tailsRng = { ...createSeededRng(1), flipCoin: () => 'TAILS' as const };
+
+    // 1. HEADS -> 50 dmg + opponent draws 1 card + Bleed (plus mandatory turn-start draw for P2)
+    let headsState = buildControlledBattleState({
+      p1ActiveId: 'char-cameo',
+      p1ActiveStandId: 'stand-judgement',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC'],
+      p2ActiveId: 'char-dio', // 160 HP
+      p2Hand: [],
+      p2Deck: ['energy-psychic', 'energy-water', 'energy-colorless'],
+      phase: 'COMBAT',
+    });
+    headsState = mustDispatch(
+      headsState,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-falso-deseo' },
+      headsRng,
+    );
+    expect(headsState.players.P2.active!.currentHp).toBe(110); // 160 - 50
+    expect(headsState.players.P2.active!.statuses.bleedStacks).toHaveLength(1);
+    // P2 drew 1 card from Falso Deseo + 1 mandatory draw at start of P2 turn = 2 cards!
+    expect(headsState.players.P2.hand).toHaveLength(2);
+
+    // 2. TAILS -> 50 dmg + Bleed, NO extra draw from Falso Deseo (only mandatory turn-start draw = 1 card)
+    let tailsState = buildControlledBattleState({
+      p1ActiveId: 'char-cameo',
+      p1ActiveStandId: 'stand-judgement',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC'],
+      p2ActiveId: 'char-dio', // 160 HP
+      p2Hand: [],
+      p2Deck: ['energy-psychic', 'energy-water', 'energy-colorless'],
+      phase: 'COMBAT',
+    });
+    tailsState = mustDispatch(
+      tailsState,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-falso-deseo' },
+      tailsRng,
+    );
+    expect(tailsState.players.P2.active!.currentHp).toBe(110);
+    expect(tailsState.players.P2.active!.statuses.bleedStacks).toHaveLength(1);
+    expect(tailsState.players.P2.hand).toHaveLength(1);
   });
 });
