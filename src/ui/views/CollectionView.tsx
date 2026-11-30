@@ -36,6 +36,15 @@ const RECIPE_ORDER: CraftRecipeId[] = [
   'BIZARRE_RARE_TO_CHOSEN_UR',
 ];
 
+const TYPE_SORT_ORDER: Record<CardType, number> = {
+  CHARACTER: 0,
+  STAND: 1,
+  EVOLUTION: 2,
+  ITEM: 3,
+  LOCATION: 4,
+  ENERGY: 5,
+};
+
 export function CollectionView() {
   const openInspector = useAppStore((s) => s.openInspector);
   const setScreen = useAppStore((s) => s.setScreen);
@@ -173,6 +182,9 @@ export function CollectionView() {
         if (!haystack.includes(q)) return false;
       }
       return true;
+    }).sort((a, b) => {
+      if (a.part !== b.part) return a.part - b.part;
+      return TYPE_SORT_ORDER[a.type] - TYPE_SORT_ORDER[b.type];
     });
   }, [query, typeFilter, categoryFilter, partFilter, rarityFilter, ownedFilter, onlySynergies, progression]);
 
