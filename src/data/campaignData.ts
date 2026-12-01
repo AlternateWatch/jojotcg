@@ -183,8 +183,9 @@ const PART_1_STAGES: CampaignStageDef[] = [
       ['char-dio-brando'],
       ['item-suministros-speedwagon'],
       [
-        ['energy-water', 22],
-        ['energy-colorless', 22],
+        ['energy-water', 20],
+        ['energy-electric', 8],
+        ['energy-colorless', 16],
       ],
     ),
     storyDeckName: P1_STORY_MANSION_NAME,
@@ -209,8 +210,9 @@ const PART_1_STAGES: CampaignStageDef[] = [
       ['char-dio-brando'],
       [...rep('item-muerte-de-danny', 2), 'item-suministros-speedwagon'],
       [
-        ['energy-water', 24],
-        ['energy-colorless', 18],
+        ['energy-water', 18],
+        ['energy-electric', 10],
+        ['energy-colorless', 14],
       ],
     ),
     storyDeckName: P1_STORY_MANSION_NAME,
@@ -627,8 +629,9 @@ const P2_STORY_ROME_IDS = buildPart1Deck(
     ...rep('item-suministros-speedwagon', 3),
   ],
   [
-    ['energy-electric', 20],
-    ['energy-water', 13],
+    ['energy-electric', 16],
+    ['energy-water', 10],
+    ['energy-light', 7],
   ],
 );
 
@@ -644,8 +647,9 @@ const P2_STORY_VENICE_IDS = buildPart1Deck(
     ...rep('item-suministros-speedwagon', 3),
   ],
   [
-    ['energy-electric', 20],
-    ['energy-water', 11],
+    ['energy-electric', 16],
+    ['energy-water', 9],
+    ['energy-light', 6],
   ],
 );
 
@@ -851,14 +855,14 @@ const PART_2_STAGES: CampaignStageDef[] = [
       'Tras dos mil años de letargo, Wamuu, Esidisi y Kars despiertan en las catacumbas bajo el Coliseo de Roma con un poder aterrador.',
     opponentName: 'Los Tres Hombres del Pilar',
     featuredCardId: 'char-esidisi',
-    difficulty: 'NORMAL',
+    difficulty: 'EASY',
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
       ['char-esidisi', 'char-wamuu'],
-      ['item-mascara-de-piedra', 'item-suministros-speedwagon'],
+      ['item-mascara-de-piedra'],
       [
-        ['energy-fire', 12],
-        ['energy-colorless', 30],
+        ['energy-fire', 10],
+        ['energy-colorless', 33],
       ],
     ),
     storyDeckName: P2_STORY_ROME_NAME,
@@ -942,8 +946,9 @@ const PART_2_STAGES: CampaignStageDef[] = [
         ...rep('item-suministros-speedwagon', 3),
       ],
       [
-        ['energy-electric', 21],
-        ['energy-water', 11],
+        ['energy-electric', 16],
+        ['energy-water', 10],
+        ['energy-light', 6],
       ],
     ),
     storyDeckName: P2_STORY_VENICE_NAME,
