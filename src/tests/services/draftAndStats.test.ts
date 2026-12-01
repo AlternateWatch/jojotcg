@@ -6,7 +6,9 @@ import {
   ROGUELIKE_STARTER_DECKS,
 } from '../../data/roguelikeData';
 import { DEFAULT_RULES_CONFIG } from '../../data/rulesConfig';
+import { generateRandomLegalAiDeck } from '../../services/aiDeckBuilder';
 import { computeBattlePostSummary } from '../../services/battleStatsService';
+import { validateDeck } from '../../services/deckValidator';
 import {
   COMPETITIVE_ENTRY_FEE,
   computeCompetitivePointsDelta,
@@ -255,5 +257,28 @@ describe('Competitive Weekly Rankings & Rewards', () => {
     expect(top10?.packCount).toBe(1);
     expect(participant?.coins).toBe(100);
     expect(getCompetitiveClaimKey(curWeek, 'PVP')).toBe(`${curWeek}:PVP`);
+  });
+
+  it('generates strictly legal 46-card random AI decks across the full catalog with all required energies', () => {
+    const seenNonEnergyIds = new Set<string>();
+    for (let s = 1; s <= 25; s++) {
+      const deck = generateRandomLegalAiDeck(1000 + s * 137);
+      expect(deck.cardIds).toHaveLength(DEFAULT_RULES_CONFIG.maxDeckSize);
+      const val = validateDeck(deck.cardIds);
+      expect(
+        val.valid,
+        `Random AI deck seed ${s} invalid: ${val.errors.map((e) => e.message).join('; ')}`,
+      ).toBe(true);
+      const missingEnergy = val.warnings.filter((w) => w.code === 'MISSING_REQUIRED_ENERGY');
+      expect(
+        missingEnergy,
+        `Random AI deck seed ${s} missing energy: ${missingEnergy.map((w) => w.message).join('; ')}`,
+      ).toHaveLength(0);
+      for (const id of deck.cardIds) {
+        if (!id.startsWith('energy-')) seenNonEnergyIds.add(id);
+      }
+    }
+    // Across 25 random decks, a wide variety of cards from the catalog should appear
+    expect(seenNonEnergyIds.size).toBeGreaterThanOrEqual(45);
   });
 });

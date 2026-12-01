@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { pickRandomRoguelikeTrack } from '../../data/battleMusic';
 import { PRESET_DECKS } from '../../data/cardRegistry';
+import { generateRandomLegalAiDeck } from '../../services/aiDeckBuilder';
 import type { BoosterPackDef } from '../../data/progressionData';
 import { validateDeck } from '../../services/deckValidator';
 import {
@@ -178,8 +179,7 @@ export function CompetitiveView() {
       return;
     }
 
-    const oppDeck =
-      PRESET_DECKS[Math.floor(Math.random() * PRESET_DECKS.length)] ?? PRESET_DECKS[0]!;
+    const oppDeck = generateRandomLegalAiDeck();
     const track = pickRandomRoguelikeTrack('BOSS', lastBattleTrackId);
     startBattle(
       {

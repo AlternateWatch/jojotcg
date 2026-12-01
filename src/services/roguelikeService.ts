@@ -483,67 +483,136 @@ export function buildRoguelikeEnemy(
   };
 
   if (roomType === 'BOSS' && floor === 10) {
-    return applyDiffAdjust({
-      name: 'Dio Brando & Kars · Jefes Acto I',
-      subtitle: 'Piso 10 · Jefe del Acto I (+20 PV)',
-      featuredCardId: 'char-dio-brando',
-      difficulty: 'HARD',
-      aiErrorRate: 0.12,
-      bonusMaxHp: 20,
-      bonusDamage: 0,
-      deckIds: [
-        'char-dio-brando',
-        'char-kars',
-        'char-bruford',
-        'char-tarkus',
-        'char-wang-chan',
-        'char-wamuu',
-        'item-mascara-de-piedra',
-        'item-mascara-de-piedra',
-        'item-piedra-roja-de-aja',
-        'item-comida-de-tonio',
-        'item-muerte-de-danny',
-        'item-suministros-speedwagon',
-        ...Array.from({ length: 8 }, () => 'energy-electric'),
-        ...Array.from({ length: 8 }, () => 'energy-light'),
-      ],
-    });
+    const act1BossVariants: RoguelikeEnemySpec[] = [
+      {
+        name: 'Dio Brando & Kars · Jefes Acto I',
+        subtitle: 'Piso 10 · Jefe del Acto I (+20 PV)',
+        featuredCardId: 'char-dio-brando',
+        difficulty: 'HARD',
+        aiErrorRate: 0.12,
+        bonusMaxHp: 20,
+        bonusDamage: 0,
+        deckIds: [
+          'char-dio-brando',
+          'char-kars',
+          'char-bruford',
+          'char-tarkus',
+          'char-wang-chan',
+          'char-wamuu',
+          'loc-mansion-de-los-joestar',
+          'item-mascara-de-piedra',
+          'item-mascara-de-piedra',
+          'item-piedra-roja-de-aja',
+          'item-pluck',
+          'item-muerte-de-danny',
+          'item-suministros-speedwagon',
+          ...Array.from({ length: 7 }, () => 'energy-electric'),
+          ...Array.from({ length: 6 }, () => 'energy-water'),
+          ...Array.from({ length: 6 }, () => 'energy-light'),
+        ],
+      },
+      {
+        name: 'Hombres del Pilar & Vampiros · Jefes Acto I',
+        subtitle: 'Piso 10 · Jefe del Acto I (+20 PV)',
+        featuredCardId: 'char-esidisi',
+        difficulty: 'HARD',
+        aiErrorRate: 0.12,
+        bonusMaxHp: 20,
+        bonusDamage: 0,
+        deckIds: [
+          'char-esidisi',
+          'char-wamuu',
+          'char-santana',
+          'char-straizo-vampiro',
+          'char-donovan',
+          'char-tarkus',
+          'loc-ogre-street',
+          'item-mascara-de-piedra',
+          'item-mascara-de-piedra',
+          'item-piedra-roja-de-aja',
+          'item-estilo-de-combate-ogre-street',
+          'item-comida-de-tonio',
+          'item-suministros-speedwagon',
+          ...Array.from({ length: 9 }, () => 'energy-fire'),
+          ...Array.from({ length: 10 }, () => 'energy-electric'),
+        ],
+      },
+    ];
+    return applyDiffAdjust(pickRandom(act1BossVariants, rng));
   }
 
   if (roomType === 'BOSS' && floor === 20) {
-    return applyDiffAdjust({
-      name: 'DIO · The World · Jefe Acto II',
-      subtitle: 'Piso 20 · Jefe del Acto II (+30 PV, +10 daño)',
-      featuredCardId: 'char-dio',
-      difficulty: 'HARD',
-      aiErrorRate: 0.05,
-      bonusMaxHp: 30,
-      bonusDamage: 10,
-      deckIds: [
-        'char-dio',
-        'char-vanilla-ice',
-        'char-pet-shop',
-        'char-n-doul',
-        'char-hol-horse',
-        'char-j-geil',
-        'stand-the-world',
-        'stand-cream',
-        'stand-horus',
-        'stand-geb',
-        'stand-emperor',
-        'stand-hanged-man',
-        'item-atraccion-usuarios-stand',
-        'item-atraccion-usuarios-stand',
-        'item-suministros-speedwagon',
-        'item-comida-de-tonio',
-        'item-ataud-de-dio',
-        'energy-stand',
-        'energy-stand',
-        'energy-stand',
-        ...Array.from({ length: 9 }, () => 'energy-psychic'),
-        ...Array.from({ length: 8 }, () => 'energy-water'),
-      ],
-    });
+    const act2BossVariants: RoguelikeEnemySpec[] = [
+      {
+        name: 'DIO · The World · Jefe Acto II',
+        subtitle: 'Piso 20 · Jefe del Acto II (+30 PV, +10 daño)',
+        featuredCardId: 'char-dio',
+        difficulty: 'HARD',
+        aiErrorRate: 0.05,
+        bonusMaxHp: 30,
+        bonusDamage: 10,
+        deckIds: [
+          'char-dio',
+          'char-vanilla-ice',
+          'char-pet-shop',
+          'char-n-doul',
+          'char-enyaba-geil',
+          'char-mannish-boy',
+          'stand-the-world',
+          'stand-cream',
+          'stand-horus',
+          'stand-geb',
+          'stand-justice',
+          'stand-death-13',
+          'item-atraccion-usuarios-stand',
+          'item-atraccion-usuarios-stand',
+          'item-suministros-speedwagon',
+          'item-comida-de-tonio',
+          'item-ataud-de-dio',
+          'energy-stand',
+          'energy-stand',
+          'energy-stand',
+          ...Array.from({ length: 9 }, () => 'energy-psychic'),
+          ...Array.from({ length: 8 }, () => 'energy-water'),
+        ],
+      },
+      {
+        name: 'DIO & Asesinos del Tarot · Jefe Acto II',
+        subtitle: 'Piso 20 · Jefe del Acto II (+30 PV, +10 daño)',
+        featuredCardId: 'stand-justice',
+        difficulty: 'HARD',
+        aiErrorRate: 0.05,
+        bonusMaxHp: 30,
+        bonusDamage: 10,
+        deckIds: [
+          'char-dio',
+          'char-enyaba-geil',
+          'char-steely-dan',
+          'char-zeta-zeta',
+          'char-arabia-fats',
+          'char-cameo',
+          'char-midler',
+          'stand-the-world',
+          'stand-justice',
+          'stand-lovers',
+          'stand-wheel-of-fortune',
+          'stand-the-sun',
+          'stand-judgement',
+          'item-atraccion-usuarios-stand',
+          'item-atraccion-usuarios-stand',
+          'item-suministros-speedwagon',
+          'item-comida-de-tonio',
+          'item-ataud-de-dio',
+          'energy-stand',
+          'energy-stand',
+          'energy-stand',
+          ...Array.from({ length: 8 }, () => 'energy-psychic'),
+          ...Array.from({ length: 5 }, () => 'energy-fire'),
+          ...Array.from({ length: 5 }, () => 'energy-nature'),
+        ],
+      },
+    ];
+    return applyDiffAdjust(pickRandom(act2BossVariants, rng));
   }
 
   if (roomType === 'BOSS' && floor === 30) {
@@ -561,13 +630,13 @@ export function buildRoguelikeEnemy(
         'char-dio',
         'char-yoshikage-kira',
         'char-bruno-bucciarati',
-        'char-jean-pierre-polnareff',
+        'char-enyaba-geil',
         'stand-gold-experience',
         'stand-star-platinum',
         'stand-the-world',
         'stand-killer-queen',
         'stand-sticky-fingers',
-        'stand-silver-chariot',
+        'stand-justice',
         'evo-gold-experience-requiem',
         'evo-star-platinum-the-world',
         'item-flecha-requiem',
@@ -582,23 +651,24 @@ export function buildRoguelikeEnemy(
         'energy-stand',
         'energy-stand',
         'energy-stand',
-        ...Array.from({ length: 10 }, () => 'energy-psychic'),
-        ...Array.from({ length: 10 }, () => 'energy-light'),
+        ...Array.from({ length: 8 }, () => 'energy-psychic'),
+        ...Array.from({ length: 6 }, () => 'energy-light'),
+        ...Array.from({ length: 6 }, () => 'energy-fire'),
       ],
     });
   }
 
-  // Dynamic coherent 1-2 color scaling for Floors 1..29 BATTLE and ELITE
+  // Dynamic coherent scaling for Floors 1..29 BATTLE and ELITE across the ENTIRE card catalog
   const maxRarity: CardRarity =
-    floor <= 4
+    floor <= 1
       ? roomType === 'ELITE'
         ? 'RARE'
         : 'COMMON'
-      : floor <= 12
+      : floor <= 6
         ? roomType === 'ELITE'
           ? 'SUPER_RARE'
           : 'RARE'
-        : floor <= 20
+        : floor <= 16
           ? 'SUPER_RARE'
           : 'BIZARRE_RARE';
 
@@ -608,13 +678,23 @@ export function buildRoguelikeEnemy(
   );
   const charTarget = Math.min(8, 4 + Math.floor(floor / 6) + (roomType === 'ELITE' ? 1 : 0));
 
-  // Pick 2 cohesive elemental colors for this enemy so its attacks are always payable!
+  // Pick 2 cohesive elemental colors from ALL 15 possible pairs so every new card/Stand sees play!
   const colorPairs: [string, string][] = [
     ['PSYCHIC', 'WATER'],
-    ['ELECTRIC', 'LIGHT'],
     ['PSYCHIC', 'FIRE'],
-    ['WATER', 'LIGHT'],
+    ['PSYCHIC', 'LIGHT'],
     ['PSYCHIC', 'NATURE'],
+    ['PSYCHIC', 'ELECTRIC'],
+    ['ELECTRIC', 'LIGHT'],
+    ['ELECTRIC', 'WATER'],
+    ['ELECTRIC', 'FIRE'],
+    ['ELECTRIC', 'NATURE'],
+    ['FIRE', 'LIGHT'],
+    ['FIRE', 'WATER'],
+    ['FIRE', 'NATURE'],
+    ['WATER', 'LIGHT'],
+    ['WATER', 'NATURE'],
+    ['LIGHT', 'NATURE'],
   ];
   const [primaryCol, secondaryCol] = pickRandom(colorPairs, rng);
   const allowedCols = new Set([primaryCol, secondaryCol, 'COLORLESS', 'STAND']);
@@ -629,7 +709,7 @@ export function buildRoguelikeEnemy(
     (c) =>
       c.type === 'CHARACTER' &&
       RARITY_ORDER[getCardRarity(c.id)] <= RARITY_ORDER[maxRarity] &&
-      (floor >= 6 || c.dg === null || c.dg <= 4),
+      (floor >= 5 || c.dg === null || c.dg <= 4),
   );
   const colorMatchedChars = allEligibleChars.filter((c) => cardFitsColors(c.id));
   const charPool = colorMatchedChars.length >= charTarget ? colorMatchedChars : allEligibleChars;
@@ -654,17 +734,37 @@ export function buildRoguelikeEnemy(
     for (const s of standsToAdd) deckIds.push(s.id);
   }
 
-  // Add impactful tactical items
-  const itemPool = [
-    'item-comida-de-tonio',
-    'item-suministros-speedwagon',
-    'item-atraccion-usuarios-stand',
-    'item-muerte-de-danny',
-    'item-ataud-de-dio',
-  ];
+  // From Floor 12+, allow matching Evolutions already supported by the enemy's Characters/Stands
+  if (floor >= 12 && deckIds.length < targetDeckSize - 10) {
+    const deckSet = new Set(deckIds);
+    const matchingEvos = COLLECTIBLE_POOL.filter(
+      (c) =>
+        c.type === 'EVOLUTION' &&
+        deckSet.has(c.baseCardId) &&
+        RARITY_ORDER[getCardRarity(c.id)] <= RARITY_ORDER[maxRarity],
+    );
+    if (matchingEvos.length > 0 && rng.nextFloat() < 0.5) {
+      const evo = pickRandom(matchingEvos, rng);
+      deckIds.push(evo.id);
+    }
+  }
+
+  // Optionally include a random Location card from the catalog (Floor 4+)
+  const locationPool = COLLECTIBLE_POOL.filter((c) => c.type === 'LOCATION');
+  if (floor >= 4 && locationPool.length > 0 && rng.nextFloat() < 0.35 && deckIds.length < targetDeckSize - 9) {
+    deckIds.push(pickRandom(locationPool, rng).id);
+  }
+
+  // Add impactful tactical items dynamically from ALL items in the catalog (max 2 copies each)
+  const itemPool = COLLECTIBLE_POOL.filter((c) => c.type === 'ITEM').map((c) => c.id);
   const itemCount = floor <= 4 ? 2 : floor <= 14 ? 4 : 6;
-  for (let i = 0; i < itemCount && deckIds.length < targetDeckSize - 8; i++) {
-    deckIds.push(pickRandom(itemPool, rng));
+  const itemCounts = new Map<string, number>();
+  for (let i = 0; i < itemCount && deckIds.length < targetDeckSize - 8 && itemPool.length > 0; i++) {
+    const pickedItem = pickRandom(itemPool, rng);
+    const prev = itemCounts.get(pickedItem) ?? 0;
+    if (prev >= 2) continue;
+    deckIds.push(pickedItem);
+    itemCounts.set(pickedItem, prev + 1);
   }
 
   // Add Stand Energies for Stand-heavy enemies from Floor 6+
@@ -673,11 +773,11 @@ export function buildRoguelikeEnemy(
     for (let i = 0; i < standEnergyCount; i++) deckIds.push('energy-stand');
   }
 
-  // Fill remaining slots strictly with needed colors (max 2 colors)
+  // Fill remaining slots with EVERY elemental color required by the deck's attacks
   const colorWeights = new Map<string, number>();
   for (const id of deckIds) {
     const card = getCardById(id);
-    if (card && (card.type === 'CHARACTER' || card.type === 'STAND')) {
+    if (card && (card.type === 'CHARACTER' || card.type === 'STAND' || card.type === 'EVOLUTION')) {
       for (const atk of card.attacks) {
         for (const e of atk.energyCost) {
           if (e !== 'COLORLESS' && e !== 'STAND') {
@@ -690,7 +790,6 @@ export function buildRoguelikeEnemy(
   }
   const sortedEnergyIds = Array.from(colorWeights.entries())
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 2)
     .map(([eid]) => eid);
   const colorList =
     sortedEnergyIds.length > 0

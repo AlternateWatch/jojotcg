@@ -3,9 +3,8 @@ import {
   getCardById,
   getCharacterCard,
   getEvolutionCard,
-  getStandCard,
-  PRESET_DECKS,
 } from '../data/cardRegistry';
+import { generateRandomLegalAiDeck } from './aiDeckBuilder';
 import { getCardRarity } from '../data/progressionData';
 import { DEFAULT_RULES_CONFIG } from '../data/rulesConfig';
 import type { AnyCard, EnergyType } from '../data/schemas/cardTypes';
@@ -296,19 +295,15 @@ export function buildDraftOpponent(
 ): DraftOpponentDef {
   const tierIdx = Math.max(0, Math.min(ARENA_TIERS.length - 1, wins));
   const tier = ARENA_TIERS[tierIdx]!;
-  const rng = createSeededRng(seed + (matchesPlayed + 1) * 4099 + wins * 257);
-  const preset = PRESET_DECKS[Math.floor(rng.nextFloat() * PRESET_DECKS.length)] ?? PRESET_DECKS[0]!;
-  const featured =
-    preset.cardIds.find((id) => getStandCard(id) !== undefined) ??
-    preset.cardIds.find((id) => getCharacterCard(id) !== undefined) ??
-    preset.cardIds[0]!;
+  const oppSeed = seed + (matchesPlayed + 1) * 4099 + wins * 257;
+  const generated = generateRandomLegalAiDeck(oppSeed);
 
   return {
     matchIndex: matchesPlayed,
-    name: `${tier.title} · ${preset.name}`,
+    name: `${tier.title} · ${generated.name}`,
     subtitle: `Ronda ${matchesPlayed + 1} · Dificultad ${tier.difficulty === 'EASY' ? 'Fácil' : tier.difficulty === 'NORMAL' ? 'Normal' : 'Difícil'}`,
-    deckIds: [...preset.cardIds],
-    featuredCardId: featured,
+    deckIds: generated.cardIds,
+    featuredCardId: generated.featuredCardId,
     difficulty: tier.difficulty,
     aiErrorRate: tier.aiErrorRate,
   };

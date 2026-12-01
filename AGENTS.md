@@ -16,6 +16,11 @@ Whenever adding a new official card (Character, Stand, Evolution, or Item):
 2. Add its data & engine/AI/UI mechanics faithfully (with unit tests).
 3. Assign its rarity and add it to its Part & Correlation booster packs in `src/data/progressionData.ts` and relevant thematic sets in `src/data/milestonesData.ts`.
 4. **Campaign Integration**: Naturally integrate the new card into its Part's Campaign (`src/data/campaignData.ts`) — both in player story loaner decks and stage opponent decks/encounters. Prioritize strict chronological lore accuracy; each Part may have as many stages as needed to cover its canon faithfully, **always using a multiple of 5 (ending in 0 or 5)** so the 5-column serpentine route map and every-5-stages boss cadence stay aligned.
+5. **AI Decks & Mode Sync (MANDATORY)**: Whenever new cards are added, keep **all AI decks across the entire app** up to date:
+   - **Roguelike** (`src/services/roguelikeService.ts`): keep enemy pools dynamic across the full catalog (Characters, Stands, Evolutions, Items, Locations) and refresh Boss variants (Floors 10, 20, 30) so new cards appear regularly.
+   - **Competitive VS AI & Draft Arena** (`src/services/aiDeckBuilder.ts`, `src/ui/views/CompetitiveView.tsx`, `src/services/draftService.ts`): always use `generateRandomLegalAiDeck()` so the AI plays a strictly valid 46-card random deck drawn from **ALL cards** in `ALL_CARDS`.
+   - **Preset Decks / Quick Play VS AI** (`src/data/cardRegistry.ts` `PRESET_DECKS`): update or add thematic presets so new cards are showcased in VS AI presets too (with zero `validateDeck` warnings).
+   - **Sacred Card & Energy Rule**: Never alter printed card stats/costs/effects, and ensure every AI/story deck includes **every elemental Energy color required** by the attacks of its characters/Stands/evolutions so the AI follows card costs faithfully.
 
 ## Confirmed Core Rules (`docs/REGLAMENTO_TECNICO.md`)
 - **Deck Size & Prize Cards**: Strictly **46 cards** (`CHARACTER`/`STAND`/`EVOLUTION`: max 1 copy, `ITEM`: max 3 copies, `ENERGY`: unlimited). At game start, set aside **6 random face-down Prize Cards** while guaranteeing at least 1 Turn-1 playable starter (and any campaign featured card) stays in deck/hand. Eliminating an enemy character draws 1 Prize Card; taking all 6 wins immediately (alongside empty enemy field/bench or deck-out).
