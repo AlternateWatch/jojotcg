@@ -15,7 +15,7 @@ Whenever adding a new official card (Character, Stand, Evolution, or Item):
 1. Copy its PNG to the matching folder, register it in `src/services/assetResolver.ts`, and update asset count assertions in `src/tests/engine/edgeCasesAndCatalog.test.ts`.
 2. Add its data & engine/AI/UI mechanics faithfully (with unit tests).
 3. Assign its rarity and add it to its Part & Correlation booster packs in `src/data/progressionData.ts` and relevant thematic sets in `src/data/milestonesData.ts`.
-4. **Campaign Integration**: Naturally integrate the new card into its Part's Campaign (`src/data/campaignData.ts`) — both in player story loaner decks and stage opponent decks/encounters. You may adjust existing stages or add new stages, **never exceeding a maximum of 20 stages per Part**.
+4. **Campaign Integration**: Naturally integrate the new card into its Part's Campaign (`src/data/campaignData.ts`) — both in player story loaner decks and stage opponent decks/encounters. Prioritize strict chronological lore accuracy; each Part may have as many stages as needed to cover its canon faithfully, **always using a multiple of 5 (ending in 0 or 5)** so the 5-column serpentine route map and every-5-stages boss cadence stay aligned.
 
 ## Confirmed Core Rules (`docs/REGLAMENTO_TECNICO.md`)
 - **Deck Size & Prize Cards**: Strictly **46 cards** (`CHARACTER`/`STAND`/`EVOLUTION`: max 1 copy, `ITEM`: max 3 copies, `ENERGY`: unlimited). At game start, set aside **6 random face-down Prize Cards** while guaranteeing at least 1 Turn-1 playable starter (and any campaign featured card) stays in deck/hand. Eliminating an enemy character draws 1 Prize Card; taking all 6 wins immediately (alongside empty enemy field/bench or deck-out).

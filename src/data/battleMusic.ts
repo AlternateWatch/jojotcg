@@ -43,7 +43,7 @@ export const BATTLE_PLAYLIST: BattleTrack[] = [
     part: 1,
     src: '/assets/music/battle/p1-fukutsu-final-boss.ogg',
     excludeFromCampaignPool: true,
-    exclusiveStageId: 'p1-s20',
+    exclusiveStageId: 'p1-s15',
   },
   {
     id: 'p2-take-cover',

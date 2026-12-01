@@ -401,11 +401,18 @@ describe('Progression, Starter Deck & Booster Pack Shop', () => {
     expect(kqEnergyCount).toBeLessThanOrEqual(22);
   });
 
-  it('validates Part 1–4 Campaigns (20 stages in Parts 1–2 with bosses every 5; 10 stages in Parts 3–4; legal decks & strict one-time pickup)', () => {
+  it('validates Part 1–4 Campaigns (multiples of 5 with bosses every 5; 15 in P1, 20 in P2, 10 in P3–4; legal decks & strict one-time pickup)', () => {
+    const expectedLengthByPart: Record<1 | 2 | 3 | 4, number> = {
+      1: 15,
+      2: 20,
+      3: 10,
+      4: 10,
+    };
     for (const partNum of [1, 2, 3, 4] as const) {
       const partDef = CAMPAIGN_PARTS.find((p) => p.part === partNum)!;
       expect(partDef.available).toBe(true);
-      const expectedLength = partNum <= 2 ? 20 : 10;
+      const expectedLength = expectedLengthByPart[partNum];
+      expect(partDef.stages.length % 5).toBe(0);
       expect(partDef.stages).toHaveLength(expectedLength);
 
       for (const stage of partDef.stages) {
@@ -442,7 +449,7 @@ describe('Progression, Starter Deck & Booster Pack Shop', () => {
     const s1 = getCampaignStageById('p1-s1')!;
     const s2 = getCampaignStageById('p1-s2')!;
     const s5 = getCampaignStageById('p1-s5')!;
-    const s20 = getCampaignStageById('p1-s20')!;
+    const s15 = getCampaignStageById('p1-s15')!;
     const p2s20 = getCampaignStageById('p2-s20')!;
     const p3s10 = getCampaignStageById('p3-s10')!;
     const p4s10 = getCampaignStageById('p4-s10')!;
@@ -475,21 +482,21 @@ describe('Progression, Starter Deck & Booster Pack Shop', () => {
     expect(r5.nextProgression.coins).toBe(coinsBefore5 + s5.rewardCoins);
     prog = r5.nextProgression;
 
-    // First clear of Stage 20 grants coins + 2 free Part 1 packs
-    const coinsBefore20 = prog.coins;
-    const r20 = claimCampaignStageReward(s20, prog, createSeededRng(120));
-    expect(r20.firstClear).toBe(true);
-    expect(r20.packOutcomes).toHaveLength(2);
-    expect(r20.nextProgression.coins).toBe(coinsBefore20 + s20.rewardCoins);
+    // First clear of Part 1 Final Stage (Stage 15) grants coins + 2 free Part 1 packs
+    const coinsBefore15 = prog.coins;
+    const r15 = claimCampaignStageReward(s15, prog, createSeededRng(115));
+    expect(r15.firstClear).toBe(true);
+    expect(r15.packOutcomes).toHaveLength(2);
+    expect(r15.nextProgression.coins).toBe(coinsBefore15 + s15.rewardCoins);
 
-    // Repeating Stage 20 yields NO extra packs or coins
-    const r20Again = claimCampaignStageReward(s20, r20.nextProgression, createSeededRng(121));
-    expect(r20Again.firstClear).toBe(false);
-    expect(r20Again.coinsAwarded).toBe(0);
-    expect(r20Again.packOutcomes).toBeNull();
+    // Repeating Stage 15 yields NO extra packs or coins
+    const r15Again = claimCampaignStageReward(s15, r15.nextProgression, createSeededRng(116));
+    expect(r15Again.firstClear).toBe(false);
+    expect(r15Again.coinsAwarded).toBe(0);
+    expect(r15Again.packOutcomes).toBeNull();
 
     // Part 2 Stage 20 grants 2 Part 2 packs once
-    const rP2S20 = claimCampaignStageReward(p2s20, r20Again.nextProgression, createSeededRng(220));
+    const rP2S20 = claimCampaignStageReward(p2s20, r15Again.nextProgression, createSeededRng(220));
     expect(rP2S20.firstClear).toBe(true);
     expect(rP2S20.pack?.id).toBe('pack-part-2');
     expect(rP2S20.packOutcomes).toHaveLength(2);
