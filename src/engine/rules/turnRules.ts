@@ -1177,7 +1177,8 @@ export function validateUsePrepAbility(
   if (
     (profile.signatureAbility.id === 'READ_CARDS_AVDOL' ||
       profile.signatureAbility.id === 'MONEY_SHIGEKIYO' ||
-      profile.signatureAbility.id === 'GUITAR_SOLO_AKIRA') &&
+      profile.signatureAbility.id === 'GUITAR_SOLO_AKIRA' ||
+      profile.signatureAbility.id === 'APPEARANCES_DECEIVE_MIDLER') &&
     character.usedOnceEnterPrepAbility
   ) {
     return {
@@ -1186,7 +1187,24 @@ export function validateUsePrepAbility(
     };
   }
 
-  if (profile.signatureAbility.id === 'SPEEDWAGON_FOUNDATION') {
+  if (profile.signatureAbility.id === 'APPEARANCES_DECEIVE_MIDLER') {
+    if (found.zone !== 'ACTIVE') {
+      return {
+        ok: false,
+        reason: 'Las Apariencias Engañan solo puede activarse mientras Midler está Activa.',
+      };
+    }
+    const hasSameDgStandUser = player.hand.some((cid) => {
+      const ch = getCharacterCard(cid);
+      return Boolean(ch && ch.categories.includes('STAND_USER') && ch.dg === profile.dg);
+    });
+    if (!hasSameDgStandUser) {
+      return {
+        ok: false,
+        reason: `No tienes ningún Usuario de Stand de DG ${profile.dg} en tu mano.`,
+      };
+    }
+  } else if (profile.signatureAbility.id === 'SPEEDWAGON_FOUNDATION') {
     const hasItemsInDiscard = player.discard.some((id) => getCardById(id)?.type === 'ITEM');
     if (!hasItemsInDiscard) {
       return { ok: false, reason: 'No tienes objetos en la pila de descartes para recuperar.' };
@@ -1269,6 +1287,24 @@ export function applyUsePrepAbility(
         destination: 'DECK',
         eligibleCardIds: eligible,
         sourceLabel: 'Recursos de la Fundación Speedwagon',
+      });
+      break;
+    }
+    case 'APPEARANCES_DECEIVE_MIDLER': {
+      character.usedOnceEnterPrepAbility = true;
+      const eligibleHandIndices: number[] = [];
+      player.hand.forEach((cid, idx) => {
+        const ch = getCharacterCard(cid);
+        if (ch && ch.categories.includes('STAND_USER') && ch.dg === profile.dg) {
+          eligibleHandIndices.push(idx);
+        }
+      });
+      enqueuePrompt(state, {
+        kind: 'CHOOSE_HAND_CHARACTER_SWAP',
+        playerId,
+        eligibleHandIndices,
+        sourceLabel: 'Las Apariencias Engañan',
+        endTurnAfterSwap: true,
       });
       break;
     }

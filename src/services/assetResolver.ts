@@ -78,6 +78,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'magicians-red',
   'mannish-boy',
   'mariah',
+  'midler',
   'muhammad-avdol',
   'n-doul',
   'nena',

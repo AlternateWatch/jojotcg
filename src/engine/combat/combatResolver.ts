@@ -1989,6 +1989,10 @@ export function resolvePendingPrompt(
     case 'CHOOSE_HAND_CHARACTER_SWAP': {
       const r = response as Extract<PromptResponsePayload, { kind: 'CHOOSE_HAND_CHARACTER_SWAP' }>;
       swapActiveWithHandCharacter(state, eventsOut, playerId, r.handIndex, prompt.sourceLabel);
+      if (prompt.endTurnAfterSwap && !isGameOver(state)) {
+        finishTurnToEndPhase(state, eventsOut, rng);
+        return;
+      }
       break;
     }
   }

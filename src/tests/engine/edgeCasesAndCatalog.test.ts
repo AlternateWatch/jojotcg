@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 100 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 101 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(100);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(101);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2239,5 +2239,41 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(tailsState.players.P2.active!.currentHp).toBe(110);
     expect(tailsState.players.P2.active!.statuses.bleedStacks).toHaveLength(1);
     expect(tailsState.players.P2.hand).toHaveLength(1);
+  });
+
+  it('resolves Midler (90 HP, DG 3): Las Apariencias Engañan swaps active Midler with a same-DG (DG 3) Stand User from hand and ends the turn', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-midler',
+      p1ActiveStandId: 'stand-judgement',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC'],
+      p1Hand: ['char-jotaro-kujo', 'char-hol-horse', 'char-jonathan-joestar'], // Jotaro is DG 5 (invalid), Jonathan is not Stand User, Hol Horse is DG 3 Stand User (valid!)
+      p2ActiveId: 'char-dio',
+      phase: 'PREPARATION',
+    });
+
+    state = mustDispatch(state, {
+      type: 'USE_PREP_ABILITY',
+      playerId: 'P1',
+      sourceInstanceId: state.players.P1.active!.instanceId,
+    });
+
+    expect(state.pendingPrompt?.kind).toBe('CHOOSE_HAND_CHARACTER_SWAP');
+    if (state.pendingPrompt?.kind === 'CHOOSE_HAND_CHARACTER_SWAP') {
+      // Only index 1 (char-hol-horse, DG 3 STAND_USER) is eligible
+      expect(state.pendingPrompt.eligibleHandIndices).toEqual([1]);
+      expect(state.pendingPrompt.endTurnAfterSwap).toBe(true);
+    }
+
+    state = mustDispatch(state, {
+      type: 'RESPOND_PROMPT',
+      playerId: 'P1',
+      response: { kind: 'CHOOSE_HAND_CHARACTER_SWAP', handIndex: 1 },
+    });
+
+    // Hol Horse is now active, Midler and her attached Stand returned to hand, and turn ended (now P2's turn)!
+    expect(state.players.P1.active!.cardId).toBe('char-hol-horse');
+    expect(state.players.P1.hand).toContain('char-midler');
+    expect(state.players.P1.hand).toContain('stand-judgement');
+    expect(state.activePlayerId).toBe('P2');
   });
 });

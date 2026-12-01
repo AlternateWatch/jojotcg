@@ -167,6 +167,7 @@ export type SignatureEffectId =
   | 'ESCONDITE_ARABIA_FATS'
   | 'GENIECILLO_MANNISH_BOY'
   | 'DIVING_CAMEO'
+  | 'APPEARANCES_DECEIVE_MIDLER'
   | 'NONE';
 
 export interface SignatureAbilityDef {

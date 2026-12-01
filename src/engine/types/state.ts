@@ -273,6 +273,7 @@ export type PlayerPrompt =
       playerId: PlayerId;
       eligibleHandIndices: number[];
       sourceLabel: string;
+      endTurnAfterSwap?: boolean;
     };
 
 export interface ActiveLocationState {

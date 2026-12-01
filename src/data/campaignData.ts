@@ -1760,6 +1760,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
     opponentDeckIds: buildPart1Deck(
       [
         'char-pet-shop',
+        'char-midler',
         'char-n-doul',
         'char-mariah',
         'char-hol-horse',
@@ -1774,7 +1775,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         ...rep('item-suministros-speedwagon', 3),
       ],
       [
-        ['energy-water', 17],
+        ['energy-water', 16],
         ['energy-psychic', 7],
       ],
     ),
