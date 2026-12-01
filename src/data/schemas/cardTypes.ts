@@ -168,6 +168,7 @@ export type SignatureEffectId =
   | 'GENIECILLO_MANNISH_BOY'
   | 'DIVING_CAMEO'
   | 'APPEARANCES_DECEIVE_MIDLER'
+  | 'OINGO_BOINGO_BROTHERS'
   | 'NONE';
 
 export interface SignatureAbilityDef {

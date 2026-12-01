@@ -32,7 +32,11 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
       const init: Record<string, number> = {};
       for (const id of prompt.eligibleInstanceIds) init[id] = 0;
       setAllocation(init);
-    } else if (prompt.kind === 'SELECT_TOP_CARDS' || prompt.kind === 'SEARCH_DECK_CARDS') {
+    } else if (
+      prompt.kind === 'SELECT_TOP_CARDS' ||
+      prompt.kind === 'SEARCH_DECK_CARDS' ||
+      prompt.kind === 'CHOOSE_TOP_DECK_KEEP'
+    ) {
       setPickedIndices([]);
     } else if (prompt.kind === 'REORDER_OPPONENT_TOP_DECK') {
       setReorderIndices(prompt.cards.map((_, i) => i));
@@ -717,6 +721,64 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {prompt.kind === 'CHOOSE_TOP_DECK_KEEP' && (
+          <div className="space-y-4">
+            <h3 className="font-jojo-display text-2xl text-[#f5efe0] uppercase">
+              {prompt.sourceLabel} — Elige {prompt.keepCount} cartas
+            </h3>
+            <p className="text-xs text-zinc-300">
+              Estas son las primeras {prompt.revealedCardIds.length} cartas de tu mazo. Selecciona{' '}
+              <strong className="text-[#f2c12e]">{prompt.keepCount}</strong> para quedártelas en tu
+              mano; las restantes volverán a posiciones aleatorias de tu mazo.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              {prompt.revealedCardIds.map((cid, idx) => {
+                const card = getCardById(cid);
+                if (!card) return null;
+                const isSelected = pickedIndices.includes(idx);
+                return (
+                  <div key={`${idx}-${cid}`} className="flex flex-col items-center gap-1.5">
+                    <CardView
+                      card={card}
+                      size="md"
+                      foil={Boolean(player.foilCardIds?.includes(card.id))}
+                      highlighted={isSelected}
+                      badgeText={isSelected ? 'ELEGIDA' : undefined}
+                      onClick={() => {
+                        setPickedIndices((prev) => {
+                          if (prev.includes(idx)) return prev.filter((x) => x !== idx);
+                          if (prev.length >= prompt.keepCount) return prev;
+                          return [...prev, idx];
+                        });
+                      }}
+                    />
+                    <span className="font-jojo-heading text-xs tracking-wider text-zinc-200">
+                      {card.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                disabled={pickedIndices.length !== prompt.keepCount}
+                onClick={() =>
+                  onRespond({
+                    kind: 'CHOOSE_TOP_DECK_KEEP',
+                    keepIndices: pickedIndices,
+                  })
+                }
+                className="jojo-btn-primary -skew-x-10 px-6 py-2.5 font-jojo-heading text-sm tracking-widest uppercase disabled:opacity-40"
+              >
+                <span className="block skew-x-10">
+                  Confirmar ({pickedIndices.length}/{prompt.keepCount})
+                </span>
+              </button>
             </div>
           </div>
         )}

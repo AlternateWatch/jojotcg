@@ -102,6 +102,8 @@ export interface CharacterInstance {
   nextIncomingAttackDamageCap?: number | null;
   /** Lovers — Sincronización del Dolor: reflects next incoming enemy attack damage + bonusDamage */
   reflectNextAttackBonus?: number | null;
+  /** Oingo — OINGO, BOINGO BROTHERS!: permanent +10 max HP granted to Oingo and Boingo on entry */
+  oingoBoingoHpBonus?: number;
 }
 
 export interface PlayerState {
@@ -274,6 +276,13 @@ export type PlayerPrompt =
       eligibleHandIndices: number[];
       sourceLabel: string;
       endTurnAfterSwap?: boolean;
+    }
+  | {
+      kind: 'CHOOSE_TOP_DECK_KEEP';
+      playerId: PlayerId;
+      revealedCardIds: string[];
+      keepCount: number;
+      sourceLabel: string;
     };
 
 export interface ActiveLocationState {

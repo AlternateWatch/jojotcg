@@ -1650,6 +1650,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
       [
         'char-pet-shop',
         'char-midler',
+        'char-oingo',
         'char-n-doul',
         'char-mariah',
         'char-hol-horse',
@@ -1665,7 +1666,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         ...rep('item-suministros-speedwagon', 3),
       ],
       [
-        ['energy-water', 15],
+        ['energy-water', 14],
         ['energy-psychic', 7],
       ],
     ),

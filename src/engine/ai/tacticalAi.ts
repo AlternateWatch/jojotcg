@@ -494,6 +494,26 @@ function buildPromptResponse(
         handIndex: sorted[0] ?? prompt.eligibleHandIndices[0]!,
       };
     }
+    case 'CHOOSE_TOP_DECK_KEEP': {
+      const typeScore = (cid: string): number => {
+        const c = getCardById(cid);
+        if (!c) return 0;
+        if (c.type === 'EVOLUTION') return 5;
+        if (c.type === 'STAND') return 4;
+        if (c.type === 'CHARACTER') return 3;
+        if (c.type === 'ITEM' || c.type === 'LOCATION') return 2;
+        return 1;
+      };
+      const indices = prompt.revealedCardIds
+        .map((cid, idx) => ({ idx, score: typeScore(cid) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, prompt.keepCount)
+        .map((x) => x.idx);
+      return {
+        kind: 'CHOOSE_TOP_DECK_KEEP',
+        keepIndices: indices,
+      };
+    }
     case 'SEARCH_DECK_CARDS': {
       const boardChars = [...(player.active ? [player.active] : []), ...player.bench];
       const candidates: { idx: number; score: number }[] = [];

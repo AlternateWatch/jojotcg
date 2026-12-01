@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 102 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 103 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(102);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(103);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2314,5 +2314,76 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     );
     expect(stateTails.players.P2.active!.currentHp).toBe(90);
     expect(stateTails.players.P2.active!.statuses.stunned).toBe(true);
+  });
+
+  it('supports Oingo (120 HP, DG 4): OINGO, BOINGO BROTHERS! grants +10 max HP to Oingo & bench Boingo and keeps 3 of top 5 deck cards', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-hol-horse',
+      p1ActiveStandId: 'stand-emperor',
+      p1Hand: ['char-oingo'],
+      p1Deck: [
+        'stand-the-world',
+        'stand-high-priestess',
+        'item-suministros-speedwagon',
+        'energy-psychic',
+        'energy-water',
+        'energy-colorless',
+      ],
+      p2ActiveId: 'char-dio',
+      p2ActiveStandId: 'stand-the-world',
+      phase: 'PREPARATION',
+      turnNumber: 2,
+    });
+
+    // Place a bench Boingo instance (ready for when char-boingo card is added too)
+    state.players.P1.bench.push({
+      instanceId: 'boingo-bench-test',
+      cardId: 'char-boingo',
+      currentHp: 80,
+      attachedStand: null,
+      attachedEnergies: [],
+      attachedItems: [],
+      evolvedCardIds: [],
+      statuses: { stunned: false, preventConsecutiveStun: false, burned: false, bleedStacks: [] },
+      tookDamageThisTurn: false,
+      windSenseUsed: false,
+      superiorIntellectUsed: false,
+      dodgeNextAttack: false,
+      hotBloodBonusReady: false,
+      luckyShotUsed: false,
+      hairRageTriggered: false,
+      usedPrepAbilityThisTurn: false,
+      usedOnceEnterPrepAbility: false,
+    });
+
+    // Play Oingo onto bench -> triggers OINGO, BOINGO BROTHERS!
+    state = mustDispatch(state, { type: 'PLAY_TO_BENCH', playerId: 'P1', handIndex: 0 });
+    const oingoInst = state.players.P1.bench.find((c) => c.cardId === 'char-oingo')!;
+    const boingoInst = state.players.P1.bench.find((c) => c.cardId === 'char-boingo')!;
+    expect(oingoInst.currentHp).toBe(130); // 120 + 10
+    expect(oingoInst.oingoBoingoHpBonus).toBe(10);
+    expect(boingoInst.currentHp).toBe(90); // 80 + 10
+    expect(boingoInst.oingoBoingoHpBonus).toBe(10);
+
+    expect(state.pendingPrompt?.kind).toBe('CHOOSE_TOP_DECK_KEEP');
+    if (state.pendingPrompt?.kind === 'CHOOSE_TOP_DECK_KEEP') {
+      expect(state.pendingPrompt.revealedCardIds).toHaveLength(5);
+      expect(state.pendingPrompt.keepCount).toBe(3);
+    }
+
+    // Choose indices 0, 1, 2 to keep in hand; indices 3, 4 return randomly to deck (total deck = 1 + 2 = 3)
+    state = mustDispatch(state, {
+      type: 'RESPOND_PROMPT',
+      playerId: 'P1',
+      response: { kind: 'CHOOSE_TOP_DECK_KEEP', keepIndices: [0, 1, 2] },
+    });
+
+    expect(state.pendingPrompt).toBeNull();
+    expect(state.players.P1.hand).toContain('stand-the-world');
+    expect(state.players.P1.hand).toContain('stand-high-priestess');
+    expect(state.players.P1.hand).toContain('item-suministros-speedwagon');
+    expect(state.players.P1.deck).toHaveLength(3);
+    expect(state.players.P1.deck).toContain('energy-psychic');
+    expect(state.players.P1.deck).toContain('energy-water');
   });
 });

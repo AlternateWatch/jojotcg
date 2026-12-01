@@ -1574,6 +1574,21 @@ export function validatePromptResponse(
       }
       return { ok: true };
     }
+    case 'CHOOSE_TOP_DECK_KEEP': {
+      const r = response as Extract<PromptResponsePayload, { kind: 'CHOOSE_TOP_DECK_KEEP' }>;
+      const unique = new Set(r.keepIndices);
+      if (
+        r.keepIndices.length !== prompt.keepCount ||
+        unique.size !== prompt.keepCount ||
+        r.keepIndices.some((idx) => idx < 0 || idx >= prompt.revealedCardIds.length)
+      ) {
+        return {
+          ok: false,
+          reason: `Debes elegir exactamente ${prompt.keepCount} cartas distintas.`,
+        };
+      }
+      return { ok: true };
+    }
   }
 }
 
@@ -1993,6 +2008,29 @@ export function resolvePendingPrompt(
         finishTurnToEndPhase(state, eventsOut, rng);
         return;
       }
+      break;
+    }
+    case 'CHOOSE_TOP_DECK_KEEP': {
+      const r = response as Extract<PromptResponsePayload, { kind: 'CHOOSE_TOP_DECK_KEEP' }>;
+      const keepSet = new Set(r.keepIndices);
+      const kept: string[] = [];
+      const returned: string[] = [];
+      prompt.revealedCardIds.forEach((cid, idx) => {
+        if (keepSet.has(idx)) kept.push(cid);
+        else returned.push(cid);
+      });
+      player.hand.push(...kept);
+      for (const cid of returned) {
+        const insertAt = Math.floor(rng.nextFloat() * (player.deck.length + 1));
+        player.deck.splice(insertAt, 0, cid);
+      }
+      pushEvent(state, eventsOut, {
+        type: 'CARD_DRAWN',
+        playerId,
+        count: kept.length,
+        message: `${player.name} se queda con ${kept.length} carta(s) y devuelve ${returned.length} a posiciones aleatorias del mazo (${prompt.sourceLabel}).`,
+      });
+      triggerOpponentExtraDrawReaction(state, eventsOut, playerId);
       break;
     }
   }

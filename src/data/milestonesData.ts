@@ -171,6 +171,7 @@ export const CARD_SET_MILESTONES: MilestoneDef[] = [
       'stand-judgement',
       'char-midler',
       'stand-high-priestess',
+      'char-oingo',
       'char-hol-horse',
       'char-n-doul',
       'char-mariah',

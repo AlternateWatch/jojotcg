@@ -218,6 +218,48 @@ export function triggerOnEnterFieldAbility(
     }
   }
 
+  if (profile.signatureAbility.id === 'OINGO_BOINGO_BROTHERS') {
+    const boingoOnBench = player.bench.find((ch) => ch.cardId === 'char-boingo');
+    if (boingoOnBench) {
+      inst.oingoBoingoHpBonus = (inst.oingoBoingoHpBonus ?? 0) + 10;
+      inst.currentHp += 10;
+      boingoOnBench.oingoBoingoHpBonus = (boingoOnBench.oingoBoingoHpBonus ?? 0) + 10;
+      boingoOnBench.currentHp += 10;
+
+      const revealCount = Math.min(5, player.deck.length);
+      const revealedCardIds = player.deck.splice(0, revealCount);
+      const keepCount = Math.min(3, revealedCardIds.length);
+
+      pushEvent(state, eventsOut, {
+        type: 'ABILITY_TRIGGERED',
+        playerId,
+        abilityName: 'OINGO, BOINGO BROTHERS!',
+        message: `¡OINGO, BOINGO BROTHERS! Boingo está en la banca: Oingo y Boingo ganan +10 PV máximos y ${player.name} mira las ${revealCount} primeras cartas del mazo.`,
+      });
+
+      if (revealedCardIds.length <= keepCount) {
+        if (revealedCardIds.length > 0) {
+          player.hand.push(...revealedCardIds);
+          pushEvent(state, eventsOut, {
+            type: 'CARD_DRAWN',
+            playerId,
+            count: revealedCardIds.length,
+            message: `${player.name} se queda con ${revealedCardIds.length} carta(s) por OINGO, BOINGO BROTHERS!.`,
+          });
+          triggerOpponentExtraDrawReaction(state, eventsOut, playerId);
+        }
+      } else {
+        enqueuePrompt(state, {
+          kind: 'CHOOSE_TOP_DECK_KEEP',
+          playerId,
+          revealedCardIds,
+          keepCount,
+          sourceLabel: 'OINGO, BOINGO BROTHERS!',
+        });
+      }
+    }
+  }
+
   if (profile.signatureAbility.id === 'ESCONDITE_ARABIA_FATS') {
     const effectiveRng = rng ?? createSystemRng();
     const flip = effectiveRng.flipCoin();

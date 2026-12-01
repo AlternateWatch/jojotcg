@@ -592,6 +592,7 @@ export function buildRoguelikeEnemy(
           'char-arabia-fats',
           'char-cameo',
           'char-midler',
+          'char-oingo',
           'stand-the-world',
           'stand-justice',
           'stand-lovers',
