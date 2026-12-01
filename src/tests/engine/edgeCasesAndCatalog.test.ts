@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 101 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 102 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(101);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(102);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2275,5 +2275,44 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(state.players.P1.hand).toContain('char-midler');
     expect(state.players.P1.hand).toContain('stand-judgement');
     expect(state.activePlayerId).toBe('P2');
+  });
+
+  it('supports High Priestess Stand (DG 3, Garras Metálicas 30 + Bleed on heads, Arpón 70 + Stunned on tails)', () => {
+    const headsRng = { ...createSeededRng(1), flipCoin: () => 'HEADS' as const };
+    const tailsRng = { ...createSeededRng(1), flipCoin: () => 'TAILS' as const };
+
+    // 1. Garras Metálicas: 2 Colorless -> 30 dmg + Bleed on heads
+    let stateHeads = buildControlledBattleState({
+      p1ActiveId: 'char-midler',
+      p1ActiveStandId: 'stand-high-priestess',
+      p1ActiveEnergies: ['COLORLESS', 'COLORLESS'],
+      p2ActiveId: 'char-dio', // 160 HP
+      p2ActiveStandId: 'stand-the-world',
+      phase: 'COMBAT',
+    });
+    stateHeads = mustDispatch(
+      stateHeads,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-high-priestess-garras-metalicas' },
+      headsRng,
+    );
+    expect(stateHeads.players.P2.active!.currentHp).toBe(130);
+    expect(stateHeads.players.P2.active!.statuses.bleedStacks.length).toBeGreaterThanOrEqual(1);
+
+    // 2. Arpón: 3 Colorless -> 70 dmg + Stunned on tails
+    let stateTails = buildControlledBattleState({
+      p1ActiveId: 'char-midler',
+      p1ActiveStandId: 'stand-high-priestess',
+      p1ActiveEnergies: ['COLORLESS', 'COLORLESS', 'COLORLESS'],
+      p2ActiveId: 'char-dio', // 160 HP
+      p2ActiveStandId: 'stand-the-world',
+      phase: 'COMBAT',
+    });
+    stateTails = mustDispatch(
+      stateTails,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-arpon' },
+      tailsRng,
+    );
+    expect(stateTails.players.P2.active!.currentHp).toBe(90);
+    expect(stateTails.players.P2.active!.statuses.stunned).toBe(true);
   });
 });

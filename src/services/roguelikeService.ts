@@ -598,6 +598,7 @@ export function buildRoguelikeEnemy(
           'stand-wheel-of-fortune',
           'stand-the-sun',
           'stand-judgement',
+          'stand-high-priestess',
           'item-atraccion-usuarios-stand',
           'item-atraccion-usuarios-stand',
           'item-suministros-speedwagon',

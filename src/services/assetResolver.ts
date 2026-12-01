@@ -54,6 +54,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'heavens-door',
   'hermit-purple',
   'hierophant-green',
+  'high-priestess',
   'hol-horse',
   'horus',
   'iggy',

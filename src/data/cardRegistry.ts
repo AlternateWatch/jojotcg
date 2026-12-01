@@ -255,7 +255,7 @@ export const PRESET_DECKS: SavedDeck[] = [
     id: 'preset-tarot-assassins',
     name: 'Asesinos del Tarot · Parte 3',
     description:
-      'Emboscada de Stands del Tarot (Psíquica + Fuego): DIO, Enyaba Geil, Justice, Mannish Boy, Death 13, Midler, Zeta Zeta, Wheel Of Fortune, Arabia Fats, The Sun, Cameo y Judgement.',
+      'Emboscada de Stands del Tarot (Psíquica + Fuego): DIO, Enyaba Geil, Justice, Mannish Boy, Death 13, Midler, High Priestess, Zeta Zeta, Wheel Of Fortune, Arabia Fats, The Sun, Cameo y Judgement.',
     isPreset: true,
     updatedAt: '2026-01-01T00:00:00.000Z',
     cardIds: [
@@ -269,6 +269,7 @@ export const PRESET_DECKS: SavedDeck[] = [
       'stand-the-world',
       'stand-justice',
       'stand-death-13',
+      'stand-high-priestess',
       'stand-wheel-of-fortune',
       'stand-the-sun',
       'stand-judgement',
@@ -279,7 +280,7 @@ export const PRESET_DECKS: SavedDeck[] = [
       ...repeat('item-comida-de-tonio', 2),
       'item-ataud-de-dio',
       ...repeat('energy-stand', 3),
-      ...repeat('energy-psychic', 12),
+      ...repeat('energy-psychic', 11),
       ...repeat('energy-fire', 7),
     ],
   },

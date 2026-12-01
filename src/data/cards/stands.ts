@@ -1057,6 +1057,41 @@ export const STAND_CARDS: StandCard[] = [
       },
     ],
   },
+  {
+    id: 'stand-high-priestess',
+    name: 'High Priestess',
+    type: 'STAND',
+    part: 3,
+    imageId: 'high-priestess',
+    assetFolder: 'official',
+    requiredDg: 3,
+    attacks: [
+      {
+        id: 'atk-high-priestess-garras-metalicas',
+        name: 'Garras Metálicas',
+        energyCost: ['COLORLESS', 'COLORLESS'],
+        baseDamage: 30,
+        damageLabel: '30',
+        effectText: 'Lanza una moneda. Si sale cara, el oponente pasa a tener sangrado.',
+        coinFlip: {
+          count: 1,
+          onHeads: [{ kind: 'STATUS', status: 'BLEED', target: 'DEFENDER' }],
+        },
+      },
+      {
+        id: 'atk-arpon',
+        name: 'Arpón',
+        energyCost: ['COLORLESS', 'COLORLESS', 'COLORLESS'],
+        baseDamage: 70,
+        damageLabel: '70',
+        effectText: 'Lanza una moneda. Si sale cruz, el oponente pasa a estar aturdido.',
+        coinFlip: {
+          count: 1,
+          onTails: [{ kind: 'STATUS', status: 'STUNNED', target: 'DEFENDER' }],
+        },
+      },
+    ],
+  },
 
   // ===================== PART 5: GOLDEN WIND (VENTO AUREO) =====================
   {

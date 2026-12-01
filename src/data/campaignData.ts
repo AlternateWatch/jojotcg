@@ -1654,6 +1654,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         'char-mariah',
         'char-hol-horse',
         'stand-horus',
+        'stand-high-priestess',
         'stand-geb',
         'stand-bastet',
         'stand-emperor',
@@ -1664,7 +1665,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         ...rep('item-suministros-speedwagon', 3),
       ],
       [
-        ['energy-water', 16],
+        ['energy-water', 15],
         ['energy-psychic', 7],
       ],
     ),
