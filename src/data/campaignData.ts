@@ -67,11 +67,8 @@ const P1_STORY_MANSION_DESC =
   'Jonathan Joestar y Erina Pendleton en los primeros años de rivalidad contra Dio, antes de conocer a Speedwagon o el Hamon.';
 const P1_STORY_MANSION_IDS = buildPart1Deck(
   ['char-jonathan-joestar', 'char-erina-pendleton'],
-  [...rep('item-muerte-de-danny', 2), ...rep('item-suministros-speedwagon', 3)],
-  [
-    ['energy-electric', 20],
-    ['energy-colorless', 19],
-  ],
+  [...rep('item-muerte-de-danny', 3), ...rep('item-suministros-speedwagon', 3)],
+  [['energy-electric', 38]],
 );
 
 const P1_STORY_FIRE_NAME = 'Alianza de Calle Ogre (Campaña P1)';
@@ -80,14 +77,11 @@ const P1_STORY_FIRE_DESC =
 const P1_STORY_FIRE_IDS = buildPart1Deck(
   ['char-jonathan-joestar', 'char-robert-e-o-speedwagon', 'char-erina-pendleton'],
   [
-    ...rep('item-estilo-de-combate-ogre-street', 2),
-    ...rep('item-muerte-de-danny', 2),
+    ...rep('item-estilo-de-combate-ogre-street', 3),
+    ...rep('item-muerte-de-danny', 3),
     ...rep('item-suministros-speedwagon', 3),
   ],
-  [
-    ['energy-electric', 20],
-    ['energy-colorless', 16],
-  ],
+  [['energy-electric', 34]],
 );
 
 const P1_STORY_HAMON_NAME = 'Discípulo del Hamon (Campaña P1)';
@@ -101,14 +95,11 @@ const P1_STORY_HAMON_IDS = buildPart1Deck(
     'char-erina-pendleton',
   ],
   [
-    ...rep('item-estilo-de-combate-ogre-street', 2),
-    ...rep('item-muerte-de-danny', 2),
+    ...rep('item-estilo-de-combate-ogre-street', 3),
+    ...rep('item-muerte-de-danny', 3),
     ...rep('item-suministros-speedwagon', 3),
   ],
-  [
-    ['energy-electric', 22],
-    ['energy-colorless', 13],
-  ],
+  [['energy-electric', 33]],
 );
 
 const P1_STORY_TARKUS_NAME = 'Espada (P)luck · Último Hamon de Zeppeli (Campaña P1)';
@@ -153,24 +144,24 @@ const P1_STORY_CASTLE_IDS = buildPart1Deck(
 
 const P1_STORY_SHIP_NAME = 'Destino en Alta Mar · Legado del Hamon (Campaña P1)';
 const P1_STORY_SHIP_DESC =
-  'Jonathan y Erina a bordo del transatlántico de 1889, impulsados por el legado del Hamon de Zeppeli, Speedwagon y la espada (P)luck.';
+  'Jonathan y Erina a bordo del transatlántico de 1889, impulsados por el legado del Hamon de Zeppeli, los Maestros del Tíbet y Speedwagon con la espada (P)luck.';
 const P1_STORY_SHIP_IDS = buildPart1Deck(
   [
     'char-jonathan-joestar',
-    'char-erina-pendleton',
     'char-will-a-zeppeli',
+    'char-tonpetty',
+    'char-dire',
+    'char-straizo',
     'char-robert-e-o-speedwagon',
+    'char-erina-pendleton',
   ],
   [
     ...rep('item-pluck', 3),
     ...rep('item-suministros-speedwagon', 3),
-    ...rep('item-muerte-de-danny', 2),
-    ...rep('item-estilo-de-combate-ogre-street', 2),
+    ...rep('item-muerte-de-danny', 3),
+    ...rep('item-mascara-de-piedra', 2),
   ],
-  [
-    ['energy-electric', 22],
-    ['energy-colorless', 10],
-  ],
+  [['energy-electric', 28]],
 );
 
 const PART_1_STAGES: CampaignStageDef[] = [
@@ -192,9 +183,8 @@ const PART_1_STAGES: CampaignStageDef[] = [
       ['char-dio-brando'],
       ['item-suministros-speedwagon'],
       [
-        ['energy-water', 16],
-        ['energy-electric', 12],
-        ['energy-colorless', 16],
+        ['energy-water', 22],
+        ['energy-colorless', 22],
       ],
     ),
     storyDeckName: P1_STORY_MANSION_NAME,
@@ -219,9 +209,8 @@ const PART_1_STAGES: CampaignStageDef[] = [
       ['char-dio-brando'],
       [...rep('item-muerte-de-danny', 2), 'item-suministros-speedwagon'],
       [
-        ['energy-water', 16],
-        ['energy-electric', 14],
-        ['energy-colorless', 12],
+        ['energy-water', 24],
+        ['energy-colorless', 18],
       ],
     ),
     storyDeckName: P1_STORY_MANSION_NAME,
@@ -244,11 +233,8 @@ const PART_1_STAGES: CampaignStageDef[] = [
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
       ['char-robert-e-o-speedwagon', 'char-wang-chan'],
-      [
-        ...rep('item-estilo-de-combate-ogre-street', 2),
-        ...rep('item-suministros-speedwagon', 2),
-      ],
-      [['energy-colorless', 40]],
+      ['item-estilo-de-combate-ogre-street', 'item-suministros-speedwagon'],
+      [['energy-colorless', 42]],
     ),
     storyDeckName: P1_STORY_MANSION_NAME,
     storyDeckDescription: P1_STORY_MANSION_DESC,
@@ -270,11 +256,11 @@ const PART_1_STAGES: CampaignStageDef[] = [
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
       ['char-dio-brando', 'char-wang-chan'],
-      [...rep('item-mascara-de-piedra', 2), ...rep('item-suministros-speedwagon', 2)],
+      [...rep('item-mascara-de-piedra', 2), 'item-suministros-speedwagon'],
       [
-        ['energy-water', 14],
-        ['energy-electric', 14],
-        ['energy-colorless', 12],
+        ['energy-water', 18],
+        ['energy-electric', 6],
+        ['energy-colorless', 17],
       ],
     ),
     storyDeckName: P1_STORY_FIRE_NAME,
@@ -298,14 +284,14 @@ const PART_1_STAGES: CampaignStageDef[] = [
     opponentDeckIds: buildPart1Deck(
       ['char-dio-brando', 'char-wang-chan'],
       [
-        ...rep('item-mascara-de-piedra', 3),
-        ...rep('item-suministros-speedwagon', 3),
-        ...rep('item-muerte-de-danny', 2),
+        ...rep('item-mascara-de-piedra', 2),
+        ...rep('item-suministros-speedwagon', 2),
+        'item-muerte-de-danny',
       ],
       [
-        ['energy-electric', 16],
-        ['energy-water', 12],
-        ['energy-colorless', 8],
+        ['energy-electric', 9],
+        ['energy-water', 16],
+        ['energy-colorless', 14],
       ],
     ),
     storyDeckName: P1_STORY_FIRE_NAME,
@@ -410,16 +396,16 @@ const PART_1_STAGES: CampaignStageDef[] = [
     difficulty: 'NORMAL',
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
-      ['char-dio-brando', 'char-bruford', 'char-tarkus', 'char-wang-chan'],
+      ['char-dio-brando', 'char-bruford', 'char-wang-chan'],
       [
-        ...rep('item-mascara-de-piedra', 2),
-        ...rep('item-pluck', 2),
+        'item-mascara-de-piedra',
+        'item-pluck',
         ...rep('item-suministros-speedwagon', 2),
       ],
       [
-        ['energy-colorless', 14],
-        ['energy-electric', 11],
-        ['energy-water', 11],
+        ['energy-colorless', 16],
+        ['energy-electric', 8],
+        ['energy-water', 15],
       ],
     ),
     storyDeckName: P1_STORY_HAMON_NAME,
@@ -589,16 +575,16 @@ const PART_1_STAGES: CampaignStageDef[] = [
     opponentDeckIds: buildPart1Deck(
       ['char-dio-brando', 'char-wang-chan', 'char-bruford', 'char-tarkus'],
       [
-        ...rep('item-mascara-de-piedra', 3),
-        ...rep('item-pluck', 3),
-        ...rep('item-suministros-speedwagon', 3),
+        ...rep('item-mascara-de-piedra', 2),
+        ...rep('item-pluck', 2),
+        ...rep('item-suministros-speedwagon', 2),
         ...rep('item-ataud-de-dio', 2),
-        ...rep('item-muerte-de-danny', 2),
+        'item-muerte-de-danny',
       ],
       [
         ['energy-electric', 12],
-        ['energy-water', 9],
-        ['energy-colorless', 8],
+        ['energy-water', 11],
+        ['energy-colorless', 10],
       ],
     ),
     storyDeckName: P1_STORY_SHIP_NAME,
@@ -619,13 +605,13 @@ const P2_STORY_NY_MEXICO_IDS = buildPart1Deck(
   ['char-joseph-joestar', 'char-rudol-von-stroheim'],
   [
     ...rep('item-clackers', 3),
-    ...rep('item-carterista-de-nueva-york', 2),
+    ...rep('item-carterista-de-nueva-york', 3),
+    ...rep('item-entrenamiento-air-supplena', 2),
     ...rep('item-suministros-speedwagon', 3),
   ],
   [
-    ['energy-electric', 19],
-    ['energy-light', 12],
-    ['energy-colorless', 5],
+    ['energy-electric', 24],
+    ['energy-light', 9],
   ],
 );
 
@@ -636,14 +622,13 @@ const P2_STORY_ROME_IDS = buildPart1Deck(
   ['char-joseph-joestar', 'char-caesar-zeppeli'],
   [
     ...rep('item-clackers', 3),
-    ...rep('item-cinta-de-caesar', 2),
+    ...rep('item-cinta-de-caesar', 3),
     ...rep('item-carterista-de-nueva-york', 2),
     ...rep('item-suministros-speedwagon', 3),
   ],
   [
-    ['energy-electric', 16],
-    ['energy-water', 10],
-    ['energy-light', 8],
+    ['energy-electric', 20],
+    ['energy-water', 13],
   ],
 );
 
@@ -654,14 +639,13 @@ const P2_STORY_VENICE_IDS = buildPart1Deck(
   ['char-joseph-joestar', 'char-caesar-zeppeli', 'char-lisa-lisa'],
   [
     ...rep('item-clackers', 3),
-    ...rep('item-cinta-de-caesar', 2),
+    ...rep('item-cinta-de-caesar', 3),
     ...rep('item-entrenamiento-air-supplena', 3),
-    ...rep('item-suministros-speedwagon', 2),
+    ...rep('item-suministros-speedwagon', 3),
   ],
   [
-    ['energy-electric', 17],
-    ['energy-water', 10],
-    ['energy-light', 6],
+    ['energy-electric', 20],
+    ['energy-water', 11],
   ],
 );
 
@@ -722,11 +706,8 @@ const PART_2_STAGES: CampaignStageDef[] = [
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
       ['char-donovan'],
-      [
-        ...rep('item-carterista-de-nueva-york', 2),
-        ...rep('item-suministros-speedwagon', 2),
-      ],
-      [['energy-colorless', 41]],
+      ['item-carterista-de-nueva-york', 'item-suministros-speedwagon'],
+      [['energy-colorless', 43]],
     ),
     storyDeckName: P2_STORY_NY_MEXICO_NAME,
     storyDeckDescription: P2_STORY_NY_MEXICO_DESC,
@@ -746,11 +727,11 @@ const PART_2_STAGES: CampaignStageDef[] = [
     difficulty: 'EASY',
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
-      ['char-straizo-vampiro', 'char-donovan'],
-      [...rep('item-mascara-de-piedra', 2), ...rep('item-suministros-speedwagon', 2)],
+      ['char-straizo-vampiro'],
+      ['item-mascara-de-piedra', 'item-suministros-speedwagon'],
       [
-        ['energy-electric', 22],
-        ['energy-colorless', 18],
+        ['energy-electric', 12],
+        ['energy-colorless', 31],
       ],
     ),
     storyDeckName: P2_STORY_NY_MEXICO_NAME,
@@ -771,14 +752,11 @@ const PART_2_STAGES: CampaignStageDef[] = [
     difficulty: 'EASY',
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
-      ['char-straizo-vampiro', 'char-donovan'],
+      ['char-straizo-vampiro'],
+      [...rep('item-mascara-de-piedra', 2), ...rep('item-suministros-speedwagon', 2)],
       [
-        ...rep('item-mascara-de-piedra', 3),
-        ...rep('item-suministros-speedwagon', 2),
-      ],
-      [
-        ['energy-electric', 24],
-        ['energy-colorless', 15],
+        ['energy-electric', 18],
+        ['energy-colorless', 23],
       ],
     ),
     storyDeckName: P2_STORY_NY_MEXICO_NAME,
@@ -799,12 +777,9 @@ const PART_2_STAGES: CampaignStageDef[] = [
     difficulty: 'EASY',
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
-      ['char-donovan', 'char-rudol-von-stroheim'],
+      ['char-donovan'],
       [...rep('item-suministros-speedwagon', 2), 'item-mascara-de-piedra'],
-      [
-        ['energy-colorless', 23],
-        ['energy-light', 18],
-      ],
+      [['energy-colorless', 42]],
     ),
     storyDeckName: P2_STORY_NY_MEXICO_NAME,
     storyDeckDescription: P2_STORY_NY_MEXICO_DESC,
@@ -824,15 +799,12 @@ const PART_2_STAGES: CampaignStageDef[] = [
     difficulty: 'HARD',
     isBoss: true,
     opponentDeckIds: buildPart1Deck(
-      ['char-santana', 'char-donovan', 'char-straizo-vampiro'],
+      ['char-santana', 'char-donovan'],
       [
-        ...rep('item-mascara-de-piedra', 3),
-        ...rep('item-suministros-speedwagon', 3),
+        ...rep('item-mascara-de-piedra', 2),
+        ...rep('item-suministros-speedwagon', 2),
       ],
-      [
-        ['energy-electric', 14],
-        ['energy-colorless', 23],
-      ],
+      [['energy-colorless', 40]],
     ),
     storyDeckName: P2_STORY_NY_MEXICO_NAME,
     storyDeckDescription: P2_STORY_NY_MEXICO_DESC,
@@ -882,12 +854,11 @@ const PART_2_STAGES: CampaignStageDef[] = [
     difficulty: 'NORMAL',
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
-      ['char-esidisi', 'char-wamuu', 'char-kars'],
-      [...rep('item-mascara-de-piedra', 2), ...rep('item-suministros-speedwagon', 2)],
+      ['char-esidisi', 'char-wamuu'],
+      ['item-mascara-de-piedra', 'item-suministros-speedwagon'],
       [
-        ['energy-fire', 14],
-        ['energy-light', 14],
-        ['energy-colorless', 11],
+        ['energy-fire', 12],
+        ['energy-colorless', 30],
       ],
     ),
     storyDeckName: P2_STORY_ROME_NAME,
@@ -909,10 +880,10 @@ const PART_2_STAGES: CampaignStageDef[] = [
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
       ['char-wamuu', 'char-esidisi'],
-      [...rep('item-mascara-de-piedra', 3), ...rep('item-suministros-speedwagon', 2)],
+      ['item-mascara-de-piedra', ...rep('item-suministros-speedwagon', 2)],
       [
-        ['energy-fire', 18],
-        ['energy-colorless', 21],
+        ['energy-fire', 10],
+        ['energy-colorless', 31],
       ],
     ),
     storyDeckName: P2_STORY_ROME_NAME,
@@ -966,14 +937,13 @@ const PART_2_STAGES: CampaignStageDef[] = [
       ['char-lisa-lisa', 'char-caesar-zeppeli', 'char-joseph-joestar'],
       [
         ...rep('item-entrenamiento-air-supplena', 3),
-        ...rep('item-clackers', 2),
+        ...rep('item-clackers', 3),
         ...rep('item-cinta-de-caesar', 2),
         ...rep('item-suministros-speedwagon', 3),
       ],
       [
-        ['energy-electric', 16],
-        ['energy-water', 10],
-        ['energy-light', 7],
+        ['energy-electric', 21],
+        ['energy-water', 11],
       ],
     ),
     storyDeckName: P2_STORY_VENICE_NAME,
@@ -1027,15 +997,15 @@ const PART_2_STAGES: CampaignStageDef[] = [
     difficulty: 'NORMAL',
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
-      ['char-esidisi', 'char-straizo-vampiro'],
+      ['char-esidisi'],
       [
-        ...rep('item-piedra-roja-de-aja', 3),
+        ...rep('item-piedra-roja-de-aja', 2),
         ...rep('item-mascara-de-piedra', 2),
-        ...rep('item-suministros-speedwagon', 3),
+        ...rep('item-suministros-speedwagon', 2),
       ],
       [
-        ['energy-fire', 20],
-        ['energy-electric', 16],
+        ['energy-fire', 22],
+        ['energy-colorless', 17],
       ],
     ),
     storyDeckName: P2_STORY_VENICE_NAME,
@@ -1148,16 +1118,13 @@ const PART_2_STAGES: CampaignStageDef[] = [
     difficulty: 'NORMAL',
     isBoss: false,
     opponentDeckIds: buildPart1Deck(
-      ['char-wamuu', 'char-straizo-vampiro', 'char-santana'],
+      ['char-wamuu', 'char-santana'],
       [
-        ...rep('item-mascara-de-piedra', 3),
-        ...rep('item-piedra-roja-de-aja', 2),
-        ...rep('item-suministros-speedwagon', 3),
+        ...rep('item-mascara-de-piedra', 2),
+        'item-piedra-roja-de-aja',
+        ...rep('item-suministros-speedwagon', 2),
       ],
-      [
-        ['energy-electric', 16],
-        ['energy-colorless', 19],
-      ],
+      [['energy-colorless', 39]],
     ),
     storyDeckName: P2_STORY_FINALE_NAME,
     storyDeckDescription: P2_STORY_FINALE_DESC,
