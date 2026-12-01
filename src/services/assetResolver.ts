@@ -21,6 +21,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'akira-otoishi',
   'arabia-fats',
   'bastet',
+  'boingo',
   'bruford',
   'bruno-bucciarati',
   'caesar-zeppeli',

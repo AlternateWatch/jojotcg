@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 104 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 105 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(104);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(105);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2446,6 +2446,43 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(tailsState.players.P2.active!.currentHp).toBe(130);
     expect(tailsState.players.P1.active!.cardId).toBe('char-oingo');
     expect(tailsState.players.P1.active!.statuses.bleedStacks.length).toBe(1);
+  });
+
+  it('resolves Boingo (80 HP, DG 4): OINGO, BOINGO BROTHERS! triggers symmetrically when Oingo is on bench', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(path.join(projectRoot, 'public', 'assets', 'cards', 'official', 'boingo.png')),
+    ).toBe(true);
+
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-jotaro-kujo',
+      p1BenchIds: ['char-oingo'],
+      p1Hand: ['char-boingo'],
+      p1Deck: [
+        'stand-khnum',
+        'stand-the-world',
+        'item-suministros-speedwagon',
+        'energy-psychic',
+        'energy-nature',
+        'energy-water',
+      ],
+      p2ActiveId: 'char-dio',
+      phase: 'PREPARATION',
+    });
+
+    state = mustDispatch(state, {
+      type: 'PLAY_TO_BENCH',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+
+    const oingoInst = state.players.P1.bench.find((c) => c.cardId === 'char-oingo')!;
+    const boingoInst = state.players.P1.bench.find((c) => c.cardId === 'char-boingo')!;
+    expect(oingoInst.currentHp).toBe(130); // 120 + 10
+    expect(oingoInst.oingoBoingoHpBonus).toBe(10);
+    expect(boingoInst.currentHp).toBe(90); // 80 + 10
+    expect(boingoInst.oingoBoingoHpBonus).toBe(10);
+    expect(state.pendingPrompt?.kind).toBe('CHOOSE_TOP_DECK_KEEP');
   });
 
   it('tracks inherent per-card foil ownership: P1 Yellow Temperance Holo shows foil to both players, P2 non-foil Yellow Temperance does not', () => {

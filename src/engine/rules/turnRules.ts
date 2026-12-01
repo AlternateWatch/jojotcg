@@ -219,12 +219,16 @@ export function triggerOnEnterFieldAbility(
   }
 
   if (profile.signatureAbility.id === 'OINGO_BOINGO_BROTHERS') {
-    const boingoOnBench = player.bench.find((ch) => ch.cardId === 'char-boingo');
-    if (boingoOnBench) {
+    const brotherCardId = inst.cardId === 'char-oingo' ? 'char-boingo' : 'char-oingo';
+    const brotherName = brotherCardId === 'char-boingo' ? 'Boingo' : 'Oingo';
+    const brotherOnBench = player.bench.find(
+      (ch) => ch.cardId === brotherCardId && ch.instanceId !== inst.instanceId,
+    );
+    if (brotherOnBench) {
       inst.oingoBoingoHpBonus = (inst.oingoBoingoHpBonus ?? 0) + 10;
       inst.currentHp += 10;
-      boingoOnBench.oingoBoingoHpBonus = (boingoOnBench.oingoBoingoHpBonus ?? 0) + 10;
-      boingoOnBench.currentHp += 10;
+      brotherOnBench.oingoBoingoHpBonus = (brotherOnBench.oingoBoingoHpBonus ?? 0) + 10;
+      brotherOnBench.currentHp += 10;
 
       const revealCount = Math.min(5, player.deck.length);
       const revealedCardIds = player.deck.splice(0, revealCount);
@@ -234,7 +238,7 @@ export function triggerOnEnterFieldAbility(
         type: 'ABILITY_TRIGGERED',
         playerId,
         abilityName: 'OINGO, BOINGO BROTHERS!',
-        message: `¡OINGO, BOINGO BROTHERS! Boingo está en la banca: Oingo y Boingo ganan +10 PV máximos y ${player.name} mira las ${revealCount} primeras cartas del mazo.`,
+        message: `¡OINGO, BOINGO BROTHERS! ${brotherName} está en la banca: Oingo y Boingo ganan +10 PV máximos y ${player.name} mira las ${revealCount} primeras cartas del mazo.`,
       });
 
       if (revealedCardIds.length <= keepCount) {
