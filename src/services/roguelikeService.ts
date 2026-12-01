@@ -600,6 +600,7 @@ export function buildRoguelikeEnemy(
           'stand-the-sun',
           'stand-judgement',
           'stand-high-priestess',
+          'stand-khnum',
           'item-atraccion-usuarios-stand',
           'item-atraccion-usuarios-stand',
           'item-suministros-speedwagon',

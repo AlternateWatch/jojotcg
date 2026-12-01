@@ -1656,6 +1656,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         'char-hol-horse',
         'stand-horus',
         'stand-high-priestess',
+        'stand-khnum',
         'stand-geb',
         'stand-bastet',
         'stand-emperor',
@@ -1666,8 +1667,9 @@ const PART_3_STAGES: CampaignStageDef[] = [
         ...rep('item-suministros-speedwagon', 3),
       ],
       [
-        ['energy-water', 14],
+        ['energy-water', 10],
         ['energy-psychic', 7],
+        ['energy-nature', 3],
       ],
     ),
     storyDeckName: P3_STORY_FINALE_NAME,

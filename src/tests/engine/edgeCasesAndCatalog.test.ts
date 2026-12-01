@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 103 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 104 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(103);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(104);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2385,6 +2385,67 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(state.players.P1.deck).toHaveLength(3);
     expect(state.players.P1.deck).toContain('energy-psychic');
     expect(state.players.P1.deck).toContain('energy-water');
+  });
+
+  it('resolves Khnum (DG 4): Refiguración (+20 HP heal) and Impostor (30 dmg + HEADS swaps active with hand character, TAILS inflicts self Bleed)', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(path.join(projectRoot, 'public', 'assets', 'cards', 'official', 'khnum.png')),
+    ).toBe(true);
+
+    // 1. Refiguración heals active user for 20 HP
+    let healState = buildControlledBattleState({
+      p1ActiveId: 'char-oingo',
+      p1ActiveStandId: 'stand-khnum',
+      p1ActiveEnergies: ['PSYCHIC', 'NATURE'],
+      p2ActiveId: 'char-dio',
+      phase: 'COMBAT',
+    });
+    healState.players.P1.active!.currentHp = 50;
+    healState = mustDispatch(healState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-refiguracion',
+    });
+    expect(healState.players.P1.active!.currentHp).toBe(70);
+
+    // 2. Impostor on HEADS deals 30 dmg and swaps active with hand character
+    let headsState = buildControlledBattleState({
+      p1ActiveId: 'char-oingo',
+      p1ActiveStandId: 'stand-khnum',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'NATURE', 'NATURE'],
+      p1Hand: ['char-noriaki-kakyoin'],
+      p2ActiveId: 'char-dio', // 160 HP
+      phase: 'COMBAT',
+    });
+    const headsRng = { ...createSeededRng(1), flipCoin: () => 'HEADS' as const };
+    headsState = mustDispatch(
+      headsState,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-impostor' },
+      headsRng,
+    );
+    expect(headsState.players.P2.active!.currentHp).toBe(130);
+    expect(headsState.players.P1.active!.cardId).toBe('char-noriaki-kakyoin');
+    expect(headsState.players.P1.hand).toContain('char-oingo');
+
+    // 3. Impostor on TAILS deals 30 dmg and applies BLEED to own active user
+    let tailsState = buildControlledBattleState({
+      p1ActiveId: 'char-oingo',
+      p1ActiveStandId: 'stand-khnum',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'NATURE', 'NATURE'],
+      p1Hand: ['char-noriaki-kakyoin'],
+      p2ActiveId: 'char-dio', // 160 HP
+      phase: 'COMBAT',
+    });
+    const tailsRng = { ...createSeededRng(1), flipCoin: () => 'TAILS' as const };
+    tailsState = mustDispatch(
+      tailsState,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-impostor' },
+      tailsRng,
+    );
+    expect(tailsState.players.P2.active!.currentHp).toBe(130);
+    expect(tailsState.players.P1.active!.cardId).toBe('char-oingo');
+    expect(tailsState.players.P1.active!.statuses.bleedStacks.length).toBe(1);
   });
 
   it('tracks inherent per-card foil ownership: P1 Yellow Temperance Holo shows foil to both players, P2 non-foil Yellow Temperance does not', () => {

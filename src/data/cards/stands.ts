@@ -1092,6 +1092,40 @@ export const STAND_CARDS: StandCard[] = [
       },
     ],
   },
+  {
+    id: 'stand-khnum',
+    name: 'Khnum',
+    type: 'STAND',
+    part: 3,
+    imageId: 'khnum',
+    assetFolder: 'official',
+    requiredDg: 4,
+    attacks: [
+      {
+        id: 'atk-refiguracion',
+        name: 'Refiguración',
+        energyCost: ['PSYCHIC', 'NATURE'],
+        baseDamage: 0,
+        damageLabel: '—',
+        effectText: 'Cura 20 puntos de vida al usuario activo.',
+        specialEffects: [{ kind: 'HEAL_SELF', amount: 20 }],
+      },
+      {
+        id: 'atk-impostor',
+        name: 'Impostor',
+        energyCost: ['PSYCHIC', 'PSYCHIC', 'NATURE', 'NATURE'],
+        baseDamage: 30,
+        damageLabel: '30',
+        effectText:
+          'Lanza una moneda. Si sale cara, cambia al usuario activo por el personaje que quieras de tu mano. Si sale cruz, aplica sangrado al usuario activo.',
+        coinFlip: {
+          count: 1,
+          onHeads: [{ kind: 'SWAP_ACTIVE_WITH_HAND_CHARACTER' }],
+          onTails: [{ kind: 'STATUS', status: 'BLEED', target: 'SELF' }],
+        },
+      },
+    ],
+  },
 
   // ===================== PART 5: GOLDEN WIND (VENTO AUREO) =====================
   {

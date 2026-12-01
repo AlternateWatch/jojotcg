@@ -40,7 +40,8 @@ export type CoinEffectOutcome =
   | { kind: 'DAMAGE_AND_HEAL'; damageToDefender: number; healSelf: number }
   | { kind: 'DAMAGE'; target: 'DEFENDER' | 'SELF'; amount: number }
   | { kind: 'DISCARD_ENEMY_FIELD_ENERGY'; energyType: EnergyType }
-  | { kind: 'DRAW_CARDS'; target: 'DEFENDER' | 'SELF'; count: number };
+  | { kind: 'DRAW_CARDS'; target: 'DEFENDER' | 'SELF'; count: number }
+  | { kind: 'SWAP_ACTIVE_WITH_HAND_CHARACTER' };
 
 export interface CoinFlipSpec {
   count: number;

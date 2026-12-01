@@ -496,6 +496,7 @@ export function executeAttack(
   const discardEnemyFieldEnergies: string[] = [];
   let coinDrawSelf = 0;
   let coinDrawDefender = 0;
+  let coinSwapActiveWithHand = false;
   let burnEnemyBenchChoice = false;
   let bounceDefenderToHand = false;
 
@@ -559,6 +560,9 @@ export function executeAttack(
           case 'DRAW_CARDS':
             if (outcome.target === 'DEFENDER') coinDrawDefender += outcome.count;
             else coinDrawSelf += outcome.count;
+            break;
+          case 'SWAP_ACTIVE_WITH_HAND_CHARACTER':
+            coinSwapActiveWithHand = true;
             break;
         }
       }
@@ -855,6 +859,37 @@ export function executeAttack(
         kind: 'PROMOTE_FROM_BENCH',
         playerId: opponentId,
         reason: `${attack.name} devolvió a tu Personaje Activo a la mano. Elige un reemplazo de tu banca.`,
+      });
+    }
+  }
+
+  // Apply coin-triggered hand character swap (Khnum — Impostor on HEADS)
+  if (coinSwapActiveWithHand && player.active?.instanceId === attacker.instanceId) {
+    const eligibleHandIndices: number[] = [];
+    player.hand.forEach((cid, idx) => {
+      if (getCharacterCard(cid)) eligibleHandIndices.push(idx);
+    });
+    if (eligibleHandIndices.length === 0) {
+      pushEvent(state, eventsOut, {
+        type: 'ABILITY_TRIGGERED',
+        playerId,
+        abilityName: attack.name,
+        message: `${attack.name}: ${player.name} no tiene personajes en la mano para intercambiar.`,
+      });
+    } else if (eligibleHandIndices.length === 1) {
+      swapActiveWithHandCharacter(
+        state,
+        eventsOut,
+        playerId,
+        eligibleHandIndices[0]!,
+        attack.name,
+      );
+    } else {
+      enqueuePrompt(state, {
+        kind: 'CHOOSE_HAND_CHARACTER_SWAP',
+        playerId,
+        eligibleHandIndices,
+        sourceLabel: attack.name,
       });
     }
   }
