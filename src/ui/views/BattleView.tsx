@@ -1172,10 +1172,18 @@ export function BattleView() {
                 (() => {
                   const locCard = getCardById(gameState.activeLocation.cardId);
                   if (!locCard) return null;
+                  const locIsFoil =
+                    gameState.activeLocation.isFoil ??
+                    Boolean(
+                      gameState.activeLocation.playedBy !== 'CAMPAIGN' &&
+                        gameState.players[gameState.activeLocation.playedBy].foilCardIds?.includes(
+                          locCard.id,
+                        ),
+                    );
                   return (
                     <button
                       type="button"
-                      onClick={() => useAppStore.getState().openInspector(locCard.id)}
+                      onClick={() => useAppStore.getState().openInspector(locCard.id, locIsFoil)}
                       title={`Lugar Activo: ${locCard.name} — ${locCard.description ?? ''}`}
                       className="group inline-flex w-fit items-center gap-2 border-2 border-[#2952d9] bg-[#0e1429]/95 px-2 py-1 text-left shadow-[3px_3px_0_#060508] transition hover:border-[#f2c12e]"
                     >
@@ -1185,12 +1193,7 @@ export function BattleView() {
                             card={locCard}
                             size="xs"
                             showInspectButton={false}
-                            foil={Boolean(
-                              gameState.activeLocation.playedBy !== 'CAMPAIGN' &&
-                                gameState.players[
-                                  gameState.activeLocation.playedBy
-                                ].foilCardIds?.includes(locCard.id),
-                            )}
+                            foil={locIsFoil}
                           />
                         </div>
                       </div>

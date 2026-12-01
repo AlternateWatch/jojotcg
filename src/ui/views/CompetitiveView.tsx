@@ -17,6 +17,7 @@ import { PRESET_DECKS } from '../../data/cardRegistry';
 import { generateRandomLegalAiDeck } from '../../services/aiDeckBuilder';
 import type { BoosterPackDef } from '../../data/progressionData';
 import { validateDeck } from '../../services/deckValidator';
+import { getActiveEquippedFoilCardIds } from '../../services/progressionService';
 import {
   COMPETITIVE_ENTRY_FEE,
   COMPETITIVE_WEEKLY_REWARD_TIERS,
@@ -219,7 +220,7 @@ export function CompetitiveView() {
       playerName,
       [...selectedDeck.cardIds],
       'COMPETITIVE',
-      progression.equippedFoilCardIds ?? [],
+      getActiveEquippedFoilCardIds(progression),
     );
     if (!res.ok) {
       refundCoins(fee);

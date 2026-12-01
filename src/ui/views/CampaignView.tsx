@@ -430,8 +430,9 @@ export function CampaignView() {
                     <CardView
                       card={featuredCard}
                       size="xs"
+                      foil={false}
                       showInspectButton={false}
-                      onClick={() => openInspector(featuredCard.id)}
+                      onClick={() => openInspector(featuredCard.id, false)}
                     />
                   </div>
                 )}

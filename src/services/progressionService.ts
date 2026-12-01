@@ -375,6 +375,12 @@ export function isCardFoilEquipped(progression: PlayerProgression, cardId: strin
   );
 }
 
+/** Returns only card IDs that are BOTH owned as foil (count > 0) AND actively equipped as foil. */
+export function getActiveEquippedFoilCardIds(progression: PlayerProgression): string[] {
+  const equipped = progression.equippedFoilCardIds ?? [];
+  return Array.from(new Set(equipped.filter((id) => isCardFoilOwned(progression, id))));
+}
+
 export function getCollectionProgress(progression: PlayerProgression): {
   unlocked: number;
   total: number;

@@ -25,7 +25,7 @@ import { ENERGY_META, type EnergyType } from '../../data/schemas/cardTypes';
 import type { AiDifficulty } from '../../engine/ai/tacticalAi';
 import { validateDeck } from '../../services/deckValidator';
 import { onlineService, type OnlineRoomSnapshot } from '../../services/onlineService';
-import { getMissingCardsForDeck } from '../../services/progressionService';
+import { getActiveEquippedFoilCardIds, getMissingCardsForDeck } from '../../services/progressionService';
 import { useAppStore } from '../../store/useAppStore';
 import { useBattleStore, type BattleMode } from '../../store/useBattleStore';
 
@@ -175,7 +175,7 @@ export function BattleSetupView() {
       p1Name.trim() || 'Jugador',
       p1Deck.cardIds,
       'CASUAL',
-      progression.equippedFoilCardIds ?? [],
+      getActiveEquippedFoilCardIds(progression),
     );
     setOnlineBusy(false);
     if (!res.ok) {
@@ -197,7 +197,7 @@ export function BattleSetupView() {
     const res = await onlineService.createPrivateRoom(
       p1Name.trim() || 'Jugador 1',
       p1Deck.cardIds,
-      progression.equippedFoilCardIds ?? [],
+      getActiveEquippedFoilCardIds(progression),
     );
     setOnlineBusy(false);
     if (!res.ok) {
@@ -220,7 +220,7 @@ export function BattleSetupView() {
       code,
       p1Name.trim() || 'Jugador 2',
       p1Deck.cardIds,
-      progression.equippedFoilCardIds ?? [],
+      getActiveEquippedFoilCardIds(progression),
     );
     setOnlineBusy(false);
     if (!res.ok) {

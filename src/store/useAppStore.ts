@@ -77,6 +77,8 @@ interface AppStoreState {
   customDecks: SavedDeck[];
   allDecks: SavedDeck[];
   inspectedCardId: string | null;
+  /** Optional explicit foil state when inspecting a concrete card instance (e.g., on the battlefield) */
+  inspectedCardFoil: boolean | null;
   preferredBattleMode: 'VS_AI' | 'HOTSEAT' | 'ONLINE';
   preselectedDeckId: string | null;
   selectedCampaignPart: 1 | 2 | 3 | 4 | 5;
@@ -99,7 +101,7 @@ interface AppStoreState {
   logoutAccount: () => Promise<void>;
 
   openBattleSetup: (mode: 'VS_AI' | 'HOTSEAT' | 'ONLINE', preselectedDeckId?: string) => void;
-  openInspector: (cardId: string) => void;
+  openInspector: (cardId: string, foilOverride?: boolean | null) => void;
   closeInspector: () => void;
 
   setPlaymatTheme: (theme: PlaymatThemeId) => void;
@@ -192,6 +194,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   customDecks: [],
   allDecks: [...PRESET_DECKS],
   inspectedCardId: null,
+  inspectedCardFoil: null,
   preferredBattleMode: 'VS_AI',
   preselectedDeckId: null,
   selectedCampaignPart: 1,
@@ -298,8 +301,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       };
     }),
 
-  openInspector: (cardId) => set({ inspectedCardId: cardId }),
-  closeInspector: () => set({ inspectedCardId: null }),
+  openInspector: (cardId, foilOverride = null) =>
+    set({ inspectedCardId: cardId, inspectedCardFoil: foilOverride }),
+  closeInspector: () => set({ inspectedCardId: null, inspectedCardFoil: null }),
 
   setPlaymatTheme: (playmatTheme) =>
     set((state) => {

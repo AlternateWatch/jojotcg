@@ -587,7 +587,7 @@ export function reviveCharacterFromDiscard(
   const events: CombatEvent[] = [];
   const nextPlayer = state.players[playerId];
   const removedId = nextPlayer.discard.splice(discardIndex, 1)[0]!;
-  const freshInst = createCharacterInstance(state, removedId);
+  const freshInst = createCharacterInstance(state, removedId, playerId);
   nextPlayer.bench.push(freshInst);
 
   pushEvent(state, events, {

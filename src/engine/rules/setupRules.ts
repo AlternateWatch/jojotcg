@@ -293,10 +293,10 @@ export function applyChooseStartingActive(
     player.hand.splice(idx, 1);
   }
 
-  const inst = createCharacterInstance(state, activeCardId);
+  const inst = createCharacterInstance(state, activeCardId, playerId);
   player.active = inst;
   for (const bId of benchCardIds) {
-    player.bench.push(createCharacterInstance(state, bId));
+    player.bench.push(createCharacterInstance(state, bId, playerId));
   }
   player.setupActiveChosen = true;
 

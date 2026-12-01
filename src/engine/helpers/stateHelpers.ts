@@ -45,15 +45,18 @@ export function pushEvent(
 export function createCharacterInstance(
   state: GameState,
   cardId: string,
+  ownerId?: PlayerId,
 ): CharacterInstance {
   const card = requireCardById(cardId);
   if (card.type !== 'CHARACTER') {
     throw new Error(`Expected CHARACTER card, got ${card.type}: ${cardId}`);
   }
+  const isFoil = ownerId ? Boolean(state.players[ownerId].foilCardIds?.includes(card.id)) : false;
   return {
     instanceId: nextEntityId(state, 'chr'),
     cardId: card.id,
     evolvedCardIds: [],
+    isFoil,
     currentHp: card.maxHp,
     maxHpPenalty: 0,
     attachedStand: null,

@@ -7,6 +7,7 @@ import {
   getEffectiveStandProfile,
 } from '../../../engine/helpers/cardStats';
 import type { CharacterInstance, GameState, PlayerId } from '../../../engine/types/state';
+import { useAppStore } from '../../../store/useAppStore';
 import type { ICardFloatingPopup } from '../../vfx/vfxClassifier';
 import { CardView } from '../cards/CardView';
 import { EnergyBadge } from '../cards/EnergyBadge';
@@ -152,7 +153,7 @@ export function CharacterSlot({
             card={charCard}
             size={zone === 'ACTIVE' ? 'md' : 'sm'}
             highlighted={isTargetable}
-            foil={Boolean(ownerFoilIds?.includes(charCard.id))}
+            foil={character.isFoil ?? Boolean(ownerFoilIds?.includes(charCard.id))}
           />
 
           {/* Anime Impact Slash + Shockwave Ring + Hit Flash directly on target card */}
@@ -282,7 +283,7 @@ export function CharacterSlot({
               card={standCard}
               size={zone === 'ACTIVE' ? 'sm' : 'xs'}
               badgeText={zone === 'ACTIVE' ? 'STAND' : 'BANCA'}
-              foil={Boolean(ownerFoilIds?.includes(standCard.id))}
+              foil={character.attachedStand?.isFoil ?? Boolean(ownerFoilIds?.includes(standCard.id))}
             />
             {character.attachedStand &&
               (character.attachedStand.permanentDamageBonus > 0 ||
@@ -350,17 +351,28 @@ export function CharacterSlot({
             ))}
             {character.attachedItems.map((it) => {
               const itemCard = getCardById(it.cardId);
+              const itemIsFoil = it.isFoil ?? Boolean(ownerFoilIds?.includes(it.cardId));
               return (
-                <span
+                <button
+                  type="button"
                   key={it.instanceId}
-                  title={itemCard?.name}
-                  className="inline-flex items-center gap-0.5 border border-[#060508] bg-[#00b87c] px-1 py-0.5 text-[9px] font-bold text-[#0b090e]"
+                  title={itemCard ? `${itemCard.name}${itemIsFoil ? ' (✦ HOLO)' : ''}` : undefined}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    useAppStore.getState().openInspector(it.cardId, itemIsFoil);
+                  }}
+                  className={`inline-flex items-center gap-0.5 border border-[#060508] px-1 py-0.5 text-[9px] font-bold text-[#0b090e] transition hover:brightness-110 ${
+                    itemIsFoil
+                      ? 'bg-gradient-to-r from-[#f2c12e] via-[#00e599] to-[#c084fc]'
+                      : 'bg-[#00b87c]'
+                  }`}
                 >
                   <Package size={9} />
+                  {itemIsFoil && <span>✦</span>}
                   {zone === 'ACTIVE' && (
                     <span className="max-w-[68px] truncate">{itemCard?.name}</span>
                   )}
-                </span>
+                </button>
               );
             })}
             {charProfile.signatureAbility.id === 'WIND_SENSE_WAMUU' && !character.windSenseUsed && (

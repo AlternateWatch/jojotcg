@@ -1619,7 +1619,7 @@ function swapActiveWithHandCharacter(
     player.discard.push(`energy-${eType.toLowerCase()}`);
   }
 
-  const incoming = createCharacterInstance(state, incomingCardId);
+  const incoming = createCharacterInstance(state, incomingCardId, playerId);
   player.active = incoming;
   const incomingProfile = getEffectiveCharacterProfile(incoming);
 

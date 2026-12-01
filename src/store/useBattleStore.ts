@@ -354,7 +354,10 @@ export const useBattleStore = create<BattleStoreState>((set, get) => ({
 
   startBattle: (config, _usePrivacyCurtain) => {
     const rng = createSystemRng();
-    const myFoilCardIds = useAppStore.getState().progression.equippedFoilCardIds ?? [];
+    const prog = useAppStore.getState().progression;
+    const myFoilCardIds = (prog.equippedFoilCardIds ?? []).filter(
+      (id) => (prog.foilCards?.[id] ?? 0) > 0,
+    );
     const state = createGame({
       p1Name: config.p1Name,
       p2Name: config.p2Name,

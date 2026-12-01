@@ -375,7 +375,7 @@ export function CommunityDecksView() {
                       onClick={() => openInspector(previewCard.id)}
                       className="shrink-0 transition-transform hover:scale-105"
                     >
-                      <CardView card={previewCard} size="xs" showInspectButton={false} />
+                      <CardView card={previewCard} size="xs" showInspectButton={false} foil={false} />
                     </button>
                   ) : null;
                 })()}
@@ -527,7 +527,7 @@ export function CommunityDecksView() {
                           title={`Inspeccionar ${coverCard.name}`}
                           className="shrink-0 transition-transform hover:scale-105"
                         >
-                          <CardView card={coverCard} size="xs" showInspectButton={false} />
+                          <CardView card={coverCard} size="xs" showInspectButton={false} foil={false} />
                         </button>
                       )}
 

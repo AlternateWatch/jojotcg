@@ -26,6 +26,7 @@ import { EnergyBadge } from './EnergyBadge';
 
 export function CardInspectorModal() {
   const inspectedCardId = useAppStore((s) => s.inspectedCardId);
+  const inspectedCardFoil = useAppStore((s) => s.inspectedCardFoil);
   const closeInspector = useAppStore((s) => s.closeInspector);
   const openInspector = useAppStore((s) => s.openInspector);
   const setScreen = useAppStore((s) => s.setScreen);
@@ -39,25 +40,32 @@ export function CardInspectorModal() {
   const foilCopies = card ? getFoilCount(progression, card.id) : 0;
   const hasFoilVariant = foilCopies > 0;
   const isEquippedFoil = card ? isCardFoilEquipped(progression, card.id) : false;
+  const isInstanceOverride = inspectedCardFoil !== null;
 
   useEffect(() => {
     setIsHoveringCard(false);
-    setShowFoilVariant(card ? isCardFoilEquipped(progression, card.id) : false);
+    setShowFoilVariant(
+      inspectedCardFoil !== null
+        ? inspectedCardFoil
+        : card
+          ? isCardFoilEquipped(progression, card.id)
+          : false,
+    );
     setHoloPointer({ x: 50, y: 40, rx: 0, ry: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inspectedCardId]);
+  }, [inspectedCardId, inspectedCardFoil]);
 
   useEffect(() => {
     if (!inspectedCardId) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeInspector();
-      if (hasFoilVariant && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      if (!isInstanceOverride && hasFoilVariant && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         setShowFoilVariant((v) => !v);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [inspectedCardId, closeInspector, hasFoilVariant]);
+  }, [inspectedCardId, closeInspector, hasFoilVariant, isInstanceOverride]);
 
   const handleCardPointerMove = (e: MouseEvent<HTMLDivElement>) => {
     if (!showFoilVariant) return;
@@ -145,7 +153,7 @@ export function CardInspectorModal() {
                   </div>
 
                   {/* Right Arrow Toggle to inspect Holographic variant */}
-                  {hasFoilVariant && (
+                  {!isInstanceOverride && hasFoilVariant && (
                     <button
                       type="button"
                       onClick={() => setShowFoilVariant((v) => !v)}
@@ -168,7 +176,13 @@ export function CardInspectorModal() {
                   )}
                 </div>
 
-                {hasFoilVariant && (
+                {isInstanceOverride && showFoilVariant && (
+                  <div className="inline-flex items-center gap-1.5 border border-[#060508] bg-gradient-to-r from-[#f2c12e] via-[#00e599] to-[#c084fc] px-2.5 py-0.5 font-mono text-[10px] font-black text-[#0b090e] uppercase">
+                    <Sparkles size={11} />✦ Carta Holográfica en juego
+                  </div>
+                )}
+
+                {!isInstanceOverride && hasFoilVariant && (
                   <div className="flex flex-col items-center gap-1.5">
                     <button
                       type="button"

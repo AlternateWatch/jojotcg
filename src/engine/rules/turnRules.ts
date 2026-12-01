@@ -431,6 +431,7 @@ export function applyEquipStand(
     evolvedCardIds: [],
     permanentDamageBonus: 0,
     damageDebuff: 0,
+    isFoil: Boolean(player.foilCardIds?.includes(standCard.id)),
   };
 
   // If Kira equips Killer Queen, increase currentHp by +10 maxHp delta cleanly
@@ -521,6 +522,7 @@ export function attachSummonedStandFromDeck(
     evolvedCardIds: [],
     permanentDamageBonus: 0,
     damageDebuff: 0,
+    isFoil: Boolean(player.foilCardIds?.includes(standCard.id)),
   };
   const newMax = computeEffectiveMaxHp(state, playerId, character);
   if (newMax > prevMax) {
@@ -878,6 +880,7 @@ export function applyPlayItem(
     target.character.attachedItems.push({
       instanceId: nextEntityId(state, 'itm'),
       cardId: item.id,
+      isFoil: Boolean(player.foilCardIds?.includes(item.id)),
     });
     const newMax = computeEffectiveMaxHp(state, playerId, target.character);
     if (newMax > prevMax) {
@@ -1145,6 +1148,7 @@ export function applyEvolveCard(
   if (evo.evolutionTarget === 'CHARACTER') {
     const oldMax = computeEffectiveMaxHp(state, playerId, active);
     active.evolvedCardIds.push(evo.id);
+    active.isFoil = Boolean(player.foilCardIds?.includes(evo.id));
     const newMax = computeEffectiveMaxHp(state, playerId, active);
     if (newMax > oldMax) {
       active.currentHp += newMax - oldMax;
@@ -1160,6 +1164,7 @@ export function applyEvolveCard(
     // Stand Evolution
     if (active.attachedStand) {
       active.attachedStand.evolvedCardIds.push(evo.id);
+      active.attachedStand.isFoil = Boolean(player.foilCardIds?.includes(evo.id));
     } else {
       // Star Platinum: The World played directly on Jotaro Kujo
       active.attachedStand = {
@@ -1168,6 +1173,7 @@ export function applyEvolveCard(
         evolvedCardIds: [],
         permanentDamageBonus: 0,
         damageDebuff: 0,
+        isFoil: Boolean(player.foilCardIds?.includes(evo.id)),
       };
     }
 
@@ -1414,6 +1420,7 @@ export function applyPlayLocation(
   state.activeLocation = {
     cardId: newLoc.id,
     playedBy: playerId,
+    isFoil: Boolean(player.foilCardIds?.includes(newLoc.id)),
   };
 
   // Update HP of all characters on both sides cleanly when location changes
@@ -1494,7 +1501,7 @@ export function applyPlayToBench(
 ): void {
   const player = state.players[playerId];
   const cardId = player.hand.splice(handIndex, 1)[0]!;
-  const inst = createCharacterInstance(state, cardId);
+  const inst = createCharacterInstance(state, cardId, playerId);
   player.bench.push(inst);
 
   // If Okuyasu is active and Josuke enters bench, reflect +20 maxHp increase on currentHp too?

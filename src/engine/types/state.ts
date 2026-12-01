@@ -27,6 +27,8 @@ export interface BurnState {
 export interface AttachedItemInstance {
   instanceId: string;
   cardId: string;
+  /** Inherent holographic state of this specific played card instance */
+  isFoil?: boolean;
 }
 
 export interface StandInstance {
@@ -35,6 +37,8 @@ export interface StandInstance {
   evolvedCardIds: string[];
   permanentDamageBonus: number;
   damageDebuff: number;
+  /** Inherent holographic state of this specific played Stand (or its latest evolution) */
+  isFoil?: boolean;
   /** Sex Pistols — Recarga Rápida: >0 upgrades next Control de las Balas to 6x10 (60) */
   rapidReloadTurnsRemaining?: number;
 }
@@ -43,6 +47,8 @@ export interface CharacterInstance {
   instanceId: string;
   cardId: string;
   evolvedCardIds: string[];
+  /** Inherent holographic state of this specific played Character (or its latest evolution) */
+  isFoil?: boolean;
   /** May temporarily exceed effectiveMaxHp after Silver Chariot Requiem's Soul Swap */
   currentHp: number;
   maxHpPenalty: number;
@@ -289,6 +295,8 @@ export interface ActiveLocationState {
   cardId: string;
   /** Player who played this Location, or 'CAMPAIGN' when pre-placed as a lore-accurate stage arena */
   playedBy: PlayerId | 'CAMPAIGN';
+  /** Inherent holographic state of this specific played Location */
+  isFoil?: boolean;
 }
 
 export interface GameState {

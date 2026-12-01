@@ -521,7 +521,8 @@ export function DraftView() {
                 <CardView
                   card={getCardById(nextOpponent.featuredCardId)!}
                   size="sm"
-                  onClick={() => openInspector(nextOpponent.featuredCardId)}
+                  foil={false}
+                  onClick={() => openInspector(nextOpponent.featuredCardId, false)}
                 />
               </div>
             )}

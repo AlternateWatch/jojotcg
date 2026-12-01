@@ -183,7 +183,7 @@ export function CardView({
           title="Ver ficha completa"
           onClick={(e) => {
             e.stopPropagation();
-            openInspector(card.id);
+            openInspector(card.id, foil !== undefined ? foil : null);
           }}
           className="absolute right-1 bottom-1 z-20 flex h-6 w-6 items-center justify-center border border-[#060508] bg-[#0b090e]/90 text-[#f2c12e] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[#f2c12e] hover:text-[#0b090e] focus:opacity-100"
         >

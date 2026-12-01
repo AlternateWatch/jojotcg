@@ -2386,4 +2386,43 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(state.players.P1.deck).toContain('energy-psychic');
     expect(state.players.P1.deck).toContain('energy-water');
   });
+
+  it('tracks inherent per-card foil ownership: P1 Yellow Temperance Holo shows foil to both players, P2 non-foil Yellow Temperance does not', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-rubber-soul',
+      p1Hand: ['stand-yellow-temperance'],
+      p2ActiveId: 'char-rubber-soul',
+      p2Hand: ['stand-yellow-temperance'],
+      phase: 'PREPARATION',
+      turnNumber: 2,
+    });
+    // P1 owns & equipped Yellow Temperance as Holo; P2 does NOT
+    state.players.P1.foilCardIds = ['stand-yellow-temperance'];
+    state.players.P2.foilCardIds = [];
+
+    // P1 equips their Yellow Temperance -> inherent isFoil === true (visible to both P1 & P2)
+    state = mustDispatch(state, {
+      type: 'EQUIP_STAND',
+      playerId: 'P1',
+      handIndex: 0,
+      targetInstanceId: state.players.P1.active!.instanceId,
+    });
+    expect(state.players.P1.active!.attachedStand?.cardId).toBe('stand-yellow-temperance');
+    expect(state.players.P1.active!.attachedStand?.isFoil).toBe(true);
+
+    // End P1 turn -> P2's turn, P2 equips their non-foil Yellow Temperance -> inherent isFoil === false
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P1' });
+    const p2HandIdx = state.players.P2.hand.indexOf('stand-yellow-temperance');
+    expect(p2HandIdx).toBeGreaterThanOrEqual(0);
+    state = mustDispatch(state, {
+      type: 'EQUIP_STAND',
+      playerId: 'P2',
+      handIndex: p2HandIdx,
+      targetInstanceId: state.players.P2.active!.instanceId,
+    });
+    expect(state.players.P2.active!.attachedStand?.cardId).toBe('stand-yellow-temperance');
+    expect(state.players.P2.active!.attachedStand?.isFoil).toBe(false);
+    // P1's Yellow Temperance remains foil
+    expect(state.players.P1.active!.attachedStand?.isFoil).toBe(true);
+  });
 });
