@@ -143,6 +143,8 @@ export interface PlayerState {
   attackUseCounts?: Record<string, number>;
   /** Rohan Kishibe reveals opponent hand */
   handRevealedToOpponent: boolean;
+  /** Specific card IDs from this player's hand revealed to the opponent (e.g. Atum — Lectura Binaria de Alma) */
+  revealedHandCardIds?: string[];
   /** Optional campaign featured card guaranteed in this player's starting hand (including after mulligan) */
   guaranteedOpeningCardId?: string;
   /** Giorno Giovanna: triggers "I, Giorno Giovanna, Have a Dream" only the first time Giorno is played */
@@ -305,6 +307,13 @@ export type PlayerPrompt =
       copiedAttack?: { attack: AttackDef; source: 'CHARACTER' | 'STAND' };
       sourceLabel: string;
       ownerCharacterName?: string;
+    }
+  | {
+      kind: 'CHOOSE_HAND_CARDS_TO_REVEAL';
+      playerId: PlayerId;
+      revealerPlayerId: PlayerId;
+      revealCount: number;
+      sourceLabel: string;
     };
 
 export interface ActiveLocationState {

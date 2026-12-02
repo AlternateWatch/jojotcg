@@ -183,6 +183,7 @@ export const CARD_SET_MILESTONES: MilestoneDef[] = [
       'char-daniel-j-darby',
       'stand-osiris',
       'char-telence-t-darby',
+      'stand-atum',
       'char-hol-horse',
       'char-n-doul',
       'char-mariah',

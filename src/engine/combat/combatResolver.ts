@@ -1414,6 +1414,47 @@ export function executeAttack(
         }
         break;
       }
+      case 'REVEAL_OPPONENT_HAND_PER_ATTACK_USE': {
+        const uses = player.attackUseCounts?.[eff.trackedAttackId] ?? 0;
+        if (uses <= 0) {
+          pushEvent(state, eventsOut, {
+            type: 'ABILITY_TRIGGERED',
+            playerId,
+            abilityName: attack.name,
+            message: `${attack.name}: todavía no se ha usado Robo de Alma en esta partida.`,
+          });
+          break;
+        }
+        if (opponent.hand.length === 0) {
+          pushEvent(state, eventsOut, {
+            type: 'ABILITY_TRIGGERED',
+            playerId,
+            abilityName: attack.name,
+            message: `${attack.name}: ${opponent.name} no tiene cartas en la mano para enseñar.`,
+          });
+          break;
+        }
+        const revealCount = Math.min(uses, opponent.hand.length);
+        if (revealCount >= opponent.hand.length) {
+          opponent.revealedHandCardIds = [...opponent.hand];
+          const names = opponent.hand.map((cid) => getCardById(cid)?.name ?? cid).join(', ');
+          pushEvent(state, eventsOut, {
+            type: 'ABILITY_TRIGGERED',
+            playerId,
+            abilityName: attack.name,
+            message: `¡${attack.name}! ${opponent.name} enseña toda su mano (${revealCount} carta(s)): ${names}.`,
+          });
+        } else {
+          enqueuePrompt(state, {
+            kind: 'CHOOSE_HAND_CARDS_TO_REVEAL',
+            playerId: opponentId,
+            revealerPlayerId: playerId,
+            revealCount,
+            sourceLabel: attack.name,
+          });
+        }
+        break;
+      }
       case 'PSYCHOPHOTOGRAPHY_SCRY': {
         const count = Math.min(eff.lookCount, player.deck.length);
         if (count > 0) {
@@ -1750,6 +1791,21 @@ export function validatePromptResponse(
           r.flipIndex >= prompt.coinResults.length)
       ) {
         return { ok: false, reason: 'Índice de moneda no válido.' };
+      }
+      return { ok: true };
+    }
+    case 'CHOOSE_HAND_CARDS_TO_REVEAL': {
+      const r = response as Extract<PromptResponsePayload, { kind: 'CHOOSE_HAND_CARDS_TO_REVEAL' }>;
+      const unique = new Set(r.handIndices);
+      if (
+        r.handIndices.length !== prompt.revealCount ||
+        unique.size !== prompt.revealCount ||
+        r.handIndices.some((idx) => !Number.isInteger(idx) || idx < 0 || idx >= player.hand.length)
+      ) {
+        return {
+          ok: false,
+          reason: `Debes elegir exactamente ${prompt.revealCount} carta(s) distintas de tu mano para enseñar.`,
+        };
       }
       return { ok: true };
     }
@@ -2221,6 +2277,19 @@ export function resolvePendingPrompt(
         finalCoins,
       );
       return;
+    }
+    case 'CHOOSE_HAND_CARDS_TO_REVEAL': {
+      const r = response as Extract<PromptResponsePayload, { kind: 'CHOOSE_HAND_CARDS_TO_REVEAL' }>;
+      const chosenIds = r.handIndices.map((idx) => player.hand[idx]!);
+      player.revealedHandCardIds = [...(player.revealedHandCardIds ?? []), ...chosenIds];
+      const names = chosenIds.map((cid) => getCardById(cid)?.name ?? cid).join(', ');
+      pushEvent(state, eventsOut, {
+        type: 'ABILITY_TRIGGERED',
+        playerId: prompt.revealerPlayerId,
+        abilityName: prompt.sourceLabel,
+        message: `¡${prompt.sourceLabel}! ${player.name} enseña ${chosenIds.length} carta(s) de su mano: ${names}.`,
+      });
+      break;
     }
   }
 

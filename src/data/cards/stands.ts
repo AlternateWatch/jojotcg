@@ -1265,6 +1265,39 @@ export const STAND_CARDS: StandCard[] = [
       },
     ],
   },
+  {
+    id: 'stand-atum',
+    name: 'Atum',
+    type: 'STAND',
+    part: 3,
+    imageId: 'atum',
+    assetFolder: 'official',
+    requiredDg: 4,
+    attacks: [
+      {
+        id: 'atk-robo-de-alma',
+        name: 'Robo de Alma',
+        energyCost: ['PSYCHIC', 'PSYCHIC'],
+        baseDamage: 30,
+        damageLabel: '30',
+      },
+      {
+        id: 'atk-lectura-binaria-de-alma',
+        name: 'Lectura Binaria de Alma',
+        energyCost: ['PSYCHIC', 'NATURE', 'NATURE'],
+        baseDamage: 0,
+        damageLabel: '—',
+        effectText:
+          'Enseña una carta de la mano del rival por cada vez que se haya usado ROBO DE ALMA. El rival elige que cartas enseñar.',
+        specialEffects: [
+          {
+            kind: 'REVEAL_OPPONENT_HAND_PER_ATTACK_USE',
+            trackedAttackId: 'atk-robo-de-alma',
+          },
+        ],
+      },
+    ],
+  },
 
   // ===================== PART 5: GOLDEN WIND (VENTO AUREO) =====================
   {

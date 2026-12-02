@@ -611,6 +611,7 @@ export function buildRoguelikeEnemy(
           'stand-anubis',
           'stand-sethan',
           'stand-osiris',
+          'stand-atum',
           'item-atraccion-usuarios-stand',
           'item-atraccion-usuarios-stand',
           'item-suministros-speedwagon',

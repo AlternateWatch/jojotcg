@@ -79,6 +79,7 @@ export type AttackSpecialEffect =
   | { kind: 'SCALING_PER_USE_DAMAGE'; incrementPerUse: number }
   | { kind: 'REDUCE_DEFENDER_MAX_HP'; amount: number }
   | { kind: 'HEAL_SELF_PER_ATTACK_USE'; trackedAttackId: string; healPerUse: number }
+  | { kind: 'REVEAL_OPPONENT_HAND_PER_ATTACK_USE'; trackedAttackId: string }
   | { kind: 'PSYCHOPHOTOGRAPHY_SCRY'; lookCount: number; pickCount: number; restTo: 'BOTTOM' | 'TOP' }
   | { kind: 'RECOVER_ITEM_FROM_DISCARD'; destination: 'HAND' | 'DECK' }
   | { kind: 'COPY_ENEMY_STAND_ATTACK' }

@@ -100,6 +100,15 @@ function expectedAttackScore(
     const missingHp = computeEffectiveMaxHp(state, playerId, selfActive) - selfActive.currentHp;
     score += healAmt <= 0 ? -10 : selfActive.statuses.burn ? 85 : Math.min(healAmt, missingHp) * 1.1;
   }
+  const revealPerUseEff = attack.specialEffects?.find(
+    (e): e is Extract<typeof e, { kind: 'REVEAL_OPPONENT_HAND_PER_ATTACK_USE' }> =>
+      e.kind === 'REVEAL_OPPONENT_HAND_PER_ATTACK_USE',
+  );
+  if (revealPerUseEff) {
+    const uses = player.attackUseCounts?.[revealPerUseEff.trackedAttackId] ?? 0;
+    const revealable = opponent.handRevealedToOpponent ? 0 : Math.min(uses, opponent.hand.length);
+    score += revealable <= 0 ? -15 : revealable * 14;
+  }
   if (attack.specialEffects?.some((e) => e.kind === 'PSYCHOPHOTOGRAPHY_SCRY')) {
     score += player.deck.length >= 2 ? 25 : 5;
   }
@@ -574,6 +583,23 @@ function buildPromptResponse(
       return {
         kind: 'CHOOSE_DARBY_COIN_FLIP',
         flipIndex: idxToFlip >= 0 ? idxToFlip : null,
+      };
+    }
+    case 'CHOOSE_HAND_CARDS_TO_REVEAL': {
+      // Reveal least-sensitive cards first (energies, then lowest priority)
+      const ranked = player.hand
+        .map((cid, idx) => {
+          const card = getCardById(cid);
+          const priority =
+            card?.type === 'ENERGY' ? 0 : card?.type === 'ITEM' ? 1 : card?.type === 'LOCATION' ? 2 : 3;
+          return { idx, priority };
+        })
+        .sort((a, b) => a.priority - b.priority)
+        .slice(0, prompt.revealCount)
+        .map((x) => x.idx);
+      return {
+        kind: 'CHOOSE_HAND_CARDS_TO_REVEAL',
+        handIndices: ranked,
       };
     }
     case 'SEARCH_DECK_CARDS': {

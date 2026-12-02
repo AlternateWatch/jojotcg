@@ -19,7 +19,7 @@ import { buildControlledBattleState, mustDispatch } from '../helpers/testFixture
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
   it('verifies all 113 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(114);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(115);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2886,5 +2886,60 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(state.pendingPrompt).toBeNull();
     expect(state.players.P2.active!.currentHp).toBe(120); // 160 - 40
     expect(state.players.P2.active!.statuses.bleedStacks.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('supports Atum Stand (DG 4: Robo de Alma 30 dmg; Lectura Binaria de Alma forces opponent to reveal 1 hand card per prior Robo de Alma use)', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-telence-t-darby',
+      p1ActiveStandId: 'stand-atum',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'NATURE', 'NATURE'],
+      p2ActiveId: 'char-dio', // 160 HP
+      p2Hand: ['energy-psychic', 'stand-the-world', 'item-comida-de-tonio'],
+      phase: 'COMBAT',
+    });
+
+    // Use Robo de Alma twice (30 dmg each -> DIO 160 -> 130 -> 100)
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-robo-de-alma',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(130);
+
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P2' });
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-robo-de-alma',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(100);
+    expect(state.players.P1.attackUseCounts?.['atk-robo-de-alma']).toBe(2);
+
+    // Next turn, use Lectura Binaria de Alma -> P2 must choose 2 cards from hand to reveal!
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P2' });
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-lectura-binaria-de-alma',
+    });
+    expect(state.pendingPrompt?.kind).toBe('CHOOSE_HAND_CARDS_TO_REVEAL');
+    if (state.pendingPrompt?.kind === 'CHOOSE_HAND_CARDS_TO_REVEAL') {
+      expect(state.pendingPrompt.playerId).toBe('P2');
+      expect(state.pendingPrompt.revealCount).toBe(2);
+    }
+
+    // P2 chooses indices 0 and 2 to reveal
+    state = mustDispatch(state, {
+      type: 'RESPOND_PROMPT',
+      playerId: 'P2',
+      response: { kind: 'CHOOSE_HAND_CARDS_TO_REVEAL', handIndices: [0, 2] },
+    });
+    expect(state.pendingPrompt).toBeNull();
+    expect(state.players.P2.revealedHandCardIds).toEqual([
+      'energy-psychic',
+      'item-comida-de-tonio',
+    ]);
   });
 });

@@ -22,6 +22,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'alessi',
   'anubis',
   'arabia-fats',
+  'atum',
   'bastet',
   'boingo',
   'bruford',

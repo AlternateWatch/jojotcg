@@ -35,7 +35,8 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
     } else if (
       prompt.kind === 'SELECT_TOP_CARDS' ||
       prompt.kind === 'SEARCH_DECK_CARDS' ||
-      prompt.kind === 'CHOOSE_TOP_DECK_KEEP'
+      prompt.kind === 'CHOOSE_TOP_DECK_KEEP' ||
+      prompt.kind === 'CHOOSE_HAND_CARDS_TO_REVEAL'
     ) {
       setPickedIndices([]);
     } else if (prompt.kind === 'REORDER_OPPONENT_TOP_DECK') {
@@ -829,6 +830,64 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                 className="jojo-btn-ink -skew-x-10 px-5 py-2 font-jojo-heading text-xs tracking-widest text-zinc-200 uppercase"
               >
                 <span className="block skew-x-10">Mantener resultado</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {prompt.kind === 'CHOOSE_HAND_CARDS_TO_REVEAL' && (
+          <div className="space-y-4">
+            <h3 className="font-jojo-display text-2xl text-[#f5efe0] uppercase">
+              {prompt.sourceLabel} — Enseña {prompt.revealCount} carta(s)
+            </h3>
+            <p className="text-xs text-zinc-300">
+              El rival ha usado <strong className="text-[#f2c12e]">{prompt.sourceLabel}</strong>.
+              Elige <strong className="text-[#00e599]">{prompt.revealCount}</strong> carta(s) de tu
+              mano para enseñárselas al rival.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              {player.hand.map((cid, idx) => {
+                const card = getCardById(cid);
+                if (!card) return null;
+                const isSelected = pickedIndices.includes(idx);
+                return (
+                  <div key={`reveal-${idx}-${cid}`} className="flex flex-col items-center gap-1.5">
+                    <CardView
+                      card={card}
+                      size="md"
+                      foil={Boolean(player.foilCardIds?.includes(card.id))}
+                      highlighted={isSelected}
+                      badgeText={isSelected ? 'ENSEÑAR' : undefined}
+                      onClick={() => {
+                        setPickedIndices((prev) => {
+                          if (prev.includes(idx)) return prev.filter((x) => x !== idx);
+                          if (prev.length >= prompt.revealCount) return prev;
+                          return [...prev, idx];
+                        });
+                      }}
+                    />
+                    <span className="font-jojo-heading text-xs tracking-wider text-zinc-200">
+                      {card.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                disabled={pickedIndices.length !== prompt.revealCount}
+                onClick={() =>
+                  onRespond({
+                    kind: 'CHOOSE_HAND_CARDS_TO_REVEAL',
+                    handIndices: pickedIndices,
+                  })
+                }
+                className="jojo-btn-primary -skew-x-10 px-6 py-2.5 font-jojo-heading text-sm tracking-widest uppercase disabled:opacity-40"
+              >
+                <span className="block skew-x-10">
+                  Enseñar ({pickedIndices.length}/{prompt.revealCount})
+                </span>
               </button>
             </div>
           </div>

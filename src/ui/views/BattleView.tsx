@@ -1043,11 +1043,15 @@ export function BattleView() {
                     Banca — {enemyPlayer.name} ({enemyPlayer.bench.length}/
                     {gameState.rules.maxBenchSize})
                   </span>
-                  {enemyPlayer.handRevealedToOpponent && (
+                  {enemyPlayer.handRevealedToOpponent ? (
                     <span className="inline-flex items-center gap-1 border border-[#060508] bg-[#00b87c] px-1.5 py-0.5 text-[9px] font-bold text-[#0b090e]">
                       <Eye size={10} /> MANO REVELADA
                     </span>
-                  )}
+                  ) : (enemyPlayer.revealedHandCardIds?.length ?? 0) > 0 ? (
+                    <span className="inline-flex items-center gap-1 border border-[#060508] bg-[#f2c12e] px-1.5 py-0.5 text-[9px] font-bold text-[#0b090e]">
+                      <Eye size={10} /> {enemyPlayer.revealedHandCardIds!.length} REVELADA(S)
+                    </span>
+                  ) : null}
                 </div>
                 <div className="flex flex-wrap items-start justify-center gap-2.5">
                   {enemyPlayer.bench.map((b) => (
@@ -1129,32 +1133,43 @@ export function BattleView() {
               ) : (
                 <>
                   <div className="flex items-center justify-center">
-                    {enemyPlayer.hand.slice(0, 6).map((cid, i) => {
-                      if (enemyPlayer.handRevealedToOpponent) {
-                        const c = getCardById(cid);
-                        return c ? (
-                          <div key={`${cid}-${i}`} style={{ marginLeft: i === 0 ? 0 : -18 }}>
-                            <CardView
-                              card={c}
-                              size="xs"
-                              foil={Boolean(enemyPlayer.foilCardIds?.includes(c.id))}
+                    {(() => {
+                      const remainingRevealed = [...(enemyPlayer.revealedHandCardIds ?? [])];
+                      return enemyPlayer.hand.slice(0, 6).map((cid, i) => {
+                        let isCardRevealed = enemyPlayer.handRevealedToOpponent;
+                        if (!isCardRevealed) {
+                          const matchIdx = remainingRevealed.indexOf(cid);
+                          if (matchIdx !== -1) {
+                            remainingRevealed.splice(matchIdx, 1);
+                            isCardRevealed = true;
+                          }
+                        }
+                        if (isCardRevealed) {
+                          const c = getCardById(cid);
+                          return c ? (
+                            <div key={`${cid}-${i}`} style={{ marginLeft: i === 0 ? 0 : -18 }}>
+                              <CardView
+                                card={c}
+                                size="xs"
+                                foil={Boolean(enemyPlayer.foilCardIds?.includes(c.id))}
+                              />
+                            </div>
+                          ) : null;
+                        }
+                        return (
+                          <div
+                            key={`eb-${i}`}
+                            style={{ marginLeft: i === 0 ? 0 : -16 }}
+                            className="h-14 w-10 overflow-hidden rounded-[4px] border-2 border-[#060508] shadow-[2px_2px_0_#060508]"
+                          >
+                            <div
+                              className="h-full w-full bg-cover bg-center"
+                              style={{ backgroundImage: `url(${CARD_BACK_PATTERN_URL})` }}
                             />
                           </div>
-                        ) : null;
-                      }
-                      return (
-                        <div
-                          key={`eb-${i}`}
-                          style={{ marginLeft: i === 0 ? 0 : -16 }}
-                          className="h-14 w-10 overflow-hidden rounded-[4px] border-2 border-[#060508] shadow-[2px_2px_0_#060508]"
-                        >
-                          <div
-                            className="h-full w-full bg-cover bg-center"
-                            style={{ backgroundImage: `url(${CARD_BACK_PATTERN_URL})` }}
-                          />
-                        </div>
-                      );
-                    })}
+                        );
+                      });
+                    })()}
                   </div>
                   <span className="font-mono text-[10px] font-bold text-zinc-400">
                     MANO RIVAL: {enemyPlayer.hand.length}
