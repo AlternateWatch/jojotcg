@@ -115,6 +115,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'stray-cat',
   'strength',
   'tarkus',
+  'telence-t-darby',
   'the-fool',
   'the-hand',
   'the-sun',

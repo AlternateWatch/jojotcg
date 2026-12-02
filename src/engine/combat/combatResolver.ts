@@ -277,10 +277,22 @@ function enemyActiveHasExplicitFour(
   return false;
 }
 
-function hasDarbyOnBoard(state: GameState, playerId: PlayerId): boolean {
+function getDarbyCoinControllerOnBoard(
+  state: GameState,
+  playerId: PlayerId,
+): { characterName: string; abilityName: string } | null {
   const player = state.players[playerId];
   const board = [...(player.active ? [player.active] : []), ...player.bench];
-  return board.some((ch) => getEffectiveCharacterProfile(ch).signatureAbility.id === 'EYE_FOR_THE_GAME_DARBY');
+  for (const ch of board) {
+    const profile = getEffectiveCharacterProfile(ch);
+    if (profile.signatureAbility.id === 'EYE_FOR_THE_GAME_DARBY') {
+      return { characterName: profile.name, abilityName: 'Ojo para el Juego' };
+    }
+    if (profile.signatureAbility.id === 'EYE_FOR_VIDEOGAMES_TELENCE') {
+      return { characterName: profile.name, abilityName: 'Ojo para los Videojuegos' };
+    }
+  }
+  return null;
 }
 
 export function executeAttack(
@@ -514,12 +526,15 @@ export function executeAttack(
       coinResults = [...preRolledCoinResults];
     } else {
       const rolled = Array.from({ length: attack.coinFlip.count }, () => rng.flipCoin());
-      const darbyOwner: PlayerId | null = hasDarbyOnBoard(state, playerId)
+      const attackerDarby = getDarbyCoinControllerOnBoard(state, playerId);
+      const opponentDarby = attackerDarby ? null : getDarbyCoinControllerOnBoard(state, opponentId);
+      const darbyOwner: PlayerId | null = attackerDarby
         ? playerId
-        : hasDarbyOnBoard(state, opponentId)
+        : opponentDarby
           ? opponentId
           : null;
-      if (darbyOwner && rolled.length > 0) {
+      const darbyInfo = attackerDarby ?? opponentDarby;
+      if (darbyOwner && darbyInfo && rolled.length > 0) {
         enqueuePrompt(state, {
           kind: 'CHOOSE_DARBY_COIN_FLIP',
           playerId: darbyOwner,
@@ -529,7 +544,8 @@ export function executeAttack(
           attackSource: source,
           coinResults: rolled,
           copiedAttack,
-          sourceLabel: 'Ojo para el Juego',
+          sourceLabel: darbyInfo.abilityName,
+          ownerCharacterName: darbyInfo.characterName,
         });
         return;
       }
@@ -2191,8 +2207,8 @@ export function resolvePendingPrompt(
         pushEvent(state, eventsOut, {
           type: 'ABILITY_TRIGGERED',
           playerId,
-          abilityName: 'Ojo para el Juego',
-          message: `¡Ojo para el Juego! Daniel J. D'Arby cambia la moneda #${r.flipIndex + 1} de ${before === 'HEADS' ? 'Cara' : 'Cruz'} a ${after === 'HEADS' ? 'Cara' : 'Cruz'}.`,
+          abilityName: prompt.sourceLabel,
+          message: `¡${prompt.sourceLabel}! ${prompt.ownerCharacterName ?? "Daniel J. D'Arby"} cambia la moneda #${r.flipIndex + 1} de ${before === 'HEADS' ? 'Cara' : 'Cruz'} a ${after === 'HEADS' ? 'Cara' : 'Cruz'}.`,
         });
       }
       executeAttack(

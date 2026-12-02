@@ -786,7 +786,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
         {prompt.kind === 'CHOOSE_DARBY_COIN_FLIP' && (
           <div className="space-y-4">
             <h3 className="font-jojo-display text-2xl text-[#f5efe0] uppercase">
-              {prompt.sourceLabel} — Daniel J. D&apos;Arby
+              {prompt.sourceLabel} — {prompt.ownerCharacterName ?? "Daniel J. D'Arby"}
             </h3>
             <p className="text-xs text-zinc-300">
               Lanzamiento de monedas para <strong className="text-[#f2c12e]">{prompt.attackName}</strong>.

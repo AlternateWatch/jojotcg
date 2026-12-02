@@ -19,7 +19,7 @@ import { buildControlledBattleState, mustDispatch } from '../helpers/testFixture
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
   it('verifies all 113 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(113);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(114);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2853,5 +2853,38 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
       attackId: 'atk-coleccion-de-fichas-de-poker',
     });
     expect(state.players.P1.active!.currentHp).toBe(90); // 70 + 20!
+  });
+
+  it("supports Telence T. D'Arby (120 HP, DG 4): Ojo para los Videojuegos allows flipping 1 coin result in any coin-flip attack", () => {
+    const tailsRng = { ...createSeededRng(1), flipCoin: () => 'TAILS' as const };
+
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-telence-t-darby',
+      p1ActiveStandId: 'stand-sethan',
+      p1ActiveEnergies: ['PSYCHIC', 'COLORLESS'],
+      p2ActiveId: 'char-dio', // 160 HP
+      phase: 'COMBAT',
+    });
+    state = mustDispatch(
+      state,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-reflejo-sombrio' },
+      tailsRng,
+    );
+    expect(state.pendingPrompt?.kind).toBe('CHOOSE_DARBY_COIN_FLIP');
+    if (state.pendingPrompt?.kind === 'CHOOSE_DARBY_COIN_FLIP') {
+      expect(state.pendingPrompt.playerId).toBe('P1');
+      expect(state.pendingPrompt.sourceLabel).toBe('Ojo para los Videojuegos');
+      expect(state.pendingPrompt.ownerCharacterName).toBe("Telence T. D'Arby");
+      expect(state.pendingPrompt.coinResults).toEqual(['TAILS']);
+    }
+
+    state = mustDispatch(state, {
+      type: 'RESPOND_PROMPT',
+      playerId: 'P1',
+      response: { kind: 'CHOOSE_DARBY_COIN_FLIP', flipIndex: 0 },
+    });
+    expect(state.pendingPrompt).toBeNull();
+    expect(state.players.P2.active!.currentHp).toBe(120); // 160 - 40
+    expect(state.players.P2.active!.statuses.bleedStacks.length).toBeGreaterThanOrEqual(1);
   });
 });

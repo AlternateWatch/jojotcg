@@ -304,6 +304,7 @@ export type PlayerPrompt =
       coinResults: ('HEADS' | 'TAILS')[];
       copiedAttack?: { attack: AttackDef; source: 'CHARACTER' | 'STAND' };
       sourceLabel: string;
+      ownerCharacterName?: string;
     };
 
 export interface ActiveLocationState {
