@@ -19,7 +19,8 @@ export type PromptResponsePayload =
   | { kind: 'CHOOSE_STAND_FROM_DECK'; standCardId: string }
   | { kind: 'CHOOSE_ENEMY_EQUIPPED_ITEM'; characterInstanceId: string; itemInstanceId: string }
   | { kind: 'CHOOSE_HAND_CHARACTER_SWAP'; handIndex: number }
-  | { kind: 'CHOOSE_TOP_DECK_KEEP'; keepIndices: number[] };
+  | { kind: 'CHOOSE_TOP_DECK_KEEP'; keepIndices: number[] }
+  | { kind: 'CHOOSE_DARBY_COIN_FLIP'; flipIndex: number | null };
 
 export type GameAction =
   | { type: 'PERFORM_MULLIGAN'; playerId: PlayerId }

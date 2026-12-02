@@ -277,6 +277,12 @@ function enemyActiveHasExplicitFour(
   return false;
 }
 
+function hasDarbyOnBoard(state: GameState, playerId: PlayerId): boolean {
+  const player = state.players[playerId];
+  const board = [...(player.active ? [player.active] : []), ...player.bench];
+  return board.some((ch) => getEffectiveCharacterProfile(ch).signatureAbility.id === 'EYE_FOR_THE_GAME_DARBY');
+}
+
 export function executeAttack(
   state: GameState,
   eventsOut: CombatEvent[],
@@ -284,6 +290,7 @@ export function executeAttack(
   attackId: string,
   rng: RngProvider,
   copiedAttack?: { attack: AttackDef; source: 'CHARACTER' | 'STAND' },
+  preRolledCoinResults?: CoinResult[],
 ): void {
   const player = state.players[playerId];
   const opponentId = getOpponentId(playerId);
@@ -302,12 +309,14 @@ export function executeAttack(
   const attackerProfile = getEffectiveCharacterProfile(attacker);
   const defenderProfile = getEffectiveCharacterProfile(defender);
 
-  pushEvent(state, eventsOut, {
-    type: 'ATTACK_DECLARED',
-    playerId,
-    attackName: attack.name,
-    message: `${attackerProfile.name} usa ${attack.name}!`,
-  });
+  if (!preRolledCoinResults) {
+    pushEvent(state, eventsOut, {
+      type: 'ATTACK_DECLARED',
+      playerId,
+      attackName: attack.name,
+      message: `${attackerProfile.name} usa ${attack.name}!`,
+    });
+  }
 
   // Guido Mista — TETRAFOBIA: if enemy active has an explicit "4" in any stat, attached Stand gains permanent +10 damage!
   if (
@@ -501,7 +510,31 @@ export function executeAttack(
   let bounceDefenderToHand = false;
 
   if (attack.coinFlip) {
-    coinResults = Array.from({ length: attack.coinFlip.count }, () => rng.flipCoin());
+    if (preRolledCoinResults) {
+      coinResults = [...preRolledCoinResults];
+    } else {
+      const rolled = Array.from({ length: attack.coinFlip.count }, () => rng.flipCoin());
+      const darbyOwner: PlayerId | null = hasDarbyOnBoard(state, playerId)
+        ? playerId
+        : hasDarbyOnBoard(state, opponentId)
+          ? opponentId
+          : null;
+      if (darbyOwner && rolled.length > 0) {
+        enqueuePrompt(state, {
+          kind: 'CHOOSE_DARBY_COIN_FLIP',
+          playerId: darbyOwner,
+          attackerPlayerId: playerId,
+          attackId: attack.id,
+          attackName: attack.name,
+          attackSource: source,
+          coinResults: rolled,
+          copiedAttack,
+          sourceLabel: 'Ojo para el Juego',
+        });
+        return;
+      }
+      coinResults = rolled;
+    }
     const headsCount = coinResults.filter((r) => r === 'HEADS').length;
     const tailsCount = coinResults.length - headsCount;
     pushEvent(state, eventsOut, {
@@ -1679,6 +1712,18 @@ export function validatePromptResponse(
       }
       return { ok: true };
     }
+    case 'CHOOSE_DARBY_COIN_FLIP': {
+      const r = response as Extract<PromptResponsePayload, { kind: 'CHOOSE_DARBY_COIN_FLIP' }>;
+      if (
+        r.flipIndex !== null &&
+        (!Number.isInteger(r.flipIndex) ||
+          r.flipIndex < 0 ||
+          r.flipIndex >= prompt.coinResults.length)
+      ) {
+        return { ok: false, reason: 'Índice de moneda no válido.' };
+      }
+      return { ok: true };
+    }
   }
 }
 
@@ -2122,6 +2167,31 @@ export function resolvePendingPrompt(
       });
       triggerOpponentExtraDrawReaction(state, eventsOut, playerId);
       break;
+    }
+    case 'CHOOSE_DARBY_COIN_FLIP': {
+      const r = response as Extract<PromptResponsePayload, { kind: 'CHOOSE_DARBY_COIN_FLIP' }>;
+      const finalCoins = [...prompt.coinResults];
+      if (r.flipIndex !== null && r.flipIndex >= 0 && r.flipIndex < finalCoins.length) {
+        const before = finalCoins[r.flipIndex]!;
+        const after: CoinResult = before === 'HEADS' ? 'TAILS' : 'HEADS';
+        finalCoins[r.flipIndex] = after;
+        pushEvent(state, eventsOut, {
+          type: 'ABILITY_TRIGGERED',
+          playerId,
+          abilityName: 'Ojo para el Juego',
+          message: `¡Ojo para el Juego! Daniel J. D'Arby cambia la moneda #${r.flipIndex + 1} de ${before === 'HEADS' ? 'Cara' : 'Cruz'} a ${after === 'HEADS' ? 'Cara' : 'Cruz'}.`,
+        });
+      }
+      executeAttack(
+        state,
+        eventsOut,
+        prompt.attackerPlayerId,
+        prompt.attackId,
+        rng,
+        prompt.copiedAttack,
+        finalCoins,
+      );
+      return;
     }
   }
 

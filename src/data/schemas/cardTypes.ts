@@ -178,6 +178,7 @@ export type SignatureEffectId =
   | 'FARMEO_CHAKA'
   | 'AMABILIDAD_KHAN'
   | 'BULLYING_ALESSI'
+  | 'EYE_FOR_THE_GAME_DARBY'
   | 'NONE';
 
 export interface SignatureAbilityDef {

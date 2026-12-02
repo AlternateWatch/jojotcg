@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 111 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 112 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(111);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(112);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2780,5 +2780,38 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
       { ...createSeededRng(1), flipCoin: () => 'TAILS' as const },
     );
     expect(ageState.players.P2.active!.currentHp).toBe(10); // 60 - 50!
+  });
+
+  it("supports Daniel J. D'Arby (120 HP, DG 4): Ojo para el Juego allows flipping 1 coin result in any coin-flip attack", () => {
+    const tailsRng = { ...createSeededRng(1), flipCoin: () => 'TAILS' as const };
+
+    // P1 has Daniel J. D'Arby active with Sethan; Reflejo Sombrío rolls TAILS -> D'Arby flips index 0 to HEADS -> Bleed applied!
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-daniel-j-darby',
+      p1ActiveStandId: 'stand-sethan',
+      p1ActiveEnergies: ['PSYCHIC', 'COLORLESS'],
+      p2ActiveId: 'char-dio', // 160 HP
+      phase: 'COMBAT',
+    });
+    state = mustDispatch(
+      state,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-reflejo-sombrio' },
+      tailsRng,
+    );
+    expect(state.pendingPrompt?.kind).toBe('CHOOSE_DARBY_COIN_FLIP');
+    if (state.pendingPrompt?.kind === 'CHOOSE_DARBY_COIN_FLIP') {
+      expect(state.pendingPrompt.playerId).toBe('P1');
+      expect(state.pendingPrompt.coinResults).toEqual(['TAILS']);
+    }
+
+    // D'Arby flips coin #0 from TAILS to HEADS!
+    state = mustDispatch(state, {
+      type: 'RESPOND_PROMPT',
+      playerId: 'P1',
+      response: { kind: 'CHOOSE_DARBY_COIN_FLIP', flipIndex: 0 },
+    });
+    expect(state.pendingPrompt).toBeNull();
+    expect(state.players.P2.active!.currentHp).toBe(120); // 160 - 40
+    expect(state.players.P2.active!.statuses.bleedStacks.length).toBeGreaterThanOrEqual(1);
   });
 });

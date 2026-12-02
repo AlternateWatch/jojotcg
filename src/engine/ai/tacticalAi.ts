@@ -535,6 +535,37 @@ function buildPromptResponse(
         keepIndices: indices,
       };
     }
+    case 'CHOOSE_DARBY_COIN_FLIP': {
+      const attackerActive = state.players[prompt.attackerPlayerId].active;
+      const atkDef =
+        prompt.copiedAttack?.attack ??
+        (attackerActive
+          ? getAvailableAttacks(attackerActive).find((a) => a.attack.id === prompt.attackId)?.attack
+          : undefined);
+      // Determine whether HEADS is favorable for the attacker (default true unless onTails helps defender-status/damage and onHeads is empty)
+      const tailsGoodForAttacker =
+        Boolean(
+          atkDef?.coinFlip?.onTails?.some(
+            (o) =>
+              (o.kind === 'STATUS' && o.target === 'DEFENDER') ||
+              (o.kind === 'DAMAGE' && o.target === 'DEFENDER') ||
+              (o.kind === 'INSTANT_KO' && o.target === 'DEFENDER'),
+          ),
+        ) && !(atkDef?.coinFlip?.onHeads && atkDef.coinFlip.onHeads.length > 0);
+      const wantResult: 'HEADS' | 'TAILS' =
+        prompt.playerId === prompt.attackerPlayerId
+          ? tailsGoodForAttacker
+            ? 'TAILS'
+            : 'HEADS'
+          : tailsGoodForAttacker
+            ? 'HEADS'
+            : 'TAILS';
+      const idxToFlip = prompt.coinResults.findIndex((c) => c !== wantResult);
+      return {
+        kind: 'CHOOSE_DARBY_COIN_FLIP',
+        flipIndex: idxToFlip >= 0 ? idxToFlip : null,
+      };
+    }
     case 'SEARCH_DECK_CARDS': {
       const boardChars = [...(player.active ? [player.active] : []), ...player.bench];
       const candidates: { idx: number; score: number }[] = [];

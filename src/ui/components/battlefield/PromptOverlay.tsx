@@ -783,6 +783,57 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
           </div>
         )}
 
+        {prompt.kind === 'CHOOSE_DARBY_COIN_FLIP' && (
+          <div className="space-y-4">
+            <h3 className="font-jojo-display text-2xl text-[#f5efe0] uppercase">
+              {prompt.sourceLabel} — Daniel J. D&apos;Arby
+            </h3>
+            <p className="text-xs text-zinc-300">
+              Lanzamiento de monedas para <strong className="text-[#f2c12e]">{prompt.attackName}</strong>.
+              Pulsa una moneda para <strong className="text-[#00e599]">cambiar su resultado</strong> (Cara ⇄ Cruz) o mantén el resultado original.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3 py-2">
+              {prompt.coinResults.map((res, idx) => (
+                <button
+                  key={`darby-coin-${idx}`}
+                  type="button"
+                  onClick={() =>
+                    onRespond({
+                      kind: 'CHOOSE_DARBY_COIN_FLIP',
+                      flipIndex: idx,
+                    })
+                  }
+                  className={`flex h-20 w-20 flex-col items-center justify-center rounded-full border-4 border-[#060508] font-jojo-heading text-xs tracking-wider uppercase shadow-[4px_4px_0_#060508] transition hover:scale-105 ${
+                    res === 'HEADS'
+                      ? 'bg-[#f2c12e] text-[#0b090e] hover:bg-[#ffd659]'
+                      : 'bg-[#2a1f3d] text-[#f5efe0] hover:bg-[#3c2d57]'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] opacity-75">#{idx + 1}</span>
+                  <span className="text-sm font-black">{res === 'HEADS' ? 'CARA' : 'CRUZ'}</span>
+                  <span className="text-[9px] font-bold opacity-80">
+                    ⇄ {res === 'HEADS' ? 'CRUZ' : 'CARA'}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() =>
+                  onRespond({
+                    kind: 'CHOOSE_DARBY_COIN_FLIP',
+                    flipIndex: null,
+                  })
+                }
+                className="jojo-btn-ink -skew-x-10 px-5 py-2 font-jojo-heading text-xs tracking-widest text-zinc-200 uppercase"
+              >
+                <span className="block skew-x-10">Mantener resultado</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {prompt.kind === 'PEEK_TOP_DECK' && (
           <div className="space-y-4">
             <h3 className="font-jojo-display text-2xl text-[#f5efe0] uppercase">

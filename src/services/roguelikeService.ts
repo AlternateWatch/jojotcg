@@ -597,6 +597,7 @@ export function buildRoguelikeEnemy(
           'char-chaka',
           'char-khan',
           'char-alessi',
+          'char-daniel-j-darby',
           'stand-the-world',
           'stand-justice',
           'stand-lovers',

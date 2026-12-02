@@ -1655,6 +1655,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         'char-chaka',
         'char-khan',
         'char-alessi',
+        'char-daniel-j-darby',
         'char-n-doul',
         'char-mariah',
         'char-hol-horse',
@@ -1669,7 +1670,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         'stand-emperor',
       ],
       [
-        ...rep('item-atraccion-usuarios-stand', 3),
+        ...rep('item-atraccion-usuarios-stand', 2),
         ...rep('item-flecha-de-stand', 2),
       ],
       [

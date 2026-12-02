@@ -1,4 +1,4 @@
-import type { EnergyType, StatusType } from '../../data/schemas/cardTypes';
+import type { AttackDef, EnergyType, StatusType } from '../../data/schemas/cardTypes';
 import type { GameRulesConfig } from '../../data/rulesConfig';
 import type { CombatEvent } from './events';
 
@@ -292,6 +292,17 @@ export type PlayerPrompt =
       playerId: PlayerId;
       revealedCardIds: string[];
       keepCount: number;
+      sourceLabel: string;
+    }
+  | {
+      kind: 'CHOOSE_DARBY_COIN_FLIP';
+      playerId: PlayerId;
+      attackerPlayerId: PlayerId;
+      attackId: string;
+      attackName: string;
+      attackSource: 'CHARACTER' | 'STAND';
+      coinResults: ('HEADS' | 'TAILS')[];
+      copiedAttack?: { attack: AttackDef; source: 'CHARACTER' | 'STAND' };
       sourceLabel: string;
     };
 

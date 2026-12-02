@@ -32,6 +32,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'chaka',
   'crazy-diamond',
   'cream',
+  'daniel-j-darby',
   'dark-blue-moon',
   'death-13',
   'devo-el-maldito',
