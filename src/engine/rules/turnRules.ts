@@ -1261,6 +1261,11 @@ export function validateUsePrepAbility(
     if (!hasItemsInDiscard) {
       return { ok: false, reason: 'No tienes objetos en la pila de descartes para recuperar.' };
     }
+  } else if (profile.signatureAbility.id === 'AMABILIDAD_KHAN') {
+    const maxHp = computeEffectiveMaxHp(state, playerId, character);
+    if (character.currentHp >= maxHp && !character.statuses.burn) {
+      return { ok: false, reason: 'Khan ya está al máximo de vida y no tiene quemadura.' };
+    }
   } else if (player.deck.length === 0) {
     return { ok: false, reason: 'Tu mazo no tiene cartas.' };
   }
@@ -1358,6 +1363,45 @@ export function applyUsePrepAbility(
         sourceLabel: 'Las Apariencias Engañan',
         endTurnAfterSwap: true,
       });
+      break;
+    }
+    case 'FARMEO_CHAKA': {
+      if (player.deck.length > 0) {
+        const drawnId = player.deck.shift()!;
+        player.hand.push(drawnId);
+        pushEvent(state, eventsOut, {
+          type: 'CARD_DRAWN',
+          playerId,
+          count: 1,
+          message: `${player.name} roba 1 carta extra gracias a Farmeo.`,
+        });
+        pushEvent(state, eventsOut, {
+          type: 'ABILITY_TRIGGERED',
+          playerId,
+          abilityName: 'Farmeo',
+          message: `¡Farmeo! Chaka permite a ${player.name} robar 1 carta extra este turno.`,
+        });
+        checkImmediateDeckOut(state, eventsOut, playerId);
+        triggerOpponentExtraDrawReaction(state, eventsOut, playerId);
+      }
+      break;
+    }
+    case 'AMABILIDAD_KHAN': {
+      healCharacter(state, eventsOut, playerId, character.instanceId, 20, 'Amabilidad');
+      const opponentId = getOpponentId(playerId);
+      const opponent = state.players[opponentId];
+      if (opponent.deck.length > 0) {
+        const drawnId = opponent.deck.shift()!;
+        opponent.hand.push(drawnId);
+        pushEvent(state, eventsOut, {
+          type: 'CARD_DRAWN',
+          playerId: opponentId,
+          count: 1,
+          message: `${opponent.name} roba 1 carta extra por Amabilidad de Khan.`,
+        });
+        checkImmediateDeckOut(state, eventsOut, opponentId);
+        triggerOpponentExtraDrawReaction(state, eventsOut, opponentId);
+      }
       break;
     }
   }

@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 107 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 109 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(107);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(109);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2626,5 +2626,80 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
       attackId: 'atk-adaptacion',
     });
     expect(scaleState.players.P2.active!.currentHp).toBe(70); // 120 - 50
+  });
+
+  it('supports Chaka (120 HP, DG 4): Farmeo optionally draws 1 extra card once per turn during PREPARATION', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-chaka',
+      p1ActiveStandId: 'stand-anubis',
+      p1Hand: [],
+      p1Deck: ['energy-psychic', 'stand-the-world', 'energy-colorless'],
+      p2ActiveId: 'char-dio',
+      p2ActiveStandId: 'stand-the-world',
+      phase: 'PREPARATION',
+      turnNumber: 2,
+    });
+
+    const chakaId = state.players.P1.active!.instanceId;
+    state = mustDispatch(state, {
+      type: 'USE_PREP_ABILITY',
+      playerId: 'P1',
+      sourceInstanceId: chakaId,
+    });
+    expect(state.players.P1.hand).toEqual(['energy-psychic']);
+    expect(state.players.P1.active!.usedPrepAbilityThisTurn).toBe(true);
+
+    // Cannot use Farmeo twice in the same turn
+    const secondAttempt = dispatchAction(
+      state,
+      { type: 'USE_PREP_ABILITY', playerId: 'P1', sourceInstanceId: chakaId },
+      createSeededRng(1),
+    );
+    expect(secondAttempt.ok).toBe(false);
+
+    // Next turn, Farmeo resets and can be used again!
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P1' });
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P2' });
+    const handBeforeNext = state.players.P1.hand.length;
+    state = mustDispatch(state, {
+      type: 'USE_PREP_ABILITY',
+      playerId: 'P1',
+      sourceInstanceId: chakaId,
+    });
+    expect(state.players.P1.hand.length).toBe(handBeforeNext + 1);
+  });
+
+  it('supports Khan (130 HP, DG 4): Amabilidad heals Khan by 20 HP once per turn and makes opponent draw 1 extra card', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-khan',
+      p1ActiveStandId: 'stand-anubis',
+      p2ActiveId: 'char-dio',
+      p2ActiveStandId: 'stand-the-world',
+      p2Hand: [],
+      p2Deck: ['energy-psychic', 'energy-water'],
+      phase: 'PREPARATION',
+      turnNumber: 2,
+    });
+
+    const khanId = state.players.P1.active!.instanceId;
+    // Cannot use Amabilidad at full HP (130/130) without Burn
+    const fullHpRes = dispatchAction(
+      state,
+      { type: 'USE_PREP_ABILITY', playerId: 'P1', sourceInstanceId: khanId },
+      createSeededRng(1),
+    );
+    expect(fullHpRes.ok).toBe(false);
+
+    // Damage Khan to 90 HP -> Amabilidad heals +20 (to 110 HP) and P2 draws 1 card!
+    state.players.P1.active!.currentHp = 90;
+    state = mustDispatch(state, {
+      type: 'USE_PREP_ABILITY',
+      playerId: 'P1',
+      sourceInstanceId: khanId,
+    });
+    expect(state.players.P1.active!.currentHp).toBe(110);
+    expect(state.players.P2.hand).toEqual(['energy-psychic']);
+    expect(state.players.P2.deck).toEqual(['energy-water']);
+    expect(state.players.P1.active!.usedPrepAbilityThisTurn).toBe(true);
   });
 });

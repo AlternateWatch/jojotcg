@@ -174,6 +174,8 @@ export type SignatureEffectId =
   | 'DIVING_CAMEO'
   | 'APPEARANCES_DECEIVE_MIDLER'
   | 'OINGO_BOINGO_BROTHERS'
+  | 'FARMEO_CHAKA'
+  | 'AMABILIDAD_KHAN'
   | 'NONE';
 
 export interface SignatureAbilityDef {

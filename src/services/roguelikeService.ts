@@ -594,6 +594,8 @@ export function buildRoguelikeEnemy(
           'char-midler',
           'char-oingo',
           'char-boingo',
+          'char-chaka',
+          'char-khan',
           'stand-the-world',
           'stand-justice',
           'stand-lovers',
