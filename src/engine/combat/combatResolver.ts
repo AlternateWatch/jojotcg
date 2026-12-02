@@ -635,10 +635,8 @@ export function executeAttack(
     energyScaleDamage +
     perUseScaleDamage;
 
-  if (attack.specialEffects?.some((eff) => eff.kind === 'SCALING_PER_USE_DAMAGE')) {
-    if (!player.attackUseCounts) player.attackUseCounts = {};
-    player.attackUseCounts[attack.id] = (player.attackUseCounts[attack.id] ?? 0) + 1;
-  }
+  if (!player.attackUseCounts) player.attackUseCounts = {};
+  player.attackUseCounts[attack.id] = (player.attackUseCounts[attack.id] ?? 0) + 1;
 
   const ignoreProtection = Boolean(
     attack.specialEffects?.some((eff) => eff.kind === 'IGNORE_ALL_PROTECTION'),
@@ -1381,6 +1379,21 @@ export function executeAttack(
             playerId,
             abilityName: attack.name,
             message: `${attack.name} reduce la vida máxima de ${getEffectiveCharacterProfile(defender).name} en ${eff.amount} puntos (nuevo máximo: ${newMax}).`,
+          });
+        }
+        break;
+      }
+      case 'HEAL_SELF_PER_ATTACK_USE': {
+        const uses = player.attackUseCounts?.[eff.trackedAttackId] ?? 0;
+        const healAmount = uses * eff.healPerUse;
+        if (healAmount > 0 && findCharacterOnBoard(state, playerId, attacker.instanceId)) {
+          healCharacter(state, eventsOut, playerId, attacker.instanceId, healAmount, attack.name);
+        } else {
+          pushEvent(state, eventsOut, {
+            type: 'ABILITY_TRIGGERED',
+            playerId,
+            abilityName: attack.name,
+            message: `${attack.name}: todavía no se ha acumulado ninguna ficha de Robo de Alma.`,
           });
         }
         break;

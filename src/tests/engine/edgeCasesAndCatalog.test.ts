@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 112 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 113 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(112);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(113);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2813,5 +2813,45 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(state.pendingPrompt).toBeNull();
     expect(state.players.P2.active!.currentHp).toBe(120); // 160 - 40
     expect(state.players.P2.active!.statuses.bleedStacks.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('supports Osiris Stand (DG 4: Robo de Alma 30 dmg; Colección de Fichas de Poker heals 10 HP per prior Robo de Alma use)', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-daniel-j-darby', // 120 HP
+      p1ActiveStandId: 'stand-osiris',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'NATURE', 'NATURE', 'NATURE'],
+      p2ActiveId: 'char-dio', // 160 HP
+      phase: 'COMBAT',
+    });
+
+    // Use Robo de Alma twice (30 dmg each -> DIO 160 -> 130 -> 100)
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-robo-de-alma',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(130);
+    expect(state.players.P1.attackUseCounts?.['atk-robo-de-alma']).toBe(1);
+
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P2' });
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-robo-de-alma',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(100);
+    expect(state.players.P1.attackUseCounts?.['atk-robo-de-alma']).toBe(2);
+
+    // Damage D'Arby to 70 HP, then use Colección de Fichas de Poker -> heals 2 * 10 = +20 HP (70 -> 90 HP)!
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P2' });
+    state.players.P1.active!.currentHp = 70;
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-coleccion-de-fichas-de-poker',
+    });
+    expect(state.players.P1.active!.currentHp).toBe(90); // 70 + 20!
   });
 });

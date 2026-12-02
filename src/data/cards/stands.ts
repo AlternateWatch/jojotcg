@@ -1232,6 +1232,39 @@ export const STAND_CARDS: StandCard[] = [
       },
     ],
   },
+  {
+    id: 'stand-osiris',
+    name: 'Osiris',
+    type: 'STAND',
+    part: 3,
+    imageId: 'osiris',
+    assetFolder: 'official',
+    requiredDg: 4,
+    attacks: [
+      {
+        id: 'atk-robo-de-alma',
+        name: 'Robo de Alma',
+        energyCost: ['PSYCHIC', 'PSYCHIC'],
+        baseDamage: 30,
+        damageLabel: '30',
+      },
+      {
+        id: 'atk-coleccion-de-fichas-de-poker',
+        name: 'Colección de Fichas de Poker',
+        energyCost: ['NATURE', 'NATURE', 'NATURE'],
+        baseDamage: 0,
+        damageLabel: '—',
+        effectText: 'Cura 10 puntos de vida por cada vez que se haya usado ROBO DE ALMA.',
+        specialEffects: [
+          {
+            kind: 'HEAL_SELF_PER_ATTACK_USE',
+            trackedAttackId: 'atk-robo-de-alma',
+            healPerUse: 10,
+          },
+        ],
+      },
+    ],
+  },
 
   // ===================== PART 5: GOLDEN WIND (VENTO AUREO) =====================
   {

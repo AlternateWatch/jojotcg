@@ -90,6 +90,16 @@ function expectedAttackScore(
     const maxHp = computeEffectiveMaxHp(state, playerId, selfActive);
     score += selfActive.statuses.burn ? 90 : maxHp - selfActive.currentHp >= 40 ? 55 : 5;
   }
+  const healPerUseEff = attack.specialEffects?.find(
+    (e): e is Extract<typeof e, { kind: 'HEAL_SELF_PER_ATTACK_USE' }> =>
+      e.kind === 'HEAL_SELF_PER_ATTACK_USE',
+  );
+  if (healPerUseEff) {
+    const uses = player.attackUseCounts?.[healPerUseEff.trackedAttackId] ?? 0;
+    const healAmt = uses * healPerUseEff.healPerUse;
+    const missingHp = computeEffectiveMaxHp(state, playerId, selfActive) - selfActive.currentHp;
+    score += healAmt <= 0 ? -10 : selfActive.statuses.burn ? 85 : Math.min(healAmt, missingHp) * 1.1;
+  }
   if (attack.specialEffects?.some((e) => e.kind === 'PSYCHOPHOTOGRAPHY_SCRY')) {
     score += player.deck.length >= 2 ? 25 : 5;
   }

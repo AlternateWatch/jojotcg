@@ -93,6 +93,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'noriaki-kakyoin',
   'oingo',
   'okuyasu-nijimura',
+  'osiris',
   'pet-shop',
   'red-hot-chilli-pepper',
   'robert-e-o-speedwagon',
