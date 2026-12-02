@@ -581,9 +581,17 @@ export function executeAttack(
   }
 
   // Calculate primary damage to defender
-  const rawBase = attack.coinFlip?.replacesBaseDamage
-    ? coinDamageToDefender
-    : attack.baseDamage + coinDamageToDefender;
+  const energyScaleDamage = (attack.specialEffects ?? []).reduce(
+    (sum, eff) =>
+      eff.kind === 'BONUS_DAMAGE_PER_ACTIVE_ENERGY'
+        ? sum + attacker.attachedEnergies.length * eff.damagePerEnergy
+        : sum,
+    0,
+  );
+  const rawBase =
+    (attack.coinFlip?.replacesBaseDamage
+      ? coinDamageToDefender
+      : attack.baseDamage + coinDamageToDefender) + energyScaleDamage;
 
   const isDamagingAttack = rawBase > 0;
   let defenderDodgedOrImmune = false;

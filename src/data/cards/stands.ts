@@ -1126,6 +1126,37 @@ export const STAND_CARDS: StandCard[] = [
       },
     ],
   },
+  {
+    id: 'stand-tohth',
+    name: 'Tohth',
+    type: 'STAND',
+    part: 3,
+    imageId: 'tohth',
+    assetFolder: 'official',
+    requiredDg: 4,
+    attacks: [
+      {
+        id: 'atk-lenguaje-universal',
+        name: 'Lenguaje Universal',
+        energyCost: ['PSYCHIC'],
+        baseDamage: 0,
+        damageLabel: '10x?',
+        effectText:
+          'Este ataque hace 10 puntos de daño extra por cada energía unida al personaje activo.',
+        specialEffects: [{ kind: 'BONUS_DAMAGE_PER_ACTIVE_ENERGY', damagePerEnergy: 10 }],
+      },
+      {
+        id: 'atk-premonicion',
+        name: 'Premonición',
+        energyCost: ['PSYCHIC', 'PSYCHIC', 'PSYCHIC'],
+        baseDamage: 0,
+        damageLabel: '—',
+        effectText:
+          'Mira las dos primeras cartas de tu mazo. Escoge una, muévela a tu mano y vuelve a dejar la otra en el mazo.',
+        specialEffects: [{ kind: 'PSYCHOPHOTOGRAPHY_SCRY', lookCount: 2, pickCount: 1, restTo: 'TOP' }],
+      },
+    ],
+  },
 
   // ===================== PART 5: GOLDEN WIND (VENTO AUREO) =====================
   {

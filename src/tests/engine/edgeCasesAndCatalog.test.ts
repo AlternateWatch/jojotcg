@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 105 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 106 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(105);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(106);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2522,5 +2522,53 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(state.players.P2.active!.attachedStand?.isFoil).toBe(false);
     // P1's Yellow Temperance remains foil
     expect(state.players.P1.active!.attachedStand?.isFoil).toBe(true);
+  });
+
+  it('supports Tohth Stand (DG 4, Lenguaje Universal 10x attached energies, Premonición scry top 2 pick 1)', () => {
+    // 1. Lenguaje Universal: 1 Psychic + 2 Colorless attached (3 total energies) -> 30 dmg!
+    let dmgState = buildControlledBattleState({
+      p1ActiveId: 'char-boingo',
+      p1ActiveStandId: 'stand-tohth',
+      p1ActiveEnergies: ['PSYCHIC', 'COLORLESS', 'COLORLESS'],
+      p2ActiveId: 'char-dio', // 160 HP
+      p2ActiveStandId: 'stand-the-world',
+      phase: 'COMBAT',
+    });
+    dmgState = mustDispatch(dmgState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-lenguaje-universal',
+    });
+    expect(dmgState.players.P2.active!.currentHp).toBe(130); // 160 - 30
+
+    // 2. Premonición: 3 Psychic -> look top 2 cards of deck, pick 1 to hand, return the other to deck
+    let scryState = buildControlledBattleState({
+      p1ActiveId: 'char-boingo',
+      p1ActiveStandId: 'stand-tohth',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'PSYCHIC'],
+      p1Deck: ['stand-the-world', 'energy-water', 'energy-colorless'],
+      p2ActiveId: 'char-dio',
+      p2ActiveStandId: 'stand-the-world',
+      phase: 'COMBAT',
+    });
+    scryState = mustDispatch(scryState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-premonicion',
+    });
+    expect(scryState.pendingPrompt?.kind).toBe('SELECT_TOP_CARDS');
+    if (scryState.pendingPrompt?.kind === 'SELECT_TOP_CARDS') {
+      expect(scryState.pendingPrompt.cards).toEqual(['stand-the-world', 'energy-water']);
+      expect(scryState.pendingPrompt.pickCount).toBe(1);
+    }
+    scryState = mustDispatch(scryState, {
+      type: 'RESPOND_PROMPT',
+      playerId: 'P1',
+      response: { kind: 'SELECT_TOP_CARDS', pickedIndices: [0] },
+    });
+    expect(scryState.pendingPrompt).toBeNull();
+    expect(scryState.players.P1.hand).toContain('stand-the-world');
+    expect(scryState.players.P1.deck).toContain('energy-water');
+    expect(scryState.players.P1.deck).toHaveLength(2);
   });
 });

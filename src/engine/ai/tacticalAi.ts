@@ -90,6 +90,17 @@ function expectedAttackScore(
     const maxHp = computeEffectiveMaxHp(state, playerId, selfActive);
     score += selfActive.statuses.burn ? 90 : maxHp - selfActive.currentHp >= 40 ? 55 : 5;
   }
+  if (attack.specialEffects?.some((e) => e.kind === 'PSYCHOPHOTOGRAPHY_SCRY')) {
+    score += player.deck.length >= 2 ? 25 : 5;
+  }
+
+  const energyScaleBonus = (attack.specialEffects ?? []).reduce(
+    (sum, e) =>
+      e.kind === 'BONUS_DAMAGE_PER_ACTIVE_ENERGY'
+        ? sum + selfActive.attachedEnergies.length * e.damagePerEnergy
+        : sum,
+    0,
+  );
 
   let expectedDamage = 0;
   if (attack.coinFlip?.replacesBaseDamage) {
@@ -106,11 +117,11 @@ function expectedAttackScore(
         avgPerFlip -= o.amount * recoilFactor;
       }
     }
-    expectedDamage = avgPerFlip * attack.coinFlip.count;
+    expectedDamage = avgPerFlip * attack.coinFlip.count + energyScaleBonus;
     score += expectedDamage;
   } else {
     const cancelRisk = attack.coinFlip?.onTails?.some((o) => o.kind === 'CANCEL_ATTACK');
-    expectedDamage = cancelRisk ? attack.baseDamage * 0.5 : attack.baseDamage;
+    expectedDamage = (cancelRisk ? attack.baseDamage * 0.5 : attack.baseDamage) + energyScaleBonus;
     score += expectedDamage;
   }
 

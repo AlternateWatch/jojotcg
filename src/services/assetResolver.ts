@@ -112,6 +112,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'the-hand',
   'the-sun',
   'the-world',
+  'tohth',
   'tonpetty',
   'tower-of-gray',
   'vanilla-ice',

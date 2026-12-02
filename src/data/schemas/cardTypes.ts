@@ -86,7 +86,8 @@ export type AttackSpecialEffect =
   | { kind: 'DRAW_CARDS'; count: number }
   | { kind: 'CONTROL_BY_WOUNDS' }
   | { kind: 'REFLECT_NEXT_INCOMING_ATTACK'; bonusDamage: number }
-  | { kind: 'DREAM_WORLD_CONTROL'; locationCardId: string; bonusDamageIfActive: number };
+  | { kind: 'DREAM_WORLD_CONTROL'; locationCardId: string; bonusDamageIfActive: number }
+  | { kind: 'BONUS_DAMAGE_PER_ACTIVE_ENERGY'; damagePerEnergy: number };
 
 export interface AttackDef {
   id: string;
