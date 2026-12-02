@@ -640,4 +640,27 @@ describe('Progression, Starter Deck & Booster Pack Shop', () => {
     const totalKeepOne = Object.values(keepOneSel).reduce((s, n) => s + n, 0);
     expect(totalKeepOne).toBe(5);
   });
+
+  it('resets ONLY Part 3 campaign stages once for pre-expansion saves so rewards can be re-claimed without losing Parts 1, 2, or 4', () => {
+    // Legacy save (no part3CampaignResetV2 flag) with Parts 1, 2, 3, and 4 cleared
+    const legacy = normalizeProgression({
+      coins: 1200,
+      completedCampaignStages: ['p1-s1', 'p1-s15', 'p2-s20', 'p3-s1', 'p3-s10', 'p4-s1'],
+    });
+    expect(legacy.part3CampaignResetV2).toBe(true);
+    expect(legacy.completedCampaignStages).toEqual(['p1-s1', 'p1-s15', 'p2-s20', 'p4-s1']);
+    expect(legacy.coins).toBe(1200);
+
+    // Player can now re-claim Part 3 Stage 1 reward
+    const p3s1 = getCampaignStageById('p3-s1')!;
+    const reward = claimCampaignStageReward(p3s1, legacy, createSeededRng(301));
+    expect(reward.firstClear).toBe(true);
+    expect(reward.coinsAwarded).toBe(p3s1.rewardCoins);
+    expect(reward.nextProgression.completedCampaignStages).toContain('p3-s1');
+
+    // Subsequent loads with part3CampaignResetV2 === true keep the newly cleared Part 3 stage
+    const reloaded = normalizeProgression(reward.nextProgression);
+    expect(reloaded.completedCampaignStages).toContain('p3-s1');
+    expect(reloaded.part3CampaignResetV2).toBe(true);
+  });
 });

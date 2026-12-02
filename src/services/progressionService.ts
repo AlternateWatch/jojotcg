@@ -48,6 +48,8 @@ export interface PlayerProgression {
   claimedRoguelikeAchievements?: string[];
   /** Claimed Competitive weekly reward keys ("YYYY-Www:AI" or "YYYY-Www:PVP") */
   claimedCompetitiveWeeks?: string[];
+  /** One-time migration flag: Part 3 campaign was reset for the 30-stage Stardust Crusaders expansion */
+  part3CampaignResetV2?: boolean;
 }
 
 export interface PackPullResult {
@@ -175,6 +177,37 @@ export function createInitialProgression(): PlayerProgression {
     draftChampionWins: 0,
     claimedRoguelikeAchievements: [],
     claimedCompetitiveWeeks: [],
+    part3CampaignResetV2: true,
+  };
+}
+
+/**
+ * Normalizes completedCampaignStages and applies one-time campaign resets:
+ * - For accounts saved before the 30-stage Part 3 Stardust Crusaders expansion
+ *   (`part3CampaignResetV2 !== true`), clears ONLY Part 3 stages (`p3-*`) so players
+ *   restart Part 3 from 0/30 and can re-claim all Part 3 rewards, while preserving
+ *   Parts 1, 2, 4, coins, cards, and all other progress.
+ */
+export function applyOneTimeCampaignResets(
+  rawStages: unknown,
+  part3CampaignResetV2?: unknown,
+): { completedCampaignStages: string[]; part3CampaignResetV2: true } {
+  const alreadyReset = part3CampaignResetV2 === true;
+  const validStages = Array.isArray(rawStages)
+    ? Array.from(
+        new Set(
+          rawStages.filter(
+            (id): id is string =>
+              typeof id === 'string' &&
+              isValidCampaignStageId(id) &&
+              (alreadyReset || !id.startsWith('p3-')),
+          ),
+        ),
+      )
+    : [];
+  return {
+    completedCampaignStages: validStages,
+    part3CampaignResetV2: true,
   };
 }
 
@@ -223,15 +256,10 @@ export function normalizePlayerProgression(progression: PlayerProgression): Play
     }
   }
 
-  const completedCampaignStages = Array.isArray(progression.completedCampaignStages)
-    ? Array.from(
-        new Set(
-          progression.completedCampaignStages.filter(
-            (id): id is string => typeof id === 'string' && isValidCampaignStageId(id),
-          ),
-        ),
-      )
-    : [];
+  const { completedCampaignStages, part3CampaignResetV2 } = applyOneTimeCampaignResets(
+    progression.completedCampaignStages,
+    progression.part3CampaignResetV2,
+  );
 
   const completedTutorialLessons = Array.isArray(progression.completedTutorialLessons)
     ? Array.from(
@@ -311,6 +339,7 @@ export function normalizePlayerProgression(progression: PlayerProgression): Play
     draftChampionWins,
     claimedRoguelikeAchievements,
     claimedCompetitiveWeeks,
+    part3CampaignResetV2,
   };
 }
 

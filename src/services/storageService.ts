@@ -1,6 +1,6 @@
-import { isValidCampaignStageId } from '../data/campaignData';
 import type { AiDifficulty } from '../engine/ai/tacticalAi';
 import {
+  applyOneTimeCampaignResets,
   createInitialProgression,
   type PlayerProgression,
 } from './progressionService';
@@ -147,15 +147,10 @@ export const storageService: StorageAdapter = {
           }
         }
       }
-      const completedCampaignStages = Array.isArray(parsed.completedCampaignStages)
-        ? Array.from(
-            new Set(
-              parsed.completedCampaignStages.filter(
-                (id): id is string => typeof id === 'string' && isValidCampaignStageId(id),
-              ),
-            ),
-          )
-        : [];
+      const { completedCampaignStages, part3CampaignResetV2 } = applyOneTimeCampaignResets(
+        parsed.completedCampaignStages,
+        parsed.part3CampaignResetV2,
+      );
       const completedTutorialLessons = Array.isArray(parsed.completedTutorialLessons)
         ? Array.from(
             new Set(
@@ -186,6 +181,7 @@ export const storageService: StorageAdapter = {
         completedCampaignStages,
         completedTutorialLessons,
         claimedMilestones,
+        part3CampaignResetV2,
       };
     } catch {
       return baseline;

@@ -1,5 +1,5 @@
-import { isValidCampaignStageId } from '../data/campaignData';
 import {
+  applyOneTimeCampaignResets,
   createInitialProgression,
   type PlayerProgression,
 } from './progressionService';
@@ -78,15 +78,10 @@ export function normalizeProgression(
       )
     : [];
 
-  const completedCampaignStages = Array.isArray(raw.completedCampaignStages)
-    ? Array.from(
-        new Set(
-          raw.completedCampaignStages.filter(
-            (id): id is string => typeof id === 'string' && isValidCampaignStageId(id),
-          ),
-        ),
-      )
-    : [];
+  const { completedCampaignStages, part3CampaignResetV2 } = applyOneTimeCampaignResets(
+    raw.completedCampaignStages,
+    raw.part3CampaignResetV2,
+  );
 
   const completedTutorialLessons = Array.isArray(raw.completedTutorialLessons)
     ? Array.from(
@@ -155,6 +150,7 @@ export function normalizeProgression(
     draftChampionWins,
     claimedRoguelikeAchievements,
     claimedCompetitiveWeeks,
+    part3CampaignResetV2,
   };
 }
 
