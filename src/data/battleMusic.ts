@@ -147,10 +147,12 @@ export const BATTLE_PLAYLIST: BattleTrack[] = [
   },
   {
     id: 'p3-kessen-no-toki',
-    title: 'Time of Decisive Battle (決戦の時)',
+    title: 'Time of Decisive Battle (決戦の時) [Jefe Final]',
     jpTitle: '決戦の時',
     part: 3,
     src: '/assets/music/battle/p3-kessen-no-toki.ogg',
+    excludeFromCampaignPool: true,
+    exclusiveStageId: 'p3-s30',
   },
   {
     id: 'p3-kinpaku',
@@ -177,12 +179,14 @@ export const BATTLE_PLAYLIST: BattleTrack[] = [
     title: 'Gambler',
     part: 3,
     src: '/assets/music/battle/p3-gambler.ogg',
+    exclusiveStageId: 'p3-s23',
   },
   {
     id: 'p3-kakero-the-bluff',
     title: 'The Kakero the Bluff',
     part: 3,
     src: '/assets/music/battle/p3-kakero-the-bluff.ogg',
+    exclusiveStageId: 'p3-s26',
   },
   {
     id: 'p3-fight-to-antagonize',
@@ -218,7 +222,12 @@ export function pickRandomBattleTrack(part?: JoJoPart): BattleTrack | null {
 export function getBattleTrackForCampaignStage(
   stageId: string,
   part: JoJoPart,
+  explicitTrackId?: string,
 ): BattleTrack | null {
+  if (explicitTrackId) {
+    const explicit = getBattleTrackById(explicitTrackId);
+    if (explicit) return explicit;
+  }
   const exclusive = BATTLE_PLAYLIST.find((t) => t.exclusiveStageId === stageId);
   if (exclusive) return exclusive;
   return pickRandomBattleTrack(part);

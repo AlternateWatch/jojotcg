@@ -401,11 +401,11 @@ describe('Progression, Starter Deck & Booster Pack Shop', () => {
     expect(kqEnergyCount).toBeLessThanOrEqual(22);
   });
 
-  it('validates Part 1–4 Campaigns (multiples of 5 with bosses every 5; 15 in P1, 20 in P2, 10 in P3–4; legal decks & strict one-time pickup)', () => {
+  it('validates Part 1–4 Campaigns (multiples of 5 with bosses every 5; 15 in P1, 20 in P2, 30 in P3, 10 in P4; legal decks & strict one-time pickup)', () => {
     const expectedLengthByPart: Record<1 | 2 | 3 | 4, number> = {
       1: 15,
       2: 20,
-      3: 10,
+      3: 30,
       4: 10,
     };
     for (const partNum of [1, 2, 3, 4] as const) {
@@ -451,7 +451,7 @@ describe('Progression, Starter Deck & Booster Pack Shop', () => {
     const s5 = getCampaignStageById('p1-s5')!;
     const s15 = getCampaignStageById('p1-s15')!;
     const p2s20 = getCampaignStageById('p2-s20')!;
-    const p3s10 = getCampaignStageById('p3-s10')!;
+    const p3s30 = getCampaignStageById('p3-s30')!;
     const p4s10 = getCampaignStageById('p4-s10')!;
 
     // Sequential unlock
@@ -501,14 +501,14 @@ describe('Progression, Starter Deck & Booster Pack Shop', () => {
     expect(rP2S20.pack?.id).toBe('pack-part-2');
     expect(rP2S20.packOutcomes).toHaveLength(2);
 
-    // Part 3 Stage 10 grants 2 Part 3 packs once
-    const rP3S10 = claimCampaignStageReward(p3s10, rP2S20.nextProgression, createSeededRng(310));
-    expect(rP3S10.firstClear).toBe(true);
-    expect(rP3S10.pack?.id).toBe('pack-part-3');
-    expect(rP3S10.packOutcomes).toHaveLength(2);
+    // Part 3 Stage 30 grants 2 Part 3 packs once
+    const rP3S30 = claimCampaignStageReward(p3s30, rP2S20.nextProgression, createSeededRng(330));
+    expect(rP3S30.firstClear).toBe(true);
+    expect(rP3S30.pack?.id).toBe('pack-part-3');
+    expect(rP3S30.packOutcomes).toHaveLength(2);
 
     // Part 4 Stage 10 grants 2 Part 4 packs once
-    const rP4S10 = claimCampaignStageReward(p4s10, rP3S10.nextProgression, createSeededRng(410));
+    const rP4S10 = claimCampaignStageReward(p4s10, rP3S30.nextProgression, createSeededRng(410));
     expect(rP4S10.firstClear).toBe(true);
     expect(rP4S10.pack?.id).toBe('pack-part-4');
     expect(rP4S10.packOutcomes).toHaveLength(2);

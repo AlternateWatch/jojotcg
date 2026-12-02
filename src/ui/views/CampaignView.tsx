@@ -120,7 +120,11 @@ export function CampaignView() {
         ? playerCustomDeck.cardIds
         : selectedStage.storyDeckIds;
 
-    const stageTrack = getBattleTrackForCampaignStage(selectedStage.id, selectedStage.part);
+    const stageTrack = getBattleTrackForCampaignStage(
+      selectedStage.id,
+      selectedStage.part,
+      selectedStage.battleTrackId,
+    );
 
     startBattle(
       {
