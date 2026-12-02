@@ -624,6 +624,18 @@ function buildPromptResponse(
           const maxAtk = Math.max(0, ...card.attacks.map(getAttackNominalMaxDamage));
           candidates.push({ idx: i, score: 100 + maxAtk });
         }
+      } else if (prompt.filter === 'ANY') {
+        for (let i = 0; i < player.deck.length; i++) {
+          const card = getCardById(player.deck[i]!);
+          if (!card) continue;
+          let score = 20;
+          if (card.type === 'STAND') score = 85;
+          else if (card.type === 'EVOLUTION') score = 80;
+          else if (card.type === 'CHARACTER') score = 60 + card.maxHp * 0.2;
+          else if (card.type === 'ITEM') score = 55;
+          else if (card.type === 'ENERGY') score = 35;
+          candidates.push({ idx: i, score });
+        }
       } else if (prompt.filter === 'CONVENTIONAL_FIGHTER' || prompt.filter === 'HAMON_USER') {
         const targetCat = prompt.filter;
         for (let i = 0; i < player.deck.length; i++) {

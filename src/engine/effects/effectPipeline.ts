@@ -650,6 +650,27 @@ export function handleCharacterKo(
     }
   }
 
+  // 10. Kenny G ("Orientación"): on KO, search and draw any 1 card from deck
+  if (
+    profile.signatureAbility.id === 'ORIENTATION_KENNY_G' &&
+    owner.deck.length > 0 &&
+    state.phase !== 'GAME_OVER'
+  ) {
+    pushEvent(state, eventsOut, {
+      type: 'ABILITY_TRIGGERED',
+      playerId: ownerPlayerId,
+      abilityName: 'Orientación',
+      message: `¡Orientación! Al morir ${profile.name}, ${owner.name} puede elegir y robar cualquier carta de su mazo.`,
+    });
+    enqueuePrompt(state, {
+      kind: 'SEARCH_DECK_CARDS',
+      playerId: ownerPlayerId,
+      filter: 'ANY',
+      maxPickCount: 1,
+      sourceLabel: 'Orientación (Kenny G)',
+    });
+  }
+
   return true;
 }
 

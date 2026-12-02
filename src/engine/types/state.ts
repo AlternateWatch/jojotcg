@@ -237,7 +237,8 @@ export type PlayerPrompt =
         | 'STAND_EVOLUTION'
         | 'CHARACTER_OR_STAND'
         | 'CONVENTIONAL_FIGHTER'
-        | 'HAMON_USER';
+        | 'HAMON_USER'
+        | 'ANY';
       maxPickCount: number;
       sourceLabel: string;
     }

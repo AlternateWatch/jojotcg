@@ -495,6 +495,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
             .filter(
               (entry): entry is { cardId: string; deckIdx: number; card: NonNullable<typeof entry.card> } => {
                 if (!entry.card) return false;
+                if (prompt.filter === 'ANY') return true;
                 if (prompt.filter === 'ENERGY') return entry.card.type === 'ENERGY';
                 if (prompt.filter === 'STAND') return entry.card.type === 'STAND';
                 if (prompt.filter === 'STAND_EVOLUTION') {
@@ -533,17 +534,19 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                   </h3>
                   <p className="text-xs text-zinc-300">
                     Elige hasta <strong>{maxSelectable}</strong>{' '}
-                    {prompt.filter === 'ENERGY'
-                      ? 'carta(s) de Energía Básica'
-                      : prompt.filter === 'STAND'
-                        ? 'carta de Stand'
-                        : prompt.filter === 'STAND_EVOLUTION'
-                          ? 'carta de Evolución de Stand'
-                          : prompt.filter === 'CONVENTIONAL_FIGHTER'
-                            ? 'personaje Luchador Convencional'
-                            : prompt.filter === 'HAMON_USER'
-                              ? 'personaje Usuario de Hamon'
-                              : 'carta de Stand o Personaje'}
+                    {prompt.filter === 'ANY'
+                      ? 'carta de tu mazo'
+                      : prompt.filter === 'ENERGY'
+                        ? 'carta(s) de Energía Básica'
+                        : prompt.filter === 'STAND'
+                          ? 'carta de Stand'
+                          : prompt.filter === 'STAND_EVOLUTION'
+                            ? 'carta de Evolución de Stand'
+                            : prompt.filter === 'CONVENTIONAL_FIGHTER'
+                              ? 'personaje Luchador Convencional'
+                              : prompt.filter === 'HAMON_USER'
+                                ? 'personaje Usuario de Hamon'
+                                : 'carta de Stand o Personaje'}
                     . Tu mazo se barajará al terminar.
                   </p>
                 </div>

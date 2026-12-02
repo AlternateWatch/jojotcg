@@ -19,7 +19,7 @@ import { buildControlledBattleState, mustDispatch } from '../helpers/testFixture
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
   it('verifies all 113 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(115);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(116);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2941,5 +2941,44 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
       'energy-psychic',
       'item-comida-de-tonio',
     ]);
+  });
+
+  it('supports Kenny G (90 HP, DG 3): Orientación lets owner search and draw any 1 card from deck when KO-ed', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-dio',
+      p1ActiveStandId: 'stand-the-world',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'PSYCHIC'],
+      p2ActiveId: 'char-kenny-g', // 90 HP
+      p2BenchIds: ['char-vanilla-ice'], // Sole bench -> auto-promotes on KO
+      p2Hand: [],
+      p2Deck: ['energy-psychic', 'stand-cream', 'item-comida-de-tonio'],
+      phase: 'COMBAT',
+    });
+    // Set P1 as AI so prize card auto-draws and P2's Orientación prompt surfaces immediately
+    state.players.P1.isAi = true;
+    // Lower Kenny G to 30 HP so Muda Muda (60 dmg) KOs him
+    state.players.P2.active!.currentHp = 30;
+
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-muda-muda',
+    });
+
+    expect(state.pendingPrompt?.kind).toBe('SEARCH_DECK_CARDS');
+    if (state.pendingPrompt?.kind === 'SEARCH_DECK_CARDS') {
+      expect(state.pendingPrompt.playerId).toBe('P2');
+      expect(state.pendingPrompt.filter).toBe('ANY');
+      expect(state.pendingPrompt.maxPickCount).toBe(1);
+    }
+
+    // P2 picks 'stand-cream' (index 1) from deck!
+    state = mustDispatch(state, {
+      type: 'RESPOND_PROMPT',
+      playerId: 'P2',
+      response: { kind: 'SEARCH_DECK_CARDS', deckIndices: [1] },
+    });
+    expect(state.pendingPrompt).toBeNull();
+    expect(state.players.P2.hand).toContain('stand-cream');
   });
 });

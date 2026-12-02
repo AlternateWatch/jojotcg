@@ -1685,17 +1685,19 @@ export function validatePromptResponse(
         const card = cid ? getCardById(cid) : undefined;
         if (!card) return { ok: false, reason: 'Índice de carta del mazo fuera de rango.' };
         const matches =
-          prompt.filter === 'ENERGY'
-            ? card.type === 'ENERGY'
-            : prompt.filter === 'STAND'
-              ? card.type === 'STAND'
-              : prompt.filter === 'STAND_EVOLUTION'
-                ? card.type === 'EVOLUTION' && card.evolutionTarget === 'STAND'
-                : prompt.filter === 'CONVENTIONAL_FIGHTER'
-                  ? card.type === 'CHARACTER' && card.categories.includes('CONVENTIONAL_FIGHTER')
-                  : prompt.filter === 'HAMON_USER'
-                    ? card.type === 'CHARACTER' && card.categories.includes('HAMON_USER')
-                    : card.type === 'CHARACTER' || card.type === 'STAND';
+          prompt.filter === 'ANY'
+            ? true
+            : prompt.filter === 'ENERGY'
+              ? card.type === 'ENERGY'
+              : prompt.filter === 'STAND'
+                ? card.type === 'STAND'
+                : prompt.filter === 'STAND_EVOLUTION'
+                  ? card.type === 'EVOLUTION' && card.evolutionTarget === 'STAND'
+                  : prompt.filter === 'CONVENTIONAL_FIGHTER'
+                    ? card.type === 'CHARACTER' && card.categories.includes('CONVENTIONAL_FIGHTER')
+                    : prompt.filter === 'HAMON_USER'
+                      ? card.type === 'CHARACTER' && card.categories.includes('HAMON_USER')
+                      : card.type === 'CHARACTER' || card.type === 'STAND';
         if (!matches) {
           return {
             ok: false,

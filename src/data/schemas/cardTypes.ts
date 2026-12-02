@@ -182,6 +182,7 @@ export type SignatureEffectId =
   | 'BULLYING_ALESSI'
   | 'EYE_FOR_THE_GAME_DARBY'
   | 'EYE_FOR_VIDEOGAMES_TELENCE'
+  | 'ORIENTATION_KENNY_G'
   | 'NONE';
 
 export interface SignatureAbilityDef {

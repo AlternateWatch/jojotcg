@@ -75,6 +75,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'justice',
   'kars-forma-de-vida-definitiva',
   'kars',
+  'kenny-g',
   'khan',
   'khnum',
   'killer-queen',
