@@ -19,6 +19,7 @@ export interface CardAssetInfo {
  */
 export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'akira-otoishi',
+  'alessi',
   'anubis',
   'arabia-fats',
   'bastet',

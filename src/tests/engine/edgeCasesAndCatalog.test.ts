@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 109 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 110 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(109);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(110);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2701,5 +2701,37 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(state.players.P2.hand).toEqual(['energy-psychic']);
     expect(state.players.P2.deck).toEqual(['energy-water']);
     expect(state.players.P1.active!.usedPrepAbilityThisTurn).toBe(true);
+  });
+
+  it('supports Alessi (120 HP, DG 4): Bullying adds +10 Stand damage only when opponent active has lower max HP than Alessi', () => {
+    // 1. Against Boingo (80 max HP < 120): Anubis Intangibilidad Selectiva (50 base) -> 60 dmg!
+    let vsSmaller = buildControlledBattleState({
+      p1ActiveId: 'char-alessi',
+      p1ActiveStandId: 'stand-anubis',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'COLORLESS'],
+      p2ActiveId: 'char-boingo', // 80 HP < 120
+      phase: 'COMBAT',
+    });
+    vsSmaller = mustDispatch(vsSmaller, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-intangibilidad-selectiva',
+    });
+    expect(vsSmaller.players.P2.active!.currentHp).toBe(20); // 80 - 60
+
+    // 2. Against DIO (160 max HP >= 120): Anubis Intangibilidad Selectiva (50 base) -> 50 dmg (no Bullying bonus)
+    let vsBigger = buildControlledBattleState({
+      p1ActiveId: 'char-alessi',
+      p1ActiveStandId: 'stand-anubis',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'COLORLESS'],
+      p2ActiveId: 'char-dio', // 160 HP >= 120
+      phase: 'COMBAT',
+    });
+    vsBigger = mustDispatch(vsBigger, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-intangibilidad-selectiva',
+    });
+    expect(vsBigger.players.P2.active!.currentHp).toBe(110); // 160 - 50
   });
 });

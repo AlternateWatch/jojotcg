@@ -1654,6 +1654,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         'char-boingo',
         'char-chaka',
         'char-khan',
+        'char-alessi',
         'char-n-doul',
         'char-mariah',
         'char-hol-horse',
@@ -1669,7 +1670,6 @@ const PART_3_STAGES: CampaignStageDef[] = [
       [
         ...rep('item-atraccion-usuarios-stand', 3),
         ...rep('item-flecha-de-stand', 2),
-        'item-suministros-speedwagon',
       ],
       [
         ['energy-water', 7],

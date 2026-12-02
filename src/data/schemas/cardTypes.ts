@@ -176,6 +176,7 @@ export type SignatureEffectId =
   | 'OINGO_BOINGO_BROTHERS'
   | 'FARMEO_CHAKA'
   | 'AMABILIDAD_KHAN'
+  | 'BULLYING_ALESSI'
   | 'NONE';
 
 export interface SignatureAbilityDef {

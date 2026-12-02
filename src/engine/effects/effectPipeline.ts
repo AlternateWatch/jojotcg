@@ -206,6 +206,19 @@ export function computeAttackDamageBonus(
     bonus += player.permanentPsychicAttackBonus ?? 0;
   }
 
+  // 5c. Alessi — Bullying (+10 Stand damage if opponent's active has lower effective max HP than Alessi)
+  if (
+    attackSource === 'STAND' &&
+    profile.signatureAbility.id === 'BULLYING_ALESSI' &&
+    opponent.active
+  ) {
+    const alessiMaxHp = computeEffectiveMaxHp(state, attackerPlayerId, attackerInst);
+    const enemyMaxHp = computeEffectiveMaxHp(state, getOpponentId(attackerPlayerId), opponent.active);
+    if (enemyMaxHp < alessiMaxHp) {
+      bonus += 10;
+    }
+  }
+
   // 6. Equippable Item bonuses (e.g., Máscara de Piedra, (P)luck +10; Bruford Lealtad de Caballero turns (P)luck into +20; Clackers +20 for Hamon users)
   for (const item of attackerInst.attachedItems) {
     const itemCard = getItemCard(item.cardId);
