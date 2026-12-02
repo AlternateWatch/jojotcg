@@ -19,7 +19,7 @@ import { buildControlledBattleState, mustDispatch } from '../helpers/testFixture
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
   it('verifies all 113 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(116);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2980,5 +2980,35 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     });
     expect(state.pendingPrompt).toBeNull();
     expect(state.players.P2.hand).toContain('stand-cream');
+  });
+
+  it('supports Nukesaku (90 HP, VAMPIRE): Cara Femenina (10 dmg + 10 HP heal), Escopeta (50 dmg), and Regeneración Vampírica (+10 HP at end of turn if undamaged)', () => {
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-nukesaku', // 90 HP, VAMPIRE
+      p1ActiveEnergies: ['NATURE', 'COLORLESS'],
+      p2ActiveId: 'char-dio', // 160 HP
+      phase: 'COMBAT',
+    });
+    state.players.P1.active!.currentHp = 50;
+
+    // 1. Cara Femenina: 10 dmg to DIO (160 -> 150) + heals Nukesaku 10 HP (50 -> 60) + end-of-turn VAMPIRE_REGEN (+10 -> 70)!
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-cara-femenina',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(150);
+    expect(state.players.P1.active!.currentHp).toBe(70); // 50 + 10 (Cara Femenina) + 10 (Regeneración Vampírica)
+
+    // 2. Next turn: Escopeta (2 COLORLESS -> 50 dmg, DIO 150 -> 100) + VAMPIRE_REGEN (70 -> 80)
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P2' });
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-escopeta',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(100);
+    expect(state.players.P1.active!.currentHp).toBe(80);
   });
 });
