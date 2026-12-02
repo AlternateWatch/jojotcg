@@ -32,6 +32,8 @@ export interface DamageParams {
   rng: RngProvider;
   /** When true, skips Wind Sense / Dodge check (e.g. secondary ticks) */
   ignoreDodge?: boolean;
+  /** When true (Anubis — Intangibilidad Selectiva), ignores ALL immunities, dodges, reductions, caps, and reflections */
+  ignoreProtection?: boolean;
 }
 
 export interface DamageResult {
@@ -197,6 +199,11 @@ export function computeAttackDamageBonus(
   // 5. Horus — Caída de las Temperaturas (+10 per stack to WATER attacks)
   if (player.permanentWaterAttackBonus > 0 && attack.energyCost.includes('WATER')) {
     bonus += player.permanentWaterAttackBonus;
+  }
+
+  // 5b. Anubis — Control Mental (+10 per stack to PSYCHIC attacks)
+  if ((player.permanentPsychicAttackBonus ?? 0) > 0 && attack.energyCost.includes('PSYCHIC')) {
+    bonus += player.permanentPsychicAttackBonus ?? 0;
   }
 
   // 6. Equippable Item bonuses (e.g., Máscara de Piedra, (P)luck +10; Bruford Lealtad de Caballero turns (P)luck into +20; Clackers +20 for Hamon users)
@@ -647,9 +654,12 @@ export function dealDamageToCharacter(
   const profile = getEffectiveCharacterProfile(character);
   const isEnemyAttack = params.source === 'ATTACK' || params.source === 'BENCH';
 
+  const ignoreAll = Boolean(params.ignoreProtection);
+
   // 1. N'Doul — Control del Agua: immune to any attack requiring WATER energy
   if (
     isEnemyAttack &&
+    !ignoreAll &&
     profile.signatureAbility.id === 'WATER_CONTROL_NDOUL' &&
     params.attackEnergies?.includes('WATER')
   ) {
@@ -666,6 +676,7 @@ export function dealDamageToCharacter(
   if (
     isEnemyAttack &&
     !params.ignoreDodge &&
+    !ignoreAll &&
     profile.signatureAbility.id === 'WIND_SENSE_WAMUU' &&
     !character.windSenseUsed
   ) {
@@ -680,7 +691,7 @@ export function dealDamageToCharacter(
   }
 
   // 3. Cream — Invisibilidad del Vacío / Donovan — Sigilo dodge flag
-  if (isEnemyAttack && !params.ignoreDodge && character.dodgeNextAttack) {
+  if (isEnemyAttack && !params.ignoreDodge && !ignoreAll && character.dodgeNextAttack) {
     character.dodgeNextAttack = false;
     const isDonovan = profile.currentCardId === 'char-donovan';
     pushEvent(state, eventsOut, {
@@ -696,7 +707,7 @@ export function dealDamageToCharacter(
 
   // 4. Rudol Von Stroheim — Tecnología Alemana Superior (-10 damage ONLY from attacks)
   let finalDamage = Math.max(0, params.amount);
-  if (isEnemyAttack && profile.signatureAbility.id === 'GERMAN_TECHNOLOGY' && finalDamage > 0) {
+  if (isEnemyAttack && !ignoreAll && profile.signatureAbility.id === 'GERMAN_TECHNOLOGY' && finalDamage > 0) {
     finalDamage = Math.max(0, finalDamage - 10);
     pushEvent(state, eventsOut, {
       type: 'ABILITY_TRIGGERED',
@@ -709,6 +720,7 @@ export function dealDamageToCharacter(
   // 4b. Donovan — Élite Alemana (-20 damage on next incoming attack on Stroheim)
   if (
     isEnemyAttack &&
+    !ignoreAll &&
     character.nextAttackDamageReduction &&
     character.nextAttackDamageReduction > 0 &&
     finalDamage > 0
@@ -727,6 +739,7 @@ export function dealDamageToCharacter(
   // 4c. Yellow Temperance — Defensa Física (caps next incoming enemy attack damage to 10)
   if (
     isEnemyAttack &&
+    !ignoreAll &&
     typeof character.nextIncomingAttackDamageCap === 'number' &&
     finalDamage > 0
   ) {
@@ -763,6 +776,7 @@ export function dealDamageToCharacter(
   // Lovers — Sincronización del Dolor: reflect incoming enemy attack damage + bonusDamage back to attacker
   if (
     isEnemyAttack &&
+    !ignoreAll &&
     typeof character.reflectNextAttackBonus === 'number' &&
     params.attackerPlayerId &&
     finalDamage > 0

@@ -1157,6 +1157,49 @@ export const STAND_CARDS: StandCard[] = [
       },
     ],
   },
+  {
+    id: 'stand-anubis',
+    name: 'Anubis',
+    type: 'STAND',
+    part: 3,
+    imageId: 'anubis',
+    assetFolder: 'official',
+    requiredDg: 4,
+    attacks: [
+      {
+        id: 'atk-control-mental',
+        name: 'Control Mental',
+        energyCost: ['PSYCHIC', 'PSYCHIC'],
+        baseDamage: 0,
+        damageLabel: '—',
+        effectText:
+          'Potencia permanentemente los ataques que requieran energías psíquicas con 10 puntos de daño extra.',
+        specialEffects: [{ kind: 'PERMANENT_PSYCHIC_ATTACK_BUFF', amount: 10 }],
+      },
+      {
+        id: 'atk-intangibilidad-selectiva',
+        name: 'Intangibilidad Selectiva',
+        energyCost: ['PSYCHIC', 'PSYCHIC', 'COLORLESS'],
+        baseDamage: 50,
+        damageLabel: '50',
+        effectText:
+          'Este ataque ignora cualquier tipo de protección y siempre alcanza a infligir el daño indicado. Aplica sangrado al personaje activo del rival.',
+        specialEffects: [
+          { kind: 'IGNORE_ALL_PROTECTION' },
+          { kind: 'APPLY_STATUS', status: 'BLEED', target: 'DEFENDER' },
+        ],
+      },
+      {
+        id: 'atk-adaptacion',
+        name: 'Adaptación',
+        energyCost: ['PSYCHIC', 'PSYCHIC', 'PSYCHIC'],
+        baseDamage: 30,
+        damageLabel: '30+',
+        effectText: 'Este ataque gana 10 puntos de daño por cada uso del ataque.',
+        specialEffects: [{ kind: 'SCALING_PER_USE_DAMAGE', incrementPerUse: 10 }],
+      },
+    ],
+  },
 
   // ===================== PART 5: GOLDEN WIND (VENTO AUREO) =====================
   {

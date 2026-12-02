@@ -74,6 +74,9 @@ export type AttackSpecialEffect =
   | { kind: 'ARMOR_OFF_BUFF'; maxHpLoss: number; damageGain: number }
   | { kind: 'ENEMY_STAND_DAMAGE_DEBUFF'; amount: number }
   | { kind: 'PERMANENT_WATER_ATTACK_BUFF'; amount: number }
+  | { kind: 'PERMANENT_PSYCHIC_ATTACK_BUFF'; amount: number }
+  | { kind: 'IGNORE_ALL_PROTECTION' }
+  | { kind: 'SCALING_PER_USE_DAMAGE'; incrementPerUse: number }
   | { kind: 'PSYCHOPHOTOGRAPHY_SCRY'; lookCount: number; pickCount: number; restTo: 'BOTTOM' | 'TOP' }
   | { kind: 'RECOVER_ITEM_FROM_DISCARD'; destination: 'HAND' | 'DECK' }
   | { kind: 'COPY_ENEMY_STAND_ATTACK' }

@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 106 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 107 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(106);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(107);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2570,5 +2570,61 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(scryState.players.P1.hand).toContain('stand-the-world');
     expect(scryState.players.P1.deck).toContain('energy-water');
     expect(scryState.players.P1.deck).toHaveLength(2);
+  });
+
+  it('supports Anubis Stand (DG 4: Control Mental +10 psychic, Intangibilidad Selectiva ignores all protection + Bleed, Adaptación scales +10/use)', () => {
+    // 1. Intangibilidad Selectiva: ignores Wamuu Wind Sense + Yellow Temperance cap + Stroheim -10, deals full 50 dmg + Bleed!
+    let pierceState = buildControlledBattleState({
+      p1ActiveId: 'char-jean-pierre-polnareff',
+      p1ActiveStandId: 'stand-anubis',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'COLORLESS'],
+      p2ActiveId: 'char-wamuu', // 130 HP, has Wind Sense (first attack dodge)
+      phase: 'COMBAT',
+    });
+    pierceState.players.P2.active!.nextIncomingAttackDamageCap = 10;
+    pierceState.players.P2.active!.dodgeNextAttack = true;
+    pierceState = mustDispatch(pierceState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-intangibilidad-selectiva',
+    });
+    expect(pierceState.players.P2.active!.currentHp).toBe(80); // 130 - 50 (ignored ALL protections!)
+    expect(pierceState.players.P2.active!.statuses.bleedStacks.length).toBeGreaterThanOrEqual(1);
+
+    // 2. Control Mental (+10 permanent to psychic attacks) + Adaptación (30 -> 40 -> 50, +10 from Control Mental = 40 then 50!)
+    let scaleState = buildControlledBattleState({
+      p1ActiveId: 'char-jean-pierre-polnareff',
+      p1ActiveStandId: 'stand-anubis',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'PSYCHIC'],
+      p2ActiveId: 'char-dio', // 160 HP
+      p2ActiveStandId: 'stand-the-world',
+      phase: 'COMBAT',
+    });
+    scaleState = mustDispatch(scaleState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-control-mental',
+    });
+    expect(scaleState.players.P1.permanentPsychicAttackBonus).toBe(10);
+
+    // Return to P1 combat: 1st Adaptación = 30 base + 0 uses + 10 Control Mental = 40 dmg
+    scaleState = mustDispatch(scaleState, { type: 'END_TURN', playerId: 'P2' });
+    scaleState = mustDispatch(scaleState, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    scaleState = mustDispatch(scaleState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-adaptacion',
+    });
+    expect(scaleState.players.P2.active!.currentHp).toBe(120); // 160 - 40
+
+    // Return to P1 combat: 2nd Adaptación = 30 base + 10 (1 prior use) + 10 Control Mental = 50 dmg
+    scaleState = mustDispatch(scaleState, { type: 'END_TURN', playerId: 'P2' });
+    scaleState = mustDispatch(scaleState, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    scaleState = mustDispatch(scaleState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-adaptacion',
+    });
+    expect(scaleState.players.P2.active!.currentHp).toBe(70); // 120 - 50
   });
 });

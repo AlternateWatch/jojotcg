@@ -1659,6 +1659,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         'stand-high-priestess',
         'stand-khnum',
         'stand-tohth',
+        'stand-anubis',
         'stand-geb',
         'stand-bastet',
         'stand-emperor',
@@ -1669,7 +1670,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         ...rep('item-suministros-speedwagon', 3),
       ],
       [
-        ['energy-water', 8],
+        ['energy-water', 7],
         ['energy-psychic', 7],
         ['energy-nature', 3],
       ],

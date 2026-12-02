@@ -588,10 +588,28 @@ export function executeAttack(
         : sum,
     0,
   );
+  const perUseScaleDamage = (attack.specialEffects ?? []).reduce(
+    (sum, eff) =>
+      eff.kind === 'SCALING_PER_USE_DAMAGE'
+        ? sum + (player.attackUseCounts?.[attack.id] ?? 0) * eff.incrementPerUse
+        : sum,
+    0,
+  );
   const rawBase =
     (attack.coinFlip?.replacesBaseDamage
       ? coinDamageToDefender
-      : attack.baseDamage + coinDamageToDefender) + energyScaleDamage;
+      : attack.baseDamage + coinDamageToDefender) +
+    energyScaleDamage +
+    perUseScaleDamage;
+
+  if (attack.specialEffects?.some((eff) => eff.kind === 'SCALING_PER_USE_DAMAGE')) {
+    if (!player.attackUseCounts) player.attackUseCounts = {};
+    player.attackUseCounts[attack.id] = (player.attackUseCounts[attack.id] ?? 0) + 1;
+  }
+
+  const ignoreProtection = Boolean(
+    attack.specialEffects?.some((eff) => eff.kind === 'IGNORE_ALL_PROTECTION'),
+  );
 
   const isDamagingAttack = rawBase > 0;
   let defenderDodgedOrImmune = false;
@@ -631,6 +649,7 @@ export function executeAttack(
       source: 'ATTACK',
       attackerPlayerId: playerId,
       attackEnergies: attack.energyCost,
+      ignoreProtection,
       rng,
     });
     defenderDodgedOrImmune = res.dodged || res.immune;
@@ -1302,6 +1321,16 @@ export function executeAttack(
           playerId,
           abilityName: attack.name,
           message: `Todos los ataques de Agua de ${player.name} ganan +${eff.amount} de daño permanente.`,
+        });
+        break;
+      }
+      case 'PERMANENT_PSYCHIC_ATTACK_BUFF': {
+        player.permanentPsychicAttackBonus = (player.permanentPsychicAttackBonus ?? 0) + eff.amount;
+        pushEvent(state, eventsOut, {
+          type: 'ABILITY_TRIGGERED',
+          playerId,
+          abilityName: attack.name,
+          message: `Todos los ataques Psíquicos de ${player.name} ganan +${eff.amount} de daño permanente.`,
         });
         break;
       }

@@ -137,6 +137,10 @@ export interface PlayerState {
   pendingNextAttackBonus: number;
   /** Horus's Caída de las Temperaturas permanent water attack bonus */
   permanentWaterAttackBonus: number;
+  /** Anubis's Control Mental permanent psychic attack bonus */
+  permanentPsychicAttackBonus?: number;
+  /** Tracks per-attack usage counts for scaling attacks like Anubis's Adaptación */
+  attackUseCounts?: Record<string, number>;
   /** Rohan Kishibe reveals opponent hand */
   handRevealedToOpponent: boolean;
   /** Optional campaign featured card guaranteed in this player's starting hand (including after mulligan) */

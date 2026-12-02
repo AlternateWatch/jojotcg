@@ -93,12 +93,22 @@ function expectedAttackScore(
   if (attack.specialEffects?.some((e) => e.kind === 'PSYCHOPHOTOGRAPHY_SCRY')) {
     score += player.deck.length >= 2 ? 25 : 5;
   }
+  if (attack.specialEffects?.some((e) => e.kind === 'PERMANENT_PSYCHIC_ATTACK_BUFF')) {
+    score += (player.permanentPsychicAttackBonus ?? 0) < 20 ? 45 : 15;
+  }
+  if (attack.specialEffects?.some((e) => e.kind === 'IGNORE_ALL_PROTECTION')) {
+    if (enemyActive.dodgeNextAttack || enemyActive.nextIncomingAttackDamageCap != null) {
+      score += 35;
+    }
+  }
 
   const energyScaleBonus = (attack.specialEffects ?? []).reduce(
     (sum, e) =>
       e.kind === 'BONUS_DAMAGE_PER_ACTIVE_ENERGY'
         ? sum + selfActive.attachedEnergies.length * e.damagePerEnergy
-        : sum,
+        : e.kind === 'SCALING_PER_USE_DAMAGE'
+          ? sum + (player.attackUseCounts?.[attack.id] ?? 0) * e.incrementPerUse
+          : sum,
     0,
   );
 
