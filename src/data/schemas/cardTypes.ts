@@ -77,6 +77,7 @@ export type AttackSpecialEffect =
   | { kind: 'PERMANENT_PSYCHIC_ATTACK_BUFF'; amount: number }
   | { kind: 'IGNORE_ALL_PROTECTION' }
   | { kind: 'SCALING_PER_USE_DAMAGE'; incrementPerUse: number }
+  | { kind: 'REDUCE_DEFENDER_MAX_HP'; amount: number }
   | { kind: 'PSYCHOPHOTOGRAPHY_SCRY'; lookCount: number; pickCount: number; restTo: 'BOTTOM' | 'TOP' }
   | { kind: 'RECOVER_ITEM_FROM_DISCARD'; destination: 'HAND' | 'DECK' }
   | { kind: 'COPY_ENEMY_STAND_ATTACK' }

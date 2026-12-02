@@ -17,9 +17,9 @@ import { CAMPAIGN_PARTS } from '../../data/campaignData';
 import { buildControlledBattleState, mustDispatch } from '../helpers/testFixtures';
 
 describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI Stress Tests', () => {
-  it('verifies all 110 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
+  it('verifies all 111 official card assets, all 16 official Item PNG cards, and all 6 JoJo pattern files exist on disk', () => {
     const projectRoot = path.resolve(process.cwd());
-    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(110);
+    expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(111);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
     expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
@@ -2733,5 +2733,52 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
       attackId: 'atk-intangibilidad-selectiva',
     });
     expect(vsBigger.players.P2.active!.currentHp).toBe(110); // 160 - 50
+  });
+
+  it('supports Sethan Stand (DG 4: Reflejo Sombrío 40 + Bleed on heads; Reducción de Edad 60 + -10 enemy max HP triggering Alessi Bullying)', () => {
+    const headsRng = { ...createSeededRng(1), flipCoin: () => 'HEADS' as const };
+
+    // 1. Reflejo Sombrío: PSYCHIC + COLORLESS -> 40 dmg + Bleed on heads
+    let bleedState = buildControlledBattleState({
+      p1ActiveId: 'char-alessi', // 120 max HP
+      p1ActiveStandId: 'stand-sethan',
+      p1ActiveEnergies: ['PSYCHIC', 'COLORLESS'],
+      p2ActiveId: 'char-oingo', // 120 max HP (equal -> no Bullying yet)
+      phase: 'COMBAT',
+    });
+    bleedState = mustDispatch(
+      bleedState,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-reflejo-sombrio' },
+      headsRng,
+    );
+    expect(bleedState.players.P2.active!.currentHp).toBe(80); // 120 - 40
+    expect(bleedState.players.P2.active!.statuses.bleedStacks.length).toBeGreaterThanOrEqual(1);
+
+    // 2. Reducción de Edad: PSYCHIC + NATURE + COLORLESS -> 60 dmg + reduces Oingo max HP from 120 to 110!
+    // Then next turn Alessi's Bullying activates (110 < 120 -> +10 Stand dmg!)
+    let ageState = buildControlledBattleState({
+      p1ActiveId: 'char-alessi', // 120 max HP
+      p1ActiveStandId: 'stand-sethan',
+      p1ActiveEnergies: ['PSYCHIC', 'NATURE', 'COLORLESS'],
+      p2ActiveId: 'char-oingo', // 120 max HP
+      phase: 'COMBAT',
+    });
+    ageState = mustDispatch(ageState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-reduccion-de-edad',
+    });
+    expect(ageState.players.P2.active!.currentHp).toBe(60); // 120 - 60
+    expect(ageState.players.P2.active!.maxHpPenalty).toBe(10); // effective max HP is now 110 < 120!
+
+    // Next P1 combat: Reflejo Sombrío (40 base) + Alessi Bullying (+10 because 110 < 120) = 50 dmg!
+    ageState = mustDispatch(ageState, { type: 'END_TURN', playerId: 'P2' });
+    ageState = mustDispatch(ageState, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    ageState = mustDispatch(
+      ageState,
+      { type: 'USE_ATTACK', playerId: 'P1', attackId: 'atk-reflejo-sombrio' },
+      { ...createSeededRng(1), flipCoin: () => 'TAILS' as const },
+    );
+    expect(ageState.players.P2.active!.currentHp).toBe(10); // 60 - 50!
   });
 });

@@ -99,6 +99,7 @@ export const OFFICIAL_CARD_IMAGE_IDS = new Set<string>([
   'rubber-soul',
   'rudol-von-stroheim',
   'santana',
+  'sethan',
   'sex-pistols',
   'shigekiyo-yangu',
   'silver-chariot-requiem',

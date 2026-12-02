@@ -1200,6 +1200,38 @@ export const STAND_CARDS: StandCard[] = [
       },
     ],
   },
+  {
+    id: 'stand-sethan',
+    name: 'Sethan',
+    type: 'STAND',
+    part: 3,
+    imageId: 'sethan',
+    assetFolder: 'official',
+    requiredDg: 4,
+    attacks: [
+      {
+        id: 'atk-reflejo-sombrio',
+        name: 'Reflejo Sombrío',
+        energyCost: ['PSYCHIC', 'COLORLESS'],
+        baseDamage: 40,
+        damageLabel: '40',
+        effectText: 'Lanza una moneda. Si sale cara, el oponente pasa a tener sangrado.',
+        coinFlip: {
+          count: 1,
+          onHeads: [{ kind: 'STATUS', status: 'BLEED', target: 'DEFENDER' }],
+        },
+      },
+      {
+        id: 'atk-reduccion-de-edad',
+        name: 'Reducción de Edad',
+        energyCost: ['PSYCHIC', 'NATURE', 'COLORLESS'],
+        baseDamage: 60,
+        damageLabel: '60',
+        effectText: 'Reduce en 10 puntos la vida máxima del personaje enemigo.',
+        specialEffects: [{ kind: 'REDUCE_DEFENDER_MAX_HP', amount: 10 }],
+      },
+    ],
+  },
 
   // ===================== PART 5: GOLDEN WIND (VENTO AUREO) =====================
   {

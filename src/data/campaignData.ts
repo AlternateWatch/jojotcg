@@ -1663,6 +1663,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         'stand-khnum',
         'stand-tohth',
         'stand-anubis',
+        'stand-sethan',
         'stand-geb',
         'stand-bastet',
         'stand-emperor',
@@ -1672,7 +1673,7 @@ const PART_3_STAGES: CampaignStageDef[] = [
         ...rep('item-flecha-de-stand', 2),
       ],
       [
-        ['energy-water', 7],
+        ['energy-water', 6],
         ['energy-psychic', 7],
         ['energy-nature', 3],
       ],

@@ -1334,6 +1334,24 @@ export function executeAttack(
         });
         break;
       }
+      case 'REDUCE_DEFENDER_MAX_HP': {
+        if (
+          !defenderDodgedOrImmune &&
+          !defenderKoTriggered &&
+          findCharacterOnBoard(state, opponentId, defender.instanceId)
+        ) {
+          defender.maxHpPenalty += eff.amount;
+          const newMax = computeEffectiveMaxHp(state, opponentId, defender);
+          if (defender.currentHp > newMax) defender.currentHp = newMax;
+          pushEvent(state, eventsOut, {
+            type: 'ABILITY_TRIGGERED',
+            playerId,
+            abilityName: attack.name,
+            message: `${attack.name} reduce la vida máxima de ${getEffectiveCharacterProfile(defender).name} en ${eff.amount} puntos (nuevo máximo: ${newMax}).`,
+          });
+        }
+        break;
+      }
       case 'PSYCHOPHOTOGRAPHY_SCRY': {
         const count = Math.min(eff.lookCount, player.deck.length);
         if (count > 0) {

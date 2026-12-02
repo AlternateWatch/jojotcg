@@ -179,6 +179,7 @@ export const CARD_SET_MILESTONES: MilestoneDef[] = [
       'char-chaka',
       'char-khan',
       'char-alessi',
+      'stand-sethan',
       'char-hol-horse',
       'char-n-doul',
       'char-mariah',
