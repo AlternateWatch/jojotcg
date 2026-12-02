@@ -2300,6 +2300,10 @@ export function getCampaignStageById(stageId: string): CampaignStageDef | undefi
   return undefined;
 }
 
+export function isValidCampaignStageId(stageId: string): boolean {
+  return getCampaignStageById(stageId) !== undefined;
+}
+
 export const CAMPAIGN_FIRST_BOSS_ERROR_RATE = 0.42;
 export const CAMPAIGN_FINAL_BOSS_ERROR_RATE = 0.18;
 

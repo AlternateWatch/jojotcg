@@ -1,3 +1,4 @@
+import { isValidCampaignStageId } from '../data/campaignData';
 import type { AiDifficulty } from '../engine/ai/tacticalAi';
 import {
   createInitialProgression,
@@ -149,7 +150,9 @@ export const storageService: StorageAdapter = {
       const completedCampaignStages = Array.isArray(parsed.completedCampaignStages)
         ? Array.from(
             new Set(
-              parsed.completedCampaignStages.filter((id): id is string => typeof id === 'string'),
+              parsed.completedCampaignStages.filter(
+                (id): id is string => typeof id === 'string' && isValidCampaignStageId(id),
+              ),
             ),
           )
         : [];

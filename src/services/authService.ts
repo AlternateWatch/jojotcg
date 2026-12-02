@@ -1,3 +1,4 @@
+import { isValidCampaignStageId } from '../data/campaignData';
 import {
   createInitialProgression,
   type PlayerProgression,
@@ -79,7 +80,11 @@ export function normalizeProgression(
 
   const completedCampaignStages = Array.isArray(raw.completedCampaignStages)
     ? Array.from(
-        new Set(raw.completedCampaignStages.filter((id): id is string => typeof id === 'string')),
+        new Set(
+          raw.completedCampaignStages.filter(
+            (id): id is string => typeof id === 'string' && isValidCampaignStageId(id),
+          ),
+        ),
       )
     : [];
 

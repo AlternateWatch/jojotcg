@@ -36,7 +36,14 @@ export function HomeView() {
 
   const coll = getCollectionProgress(progression);
   const campaignTotal = CAMPAIGN_PARTS.reduce((sum, p) => sum + (p.available ? p.stages.length : 0), 0);
-  const campaignCleared = (progression.completedCampaignStages ?? []).length;
+  const campaignCleared = CAMPAIGN_PARTS.reduce(
+    (sum, p) =>
+      sum +
+      (p.available
+        ? p.stages.filter((s) => (progression.completedCampaignStages ?? []).includes(s.id)).length
+        : 0),
+    0,
+  );
   const tutorialCleared = (progression.completedTutorialLessons ?? []).length;
   const milestonesClaimed = (progression.claimedMilestones ?? []).length;
   const milestonesReady = getClaimableMilestonesCount(progression);

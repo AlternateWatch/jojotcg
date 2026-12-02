@@ -1,5 +1,5 @@
 import { ALL_CARDS, getCardById } from '../data/cardRegistry';
-import type { CampaignStageDef } from '../data/campaignData';
+import { isValidCampaignStageId, type CampaignStageDef } from '../data/campaignData';
 import type { TutorialLessonDef } from '../data/tutorialData';
 import {
   ALL_MILESTONES,
@@ -226,7 +226,9 @@ export function normalizePlayerProgression(progression: PlayerProgression): Play
   const completedCampaignStages = Array.isArray(progression.completedCampaignStages)
     ? Array.from(
         new Set(
-          progression.completedCampaignStages.filter((id): id is string => typeof id === 'string'),
+          progression.completedCampaignStages.filter(
+            (id): id is string => typeof id === 'string' && isValidCampaignStageId(id),
+          ),
         ),
       )
     : [];
