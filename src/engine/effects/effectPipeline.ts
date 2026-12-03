@@ -246,8 +246,8 @@ export function computeAttackDamageBonus(
     }
   }
 
-  // 7. Active Location passive damage bonuses (e.g. Mansión de los Joestar +10 dmg to Joestars & their Stands)
-  bonus += getLocationDamageBonusForCharacter(state, attackerInst);
+  // 7. Active Location passive damage bonuses (e.g. Mansión de los Joestar, Windknight's Lot, México)
+  bonus += getLocationDamageBonusForCharacter(state, attackerInst, attack, opponent.active);
 
   // 8. Attack-specific active Location bonuses (e.g. Death 13 — Control del Mundo de los Sueños +20 if Mundo de los Sueños is active)
   for (const eff of attack.specialEffects ?? []) {
@@ -988,14 +988,21 @@ export function resolveEndOfTurnEffects(
       if (!findCharacterOnBoard(state, endingPlayerId, instId)) continue;
     }
 
-    // 3. Vampire Regeneration (+10 HP if no damage taken this turn, OR always if Castillo de Dio is active!)
-    const castilloIgnoresDamage = Boolean(
-      state.activeLocation &&
-        getLocationCard(state.activeLocation.cardId)?.effects.some(
-          (e) => e.kind === 'VAMPIRE_REGEN_IGNORE_DAMAGE',
-        ),
+    // 3. Vampire Regeneration (+10 HP if no damage taken this turn, OR always if Castillo de Dio is active;
+    //    disabled for Vampires & Pillar Men while México is active!)
+    const activeLocEffects = state.activeLocation
+      ? (getLocationCard(state.activeLocation.cardId)?.effects ?? [])
+      : [];
+    const castilloIgnoresDamage = activeLocEffects.some(
+      (e) => e.kind === 'VAMPIRE_REGEN_IGNORE_DAMAGE',
     );
+    const mexicoDisablesVampireRegen =
+      activeLocEffects.some(
+        (e) => e.kind === 'DISABLE_VAMPIRE_REGEN_AND_ELECTRIC_BONUS_VS_UNDEAD',
+      ) &&
+      (profile.categories.includes('VAMPIRE') || profile.categories.includes('PILLAR_MAN'));
     if (
+      !mexicoDisablesVampireRegen &&
       (profile.signatureAbility.id === 'VAMPIRE_REGEN' ||
         profile.signatureAbility.id === 'VAMPIRE_FURY_DIO') &&
       (!character.tookDamageThisTurn || castilloIgnoresDamage)

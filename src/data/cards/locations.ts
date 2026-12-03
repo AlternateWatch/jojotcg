@@ -79,4 +79,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'ALL_FREE_RETREAT' }],
     tags: ['official', 'location', 'new-york', 'retreat'],
   },
+  {
+    id: 'loc-mexico',
+    name: 'México',
+    type: 'LOCATION',
+    part: 2,
+    imageId: 'mexico',
+    assetFolder: 'locations',
+    description:
+      'El desierto de México. Un lugar inhóspito, donde solo sobreviven escarabajos, escorpiones y serpientes de cascabel. Al estar en activo: Los Vampiros y Hombres del Pilar no pueden usar REGENERACIÓN VAMPÍRICA y reciben 10 puntos extra de daño de ataques que usan energías de Hamon / Rayo.',
+    effects: [{ kind: 'DISABLE_VAMPIRE_REGEN_AND_ELECTRIC_BONUS_VS_UNDEAD', bonusDamage: 10 }],
+    tags: ['official', 'location', 'mexico', 'desert', 'hamon'],
+  },
 ];

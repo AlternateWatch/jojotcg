@@ -174,6 +174,7 @@ export const OFFICIAL_LOCATION_IMAGE_IDS = new Set<string>([
   'castillo-de-dio',
   'transatlantico-rumbo-a-america',
   'nueva-york',
+  'mexico',
 ]);
 
 export const OFFICIAL_CARD_EXTENSIONS: Record<string, 'webp'> = {

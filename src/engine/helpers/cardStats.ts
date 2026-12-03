@@ -155,11 +155,14 @@ export function getLocationHpBonusForCharacter(
 export function getLocationDamageBonusForCharacter(
   state: GameState,
   inst: CharacterInstance,
+  attack?: AttackDef,
+  defenderInst?: CharacterInstance | null,
 ): number {
   if (!state.activeLocation) return 0;
   const loc = getLocationCard(state.activeLocation.cardId);
   if (!loc) return 0;
   const profile = getEffectiveCharacterProfile(inst);
+  const defenderProfile = defenderInst ? getEffectiveCharacterProfile(defenderInst) : null;
   let bonus = 0;
   for (const eff of loc.effects) {
     if (
@@ -170,6 +173,14 @@ export function getLocationDamageBonusForCharacter(
     } else if (
       eff.kind === 'PLUCK_EQUIP_AND_BONUS' &&
       inst.attachedItems.some((it) => it.cardId === eff.itemCardId)
+    ) {
+      bonus += eff.bonusDamage;
+    } else if (
+      eff.kind === 'DISABLE_VAMPIRE_REGEN_AND_ELECTRIC_BONUS_VS_UNDEAD' &&
+      attack?.energyCost.includes('ELECTRIC') &&
+      defenderProfile &&
+      (defenderProfile.categories.includes('VAMPIRE') ||
+        defenderProfile.categories.includes('PILLAR_MAN'))
     ) {
       bonus += eff.bonusDamage;
     }

@@ -295,6 +295,10 @@ export type LocationEffect =
     }
   | {
       kind: 'ALL_FREE_RETREAT';
+    }
+  | {
+      kind: 'DISABLE_VAMPIRE_REGEN_AND_ELECTRIC_BONUS_VS_UNDEAD';
+      bonusDamage: number;
     };
 
 export interface LocationCard extends BaseCard {

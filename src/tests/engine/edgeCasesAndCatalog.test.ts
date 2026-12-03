@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(6);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(7);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2248,6 +2248,54 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(part2.stages.find((s) => s.id === 'p2-s1')!.initialLocationId).toBe('loc-nueva-york');
     expect(part2.stages.find((s) => s.id === 'p2-s2')!.initialLocationId).toBe('loc-nueva-york');
     expect(part2.stages.find((s) => s.id === 'p2-s3')!.initialLocationId).toBe('loc-nueva-york');
+  });
+
+  it('supports México Location (disables Vampire Regeneration and grants +10 Electric/Hamon damage vs Vampires & Pillar Men)', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(path.join(projectRoot, 'public', 'assets', 'cards', 'locations', 'mexico.png')),
+    ).toBe(true);
+
+    // 1. Disables REGENERACIÓN VAMPÍRICA even when undamaged
+    let regenState = buildControlledBattleState({
+      p1ActiveId: 'char-dio-brando', // VAMPIRE with VAMPIRE_REGEN
+      p1Hand: ['loc-mexico'],
+      p2ActiveId: 'char-jonathan-joestar',
+      phase: 'PREPARATION',
+    });
+    regenState.players.P1.active!.currentHp = 80;
+    regenState.players.P1.active!.tookDamageThisTurn = false;
+    regenState = mustDispatch(regenState, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    expect(regenState.activeLocation?.cardId).toBe('loc-mexico');
+    regenState = mustDispatch(regenState, { type: 'END_TURN', playerId: 'P1' });
+    // Vampire Regen must NOT heal while México is active!
+    expect(regenState.players.P1.active!.currentHp).toBe(80);
+
+    // 2. Grants +10 damage to attacks using ELECTRIC (Hamon / Rayo) energy vs Pillar Men / Vampires
+    let dmgState = buildControlledBattleState({
+      p1ActiveId: 'char-jonathan-joestar',
+      p1ActiveEnergies: ['ELECTRIC', 'ELECTRIC', 'ELECTRIC'],
+      p2ActiveId: 'char-dio-brando', // VAMPIRE (120 HP, no dodge or on-hit heal)
+      phase: 'COMBAT',
+    });
+    dmgState.activeLocation = { cardId: 'loc-mexico', playedBy: 'P1' };
+    const hpBefore = dmgState.players.P2.active!.currentHp;
+    // Jonathan's Sendō Hamon Overdrive costs 3x ELECTRIC and deals 70 base -> +10 from México = 80
+    dmgState = mustDispatch(dmgState, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-sendo-hamon-overdrive',
+    });
+    expect(dmgState.players.P2.active!.currentHp).toBe(hpBefore - 80);
+
+    // 3. Campaign Part 2 Mexico stages (p2-s4, p2-s5) start with loc-mexico active!
+    const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2)!;
+    expect(part2.stages.find((s) => s.id === 'p2-s4')!.initialLocationId).toBe('loc-mexico');
+    expect(part2.stages.find((s) => s.id === 'p2-s5')!.initialLocationId).toBe('loc-mexico');
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

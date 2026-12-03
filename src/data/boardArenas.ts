@@ -4,7 +4,8 @@ export type BoardArenaId =
   | 'windknights-lot'
   | 'castillo-de-dio'
   | 'transatlantico-america'
-  | 'nueva-york';
+  | 'nueva-york'
+  | 'mexico-desert';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -71,6 +72,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Atardecer dorado sobre Manhattan, rascacielos Art Déco, taxis amarillos de 1938, río East, puente de Brooklyn y vapor de alcantarillas.',
   },
+  {
+    id: 'mexico-desert',
+    name: 'México',
+    subtitle: 'Desierto Abrasador y Ruinas · 1938',
+    partLabel: 'Parte 2',
+    accentHex: '#eab308',
+    features:
+      'Meseta desértica bajo sol abrasador, cactus órgano y saguaros, mesas de arenisca, pozo y ruinas aztecas, viento de arena y calima solar.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -84,6 +94,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-castillo-de-dio': 'castillo-de-dio',
   'loc-transatlantico-rumbo-a-america': 'transatlantico-america',
   'loc-nueva-york': 'nueva-york',
+  'loc-mexico': 'mexico-desert',
 };
 
 export interface ResolveBoardArenaInput {

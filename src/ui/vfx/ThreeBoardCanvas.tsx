@@ -2465,6 +2465,303 @@ function buildNuevaYork(scene: THREE.Scene, isMobile: boolean): SceneHandles {
   return h;
 }
 
+// =============================================================================
+// ARENA 7: MÉXICO (1938 Scorching Mexican Desert, Cacti, Sandstone Mesas & Well)
+// =============================================================================
+function buildMexicoDesert(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root } = h;
+
+  // Bright sun-bleached Mexican desert afternoon sky & warm dusty ochre horizon
+  scene.background = new THREE.Color(0xcfb892);
+  scene.fog = new THREE.FogExp2(0xd6be96, 0.015);
+
+  // Scorching high-noon desert sunlight + warm sand ground bounce
+  const hemi = new THREE.HemisphereLight(0xfff4d9, 0x9c7044, 1.25);
+  root.add(hemi);
+
+  const noonSun = new THREE.DirectionalLight(0xfff0c2, 2.55);
+  noonSun.position.set(10, 20, 7);
+  noonSun.castShadow = true;
+  noonSun.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  noonSun.shadow.camera.near = 2;
+  noonSun.shadow.camera.far = 45;
+  noonSun.shadow.camera.left = -15;
+  noonSun.shadow.camera.right = 15;
+  noonSun.shadow.camera.top = 13;
+  noonSun.shadow.camera.bottom = -13;
+  noonSun.shadow.bias = -0.0005;
+  root.add(noonSun);
+
+  // Procedural sun-baked Mexican desert sand, cracked dry earth & wind ripples
+  const desertTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#cfa97a';
+      ctx.fillRect(0, 0, w, h2);
+
+      // Subtle wind-swept sand dunes & warm ochre variation
+      for (let y = 0; y < h2; y += 6) {
+        const wave = Math.sin(y * 0.06) * 14;
+        ctx.fillStyle = y % 12 === 0 ? 'rgba(235, 205, 160, 0.25)' : 'rgba(155, 108, 62, 0.16)';
+        ctx.fillRect(0, y, w, 3 + (wave > 0 ? 1 : 0));
+      }
+
+      // Fine desert sand & pebble speckle
+      for (let i = 0; i < 4800; i++) {
+        const rx = (Math.sin(i * 17.7) * 0.5 + 0.5) * w;
+        const ry = (Math.cos(i * 29.3) * 0.5 + 0.5) * h2;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(118, 78, 42, 0.32)' : 'rgba(248, 228, 192, 0.28)';
+        ctx.fillRect(rx, ry, 2, 2);
+      }
+
+      // Cracked sun-baked clay lines
+      ctx.strokeStyle = 'rgba(110, 74, 40, 0.24)';
+      ctx.lineWidth = 1.5;
+      for (let c = 0; c < 18; c++) {
+        const sx = ((c * 97) % w);
+        const sy = ((c * 131) % h2);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + 28, sy + 14);
+        ctx.lineTo(sx + 52, sy + 6);
+        ctx.stroke();
+      }
+    },
+    3,
+    3,
+  );
+  h.textures.push(desertTex);
+
+  // Sandstone stratified mesa rock texture
+  const mesaTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#b6784c';
+      ctx.fillRect(0, 0, w, h2);
+      const bands = ['#c88f62', '#9e623d', '#d6a476', '#8d5333', '#bf8254'];
+      for (let y = 0; y < h2; y += 22) {
+        ctx.fillStyle = bands[(y / 22) % bands.length]!;
+        ctx.fillRect(0, y, w, 16);
+      }
+    },
+    2,
+    1,
+  );
+  h.textures.push(mesaTex);
+
+  // Main desert floor expanse
+  const desertMat = new THREE.MeshStandardMaterial({
+    map: desertTex,
+    roughness: 0.94,
+    metalness: 0.02,
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(42, 34), desertMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  root.add(floor);
+
+  // Low sun-baked sandstone rock slabs & desert ridges around the outer perimeter
+  const mesaMat = new THREE.MeshStandardMaterial({
+    map: mesaTex,
+    roughness: 0.9,
+    metalness: 0.04,
+  });
+  const boulderMat = new THREE.MeshStandardMaterial({
+    color: 0xa67349,
+    roughness: 0.92,
+    metalness: 0.03,
+  });
+
+  // Distant stepped red-ochre Mesas along the north horizon
+  const mesaSpecs: Array<[number, number, number, number, number]> = [
+    [-11.5, -10.8, 5.2, 2.8, 3.6],
+    [-4.8, -11.6, 6.2, 2.2, 3.2],
+    [3.5, -11.4, 5.8, 3.1, 3.5],
+    [11.2, -10.6, 5.5, 2.6, 3.6],
+  ];
+  for (const [mx, mz, mw, mh, md] of mesaSpecs) {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(mw, mh, md), mesaMat);
+    base.position.set(mx, mh / 2 - 0.1, mz);
+    base.castShadow = true;
+    base.receiveShadow = true;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(mw * 0.72, mh * 0.45, md * 0.72), mesaMat);
+    cap.position.set(mx, mh + mh * 0.2, mz);
+    cap.castShadow = true;
+    root.add(base, cap);
+  }
+
+  // Ancient Mexican Ruins & Sunlit Stone Well (homage to Santana's bunker well!)
+  const ruinStoneMat = new THREE.MeshStandardMaterial({
+    color: 0x9b8c74,
+    roughness: 0.88,
+    metalness: 0.05,
+  });
+  // Stone well on upper-right flank
+  const wellGroup = new THREE.Group();
+  wellGroup.position.set(8.3, 0, -4.6);
+  const wellRing = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.85, 12, 1, true), ruinStoneMat);
+  wellRing.position.y = 0.42;
+  wellRing.castShadow = true;
+  wellRing.receiveShadow = true;
+  const wellRim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.14, 8, 16), ruinStoneMat);
+  wellRim.rotation.x = Math.PI / 2;
+  wellRim.position.y = 0.86;
+  const wellInterior = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.84, 0.84, 0.1, 12),
+    new THREE.MeshBasicMaterial({ color: 0x1b1712 }),
+  );
+  wellInterior.position.y = 0.12;
+  wellGroup.add(wellRing, wellRim, wellInterior);
+  root.add(wellGroup);
+
+  // Weathered Aztec carved monolith pillars on upper-left flank
+  for (const [rx, rz, rh] of [
+    [-8.6, -5.2, 2.6],
+    [-10.1, -4.4, 1.9],
+  ] as [number, number, number][]) {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.85, rh, 0.85), ruinStoneMat);
+    pillar.position.set(rx, rh / 2, rz);
+    pillar.castShadow = true;
+    pillar.receiveShadow = true;
+    root.add(pillar);
+  }
+
+  // Organ-Pipe & Saguaro Cacti (matching the iconic left-side organ-pipe cactus on México.png!)
+  const cactusMat = new THREE.MeshStandardMaterial({
+    color: 0x3b6e38,
+    roughness: 0.78,
+    metalness: 0.04,
+  });
+  const pricklyMat = new THREE.MeshStandardMaterial({
+    color: 0x4b7d42,
+    roughness: 0.82,
+  });
+
+  const buildSaguaro = (x: number, z: number, scale: number, rotY: number) => {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    g.scale.setScalar(scale);
+
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 2.8, 8), cactusMat);
+    trunk.position.y = 1.4;
+    trunk.castShadow = true;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), cactusMat);
+    cap.position.y = 2.8;
+
+    // Left arm
+    const armL1 = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.75, 7), cactusMat);
+    armL1.rotation.z = Math.PI / 2;
+    armL1.position.set(-0.42, 1.35, 0);
+    const armL2 = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 1.05, 7), cactusMat);
+    armL2.position.set(-0.76, 1.82, 0);
+    armL2.castShadow = true;
+
+    // Right arm
+    const armR1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.65, 7), cactusMat);
+    armR1.rotation.z = Math.PI / 2;
+    armR1.position.set(0.38, 1.65, 0);
+    const armR2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.9, 7), cactusMat);
+    armR2.position.set(0.68, 2.05, 0);
+    armR2.castShadow = true;
+
+    g.add(trunk, cap, armL1, armL2, armR1, armR2);
+    return g;
+  };
+
+  // Multi-stem Organ-Pipe Cactus cluster (lower-left & upper-left)
+  const buildOrganPipeCactus = (x: number, z: number, scale: number) => {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.scale.setScalar(scale);
+    const stems: Array<[number, number, number, number, number]> = [
+      [0, 0, 2.9, 0.04, 0.02],
+      [-0.38, 0.15, 2.5, -0.18, 0.08],
+      [0.36, -0.1, 2.4, 0.16, -0.06],
+      [-0.22, -0.35, 2.1, -0.1, -0.16],
+      [0.25, 0.34, 2.2, 0.12, 0.16],
+    ];
+    for (const [sx, sz, sh, rz, rx] of stems) {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, sh, 7), cactusMat);
+      stem.position.set(sx, sh / 2, sz);
+      stem.rotation.set(rx, 0, rz);
+      stem.castShadow = true;
+      g.add(stem);
+    }
+    return g;
+  };
+
+  const organ1 = buildOrganPipeCactus(-8.4, 2.4, 1.15);
+  root.add(organ1);
+  h.swayers.push({ obj: organ1, ampZ: 0.022, speed: 1.35, phase: 0.3 });
+
+  const saguaroSpecs: Array<[number, number, number, number]> = [
+    [-8.9, -1.6, 1.05, 0.4],
+    [8.7, -0.9, 1.1, 2.1],
+    [8.4, 3.1, 0.95, -0.8],
+    [-6.6, -5.8, 0.85, 1.2],
+  ];
+  saguaroSpecs.forEach(([cx, cz, sc, ry], i) => {
+    const c = buildSaguaro(cx, cz, sc, ry);
+    root.add(c);
+    h.swayers.push({ obj: c, ampZ: 0.018, speed: 1.1 + i * 0.15, phase: i * 1.1 });
+  });
+
+  // Desert rocks, prickly-pear scrub & dry boulders framing the edges
+  for (const [bx, bz, bs] of [
+    [-7.6, 0.2, 0.55],
+    [-9.4, 4.1, 0.72],
+    [7.7, 1.4, 0.62],
+    [9.6, -2.8, 0.75],
+    [2.8, -6.1, 0.5],
+    [-2.5, -6.2, 0.58],
+  ] as [number, number, number][]) {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(bs, 0), boulderMat);
+    rock.position.set(bx, bs * 0.42, bz);
+    rock.scale.set(1.25, 0.65, 1.0);
+    rock.castShadow = true;
+    rock.receiveShadow = true;
+    root.add(rock);
+
+    const scrub = new THREE.Mesh(new THREE.DodecahedronGeometry(bs * 0.48, 0), pricklyMat);
+    scrub.position.set(bx + bs * 0.85, bs * 0.25, bz + 0.2);
+    scrub.scale.set(1.1, 0.7, 1.1);
+    root.add(scrub);
+  }
+
+  // Sun-bleached Desert Duel Zone Frame & Solar Heat-Shimmer Floor Aura
+  addDuelZoneFrame(root, 0xeab308, 0xfef08a, h.pulsers);
+  const aura = createFloorAura(3.9, 0xf59e0b, 0xfde047);
+  aura.mesh.position.y = 0.028;
+  root.add(aura.mesh);
+  h.shaderUniforms.push(aura.uniforms);
+
+  // GLSL Swirling Desert Dust Haze
+  const dustMist = createMistLayer(38, 24, 0.18, 0xe5c48c, 0.16, 0.065, 0.012);
+  h.shaderUniforms.push(dustMist.uniforms);
+  root.add(dustMist.mesh);
+
+  // Wind-blown golden desert sand motes
+  const orbTex = makeSpriteTexture('ORB');
+  h.textures.push(orbTex);
+  const sandMotes = createParticleSystem(
+    isMobile ? 32 : 64,
+    0xf5d69b,
+    0.26,
+    { minX: -10.5, maxX: 10.5, minY: 0.15, maxY: 3.8, minZ: -7.5, maxZ: 6.5 },
+    'SAND',
+    orbTex,
+    0.45,
+  );
+  h.particles.push(sandMotes);
+  root.add(sandMotes.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
@@ -2472,6 +2769,7 @@ const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'castillo-de-dio': 0xa855f7,
   'transatlantico-america': 0x38bdf8,
   'nueva-york': 0xf59e0b,
+  'mexico-desert': 0xfde047,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -2488,6 +2786,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildTransatlanticoAmerica(scene, isMobile);
     case 'nueva-york':
       return buildNuevaYork(scene, isMobile);
+    case 'mexico-desert':
+      return buildMexicoDesert(scene, isMobile);
   }
 }
 

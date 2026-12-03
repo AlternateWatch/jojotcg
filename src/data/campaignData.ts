@@ -789,6 +789,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 4,
     title: 'Emboscada en el Desierto de México',
     location: 'Desierto de México · 1938',
+    initialLocationId: 'loc-mexico',
     storyText:
       'Camino a la base subterránea donde retienen a Speedwagon, el espía alemán Donovan tiende una emboscada sigilosa entre los cactus.',
     opponentName: 'Donovan · Élite Alemana',
@@ -811,6 +812,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 5,
     title: 'El Despertar de Santana',
     location: 'Búnker Subterráneo · México',
+    initialLocationId: 'loc-mexico',
     storyText:
       '¡MINIJEFE 1! El primer Hombre del Pilar despierta en la base de Stroheim y devora todo a su paso. ¡Petrifica a Santana con la luz del sol para ganar 1 Sobre de Parte 2!',
     opponentName: 'Santana · Hombre del Pilar',
