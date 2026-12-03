@@ -127,7 +127,7 @@ describe('Combat Clarity & Three.js VFX Classifier', () => {
   });
 
   it('defaults to 2D playmat in auto mode and dynamically activates 3D arenas when a Location card is played', () => {
-    expect(BOARD_ARENAS).toHaveLength(7);
+    expect(BOARD_ARENAS).toHaveLength(3);
 
     // Base state (auto, no active Location card) -> 2D Playmat (null)
     expect(resolveBoardArenaId({ preference: 'auto', activeLocationCardId: null })).toBeNull();
@@ -157,9 +157,9 @@ describe('Combat Clarity & Three.js VFX Classifier', () => {
     expect(resolveBoardArenaId({ preference: 'off', activeLocationCardId: 'loc-ogre-street' })).toBeNull();
     expect(
       resolveBoardArenaId({
-        preference: 'dio-mansion',
+        preference: 'windknights-lot',
         activeLocationCardId: null,
       }),
-    ).toBe('dio-mansion');
+    ).toBe('windknights-lot');
   });
 });

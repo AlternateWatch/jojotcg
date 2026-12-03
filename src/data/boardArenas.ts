@@ -1,11 +1,7 @@
 export type BoardArenaId =
   | 'joestar-mansion'
   | 'ogre-street'
-  | 'windknights-lot'
-  | 'colosseum-ruins'
-  | 'cairo-desert'
-  | 'dio-mansion'
-  | 'morioh-town';
+  | 'windknights-lot';
 
 export type BoardArenaPreference = 'auto' | 'off' | BoardArenaId;
 
@@ -45,38 +41,6 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Praderas verdes soleadas, árboles mecidos por el viento, casas medievales, montañas, espada (P)luck y motas doradas de luz.',
   },
-  {
-    id: 'colosseum-ruins',
-    name: 'Coliseo de Roma',
-    subtitle: 'Ruinas de los Hombres del Pilar · 1938',
-    partLabel: 'Parte 2',
-    accentHex: '#00e599',
-    features: 'Columnas romanas, braseros de bronce con llamas vivas y runas brillantes de la Piedra Roja.',
-  },
-  {
-    id: 'cairo-desert',
-    name: 'Desierto de El Cairo',
-    subtitle: 'Templo y Dunas de Egipto · 1988',
-    partLabel: 'Parte 3',
-    accentHex: '#f2c12e',
-    features: 'Obeliscos con jeroglíficos brillantes, antorchas animadas y tormenta de arena dorada.',
-  },
-  {
-    id: 'dio-mansion',
-    name: 'Mansión de DIO',
-    subtitle: 'Salón de The World · Medianoche',
-    partLabel: 'Parte 3',
-    accentHex: '#a855f7',
-    features: 'Ajedrezado de obsidiana y oro, engranajes temporales giratorios y candelabros con fuego violeta.',
-  },
-  {
-    id: 'morioh-town',
-    name: 'Morioh-cho',
-    subtitle: 'Verano Bizarro · 1999',
-    partLabel: 'Parte 4',
-    accentHex: '#f472b6',
-    features: 'Plaza dorada de Morioh, pilares estilizados, pétalos de cerezo flotantes y destellos dorados.',
-  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -105,7 +69,7 @@ export interface ResolveBoardArenaInput {
 export function resolveBoardArenaId(input: ResolveBoardArenaInput): BoardArenaId | null {
   const pref = input.preference ?? 'auto';
   if (pref === 'off') return null;
-  if (pref !== 'auto') return pref;
+  if (pref !== 'auto') return BOARD_ARENA_BY_ID[pref] ? pref : null;
 
   if (input.activeLocationCardId && LOCATION_TO_ARENA[input.activeLocationCardId]) {
     return LOCATION_TO_ARENA[input.activeLocationCardId]!;
