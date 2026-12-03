@@ -153,13 +153,8 @@ describe('Combat Clarity & Three.js VFX Classifier', () => {
       }),
     ).toBe('windknights-lot');
 
-    // Manual off & explicit override
+    // Manual off disables 3D; otherwise 3D arenas are strictly bound to Location cards
     expect(resolveBoardArenaId({ preference: 'off', activeLocationCardId: 'loc-ogre-street' })).toBeNull();
-    expect(
-      resolveBoardArenaId({
-        preference: 'windknights-lot',
-        activeLocationCardId: null,
-      }),
-    ).toBe('windknights-lot');
+    expect(resolveBoardArenaId({ preference: 'auto', activeLocationCardId: 'unknown-location' })).toBeNull();
   });
 });

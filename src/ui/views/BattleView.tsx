@@ -63,10 +63,8 @@ import { TurnSplashOverlay } from '../components/battlefield/TurnSplashOverlay';
 import { TutorialCoachBanner } from '../components/battlefield/TutorialCoachBanner';
 import {
   BOARD_ARENA_BY_ID,
-  BOARD_ARENAS,
   resolveBoardArenaId,
   type BoardArenaId,
-  type BoardArenaPreference,
 } from '../../data/boardArenas';
 import { CardView } from '../components/cards/CardView';
 import { RulesModal } from '../components/common/RulesModal';
@@ -159,7 +157,6 @@ export function BattleView() {
   const setPlaymatTheme = useAppStore((s) => s.setPlaymatTheme);
   const setAnimationSpeed = useAppStore((s) => s.setAnimationSpeed);
   const setEnable3dVfx = useAppStore((s) => s.setEnable3dVfx);
-  const setBoardArenaPreference = useAppStore((s) => s.setBoardArenaPreference);
   const setSelectedCampaignPart = useAppStore((s) => s.setSelectedCampaignPart);
   const setScreen = useAppStore((s) => s.setScreen);
 
@@ -188,9 +185,7 @@ export function BattleView() {
     }
   }, [showChat, onlineChatMessages.length]);
 
-  const boardPref: BoardArenaPreference = settings.boardArenaPreference ?? 'auto';
   const activeBoardArenaId = resolveBoardArenaId({
-    preference: boardPref,
     activeLocationCardId: gameState?.activeLocation?.cardId ?? null,
   });
   const activeBoardArena = activeBoardArenaId ? BOARD_ARENA_BY_ID[activeBoardArenaId] : null;
@@ -200,10 +195,8 @@ export function BattleView() {
 
   // Preload ThreeBoardCanvas chunk quietly so playing a Location card has zero network hitch
   useEffect(() => {
-    if (boardPref !== 'off') {
-      void import('../vfx/ThreeBoardCanvas');
-    }
-  }, [boardPref]);
+    void import('../vfx/ThreeBoardCanvas');
+  }, []);
 
   // Reset ready flag when switching arenas or returning to 2D playmat
   useEffect(() => {
@@ -978,15 +971,11 @@ export function BattleView() {
           <button
             type="button"
             onClick={() => setShowThemePicker((v) => !v)}
-            title="Elegir Tablero 3D (Three.js · 75°) o Tapete 2D"
-            className={`flex items-center gap-1 px-2 py-1 text-[11px] font-bold uppercase ${
-              activeBoardArena ? 'jojo-btn-ink text-[#f2c12e]' : 'jojo-btn-ink'
-            }`}
+            title="Elegir Tapete 2D base"
+            className="jojo-btn-ink flex items-center gap-1 px-2 py-1 text-[11px] font-bold uppercase"
           >
             <Palette size={13} />
-            <span className="hidden sm:inline">
-              {activeBoardArena ? `3D: ${activeBoardArena.name}` : 'Tapete 2D'}
-            </span>
+            <span className="hidden sm:inline">Tapete</span>
           </button>
           {mode === 'ONLINE' && onlineRoomCode && (
             <button
@@ -1042,69 +1031,10 @@ export function BattleView() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6, scale: 0.95 }}
                 transition={{ duration: 0.14 }}
-                className="jojo-panel absolute top-9 right-0 z-50 max-h-[75vh] w-68 space-y-1 overflow-y-auto p-2.5"
+                className="jojo-panel absolute top-9 right-0 z-50 max-h-[75vh] w-60 space-y-1 overflow-y-auto p-2.5"
               >
                 <div className="px-1.5 pt-0.5 pb-1 font-jojo-heading text-[10px] tracking-[0.2em] text-[#f2c12e] uppercase">
-                  Tablero 3D (Three.js · 75°)
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBoardArenaPreference('auto');
-                    setShowThemePicker(false);
-                  }}
-                  className={`flex w-full items-center justify-between px-2 py-1.5 text-left text-xs ${
-                    boardPref === 'auto'
-                      ? 'bg-[#f2c12e] font-bold text-[#0b090e]'
-                      : 'text-zinc-200 hover:bg-white/10'
-                  }`}
-                >
-                  <span>Dinámico (2D base + Lugar 3D)</span>
-                  <span className="text-[10px] opacity-75">AUTO</span>
-                </button>
-                {BOARD_ARENAS.map((arena) => (
-                  <button
-                    key={arena.id}
-                    type="button"
-                    onClick={() => {
-                      setBoardArenaPreference(arena.id);
-                      setShowThemePicker(false);
-                    }}
-                    className={`flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-xs ${
-                      boardPref === arena.id
-                        ? 'bg-[#f2c12e] font-bold text-[#0b090e]'
-                        : 'text-zinc-200 hover:bg-white/10'
-                    }`}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <span
-                        className="inline-block h-2.5 w-2.5 shrink-0 border border-[#060508]"
-                        style={{ backgroundColor: arena.accentHex }}
-                      />
-                      <span>{arena.name}</span>
-                    </span>
-                    <span className="text-[10px] opacity-70">{arena.partLabel}</span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBoardArenaPreference('off');
-                    setShowThemePicker(false);
-                  }}
-                  className={`flex w-full items-center justify-between px-2 py-1.5 text-left text-xs ${
-                    boardPref === 'off'
-                      ? 'bg-[#e6194b] font-bold text-white'
-                      : 'text-zinc-400 hover:bg-white/10'
-                  }`}
-                >
-                  <span>Desactivar 3D (Tapete 2D)</span>
-                  <span className="text-[10px] opacity-75">2D</span>
-                </button>
-
-                <div className="my-1.5 border-t border-white/10" />
-                <div className="px-1.5 pb-1 font-jojo-heading text-[10px] tracking-[0.2em] text-zinc-400 uppercase">
-                  Tapete 2D Clásico
+                  Tapete 2D Base
                 </div>
                 {(Object.keys(PLAYMAT_THEMES) as PlaymatThemeId[]).map((tid) => (
                   <button
@@ -1112,11 +1042,10 @@ export function BattleView() {
                     type="button"
                     onClick={() => {
                       setPlaymatTheme(tid);
-                      setBoardArenaPreference('off');
                       setShowThemePicker(false);
                     }}
                     className={`flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs ${
-                      boardPref === 'off' && settings.playmatTheme === tid
+                      settings.playmatTheme === tid
                         ? 'bg-[#f2c12e] font-bold text-[#0b090e]'
                         : 'text-zinc-200 hover:bg-white/10'
                     }`}

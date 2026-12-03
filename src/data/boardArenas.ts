@@ -3,7 +3,7 @@ export type BoardArenaId =
   | 'ogre-street'
   | 'windknights-lot';
 
-export type BoardArenaPreference = 'auto' | 'off' | BoardArenaId;
+export type BoardArenaPreference = 'auto' | 'off';
 
 export interface BoardArenaDef {
   id: BoardArenaId;
@@ -60,16 +60,11 @@ export interface ResolveBoardArenaInput {
 
 /**
  * Resolves which 3D Three.js Arena Board should render behind the duel tabletop:
- * 1. If preference is 'off', returns null (classic 2D playmat).
- * 2. If preference is a specific BoardArenaId, forces that 3D arena.
- * 3. In 'auto' mode (default):
- *    - Base state is the classic 2D Playmat (returns null when no Location card is active).
- *    - Playing a Location card dynamically transforms the board into its 3D Three.js Arena!
+ * 3D arenas are strictly bound to the active Location card on the board.
+ * When no Location card is active (or preference is 'off'), returns null (classic 2D playmat).
  */
 export function resolveBoardArenaId(input: ResolveBoardArenaInput): BoardArenaId | null {
-  const pref = input.preference ?? 'auto';
-  if (pref === 'off') return null;
-  if (pref !== 'auto') return BOARD_ARENA_BY_ID[pref] ? pref : null;
+  if (input.preference === 'off') return null;
 
   if (input.activeLocationCardId && LOCATION_TO_ARENA[input.activeLocationCardId]) {
     return LOCATION_TO_ARENA[input.activeLocationCardId]!;
