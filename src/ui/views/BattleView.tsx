@@ -194,6 +194,40 @@ export function BattleView() {
     }
   }, [showChat, onlineChatMessages.length]);
 
+  const boardPref: BoardArenaPreference = settings.boardArenaPreference ?? 'auto';
+  const activeBoardArenaId = resolveBoardArenaId({
+    preference: boardPref,
+    activeLocationCardId: gameState?.activeLocation?.cardId ?? null,
+  });
+  const activeBoardArena = activeBoardArenaId ? BOARD_ARENA_BY_ID[activeBoardArenaId] : null;
+
+  useEffect(() => {
+    if (!gameState) {
+      prevBoardArenaRef.current = undefined;
+      setArenaTransitionBanner(null);
+      return;
+    }
+    if (prevBoardArenaRef.current === undefined) {
+      prevBoardArenaRef.current = activeBoardArenaId;
+      return;
+    }
+    if (prevBoardArenaRef.current !== activeBoardArenaId) {
+      prevBoardArenaRef.current = activeBoardArenaId;
+      if (activeBoardArenaId) {
+        const def = BOARD_ARENA_BY_ID[activeBoardArenaId];
+        setArenaTransitionBanner({
+          name: def.name,
+          subtitle: def.subtitle,
+          accentHex: def.accentHex,
+          key: Date.now(),
+        });
+        const timer = window.setTimeout(() => setArenaTransitionBanner(null), 1900);
+        return () => window.clearTimeout(timer);
+      }
+      setArenaTransitionBanner(null);
+    }
+  }, [activeBoardArenaId, gameState]);
+
   const copyOnlineCode = () => {
     if (!onlineRoomCode || !navigator.clipboard?.writeText) return;
     void navigator.clipboard.writeText(onlineRoomCode);
@@ -698,34 +732,6 @@ export function BattleView() {
     cardPopups.filter((p) => p.targetInstanceId === instanceId);
 
   const handLen = myPlayer.hand.length;
-  const boardPref: BoardArenaPreference = settings.boardArenaPreference ?? 'auto';
-  const activeBoardArenaId = resolveBoardArenaId({
-    preference: boardPref,
-    activeLocationCardId: gameState.activeLocation?.cardId ?? null,
-  });
-  const activeBoardArena = activeBoardArenaId ? BOARD_ARENA_BY_ID[activeBoardArenaId] : null;
-
-  useEffect(() => {
-    if (prevBoardArenaRef.current === undefined) {
-      prevBoardArenaRef.current = activeBoardArenaId;
-      return;
-    }
-    if (prevBoardArenaRef.current !== activeBoardArenaId) {
-      prevBoardArenaRef.current = activeBoardArenaId;
-      if (activeBoardArenaId) {
-        const def = BOARD_ARENA_BY_ID[activeBoardArenaId];
-        setArenaTransitionBanner({
-          name: def.name,
-          subtitle: def.subtitle,
-          accentHex: def.accentHex,
-          key: Date.now(),
-        });
-        const timer = window.setTimeout(() => setArenaTransitionBanner(null), 1900);
-        return () => window.clearTimeout(timer);
-      }
-      setArenaTransitionBanner(null);
-    }
-  }, [activeBoardArenaId]);
 
   return (
     <div
