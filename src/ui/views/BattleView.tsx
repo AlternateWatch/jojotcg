@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
   AlertCircle,
@@ -65,6 +65,7 @@ import {
   BOARD_ARENA_BY_ID,
   BOARD_ARENAS,
   resolveBoardArenaId,
+  type BoardArenaId,
   type BoardArenaPreference,
 } from '../../data/boardArenas';
 import { CardView } from '../components/cards/CardView';
@@ -193,6 +194,41 @@ export function BattleView() {
     activeLocationCardId: gameState?.activeLocation?.cardId ?? null,
   });
   const activeBoardArena = activeBoardArenaId ? BOARD_ARENA_BY_ID[activeBoardArenaId] : null;
+  const [readyArenaId, setReadyArenaId] = useState<BoardArenaId | null>(null);
+  const [arenaRippleKey, setArenaRippleKey] = useState<string | null>(null);
+  const prevReadyArenaRef = useRef<BoardArenaId | null>(null);
+
+  // Preload ThreeBoardCanvas chunk quietly so playing a Location card has zero network hitch
+  useEffect(() => {
+    if (boardPref !== 'off') {
+      void import('../vfx/ThreeBoardCanvas');
+    }
+  }, [boardPref]);
+
+  // Reset ready flag when switching arenas or returning to 2D playmat
+  useEffect(() => {
+    if (!activeBoardArenaId) {
+      setReadyArenaId(null);
+      prevReadyArenaRef.current = null;
+    } else if (readyArenaId && readyArenaId !== activeBoardArenaId) {
+      setReadyArenaId(null);
+    }
+  }, [activeBoardArenaId, readyArenaId]);
+
+  const isArenaReady = Boolean(activeBoardArenaId && readyArenaId === activeBoardArenaId);
+
+  // Trigger a subtle radial shockwave ring when a new 3D arena finishes rendering its first frame
+  useEffect(() => {
+    if (isArenaReady && activeBoardArenaId && prevReadyArenaRef.current !== activeBoardArenaId) {
+      prevReadyArenaRef.current = activeBoardArenaId;
+      const key = `${activeBoardArenaId}-${Date.now()}`;
+      setArenaRippleKey(key);
+      const t = window.setTimeout(() => {
+        setArenaRippleKey((cur) => (cur === key ? null : cur));
+      }, 1050);
+      return () => window.clearTimeout(t);
+    }
+  }, [isArenaReady, activeBoardArenaId]);
 
   const copyOnlineCode = () => {
     if (!onlineRoomCode || !navigator.clipboard?.writeText) return;
@@ -707,31 +743,72 @@ export function BattleView() {
         backgroundSize: '340px',
       }}
     >
-      {/* BASE 2D PLAYMAT OVERLAY (visible by default; smoothly covered when a 3D Location Arena activates) */}
+      {/* BASE 2D PLAYMAT OVERLAY (stays visible until 3D WebGL first frame is ready, then fades smoothly) */}
       <div
-        className="pointer-events-none fixed inset-0 transition-opacity duration-700"
+        className="pointer-events-none fixed inset-0 transition-opacity duration-1000 ease-out"
         style={{
           background: theme.overlayGradient,
-          opacity: activeBoardArenaId ? 0.12 : 1,
+          opacity: isArenaReady ? 0.12 : 1,
         }}
       />
 
-      {/* THREE.JS 3D CUSTOM 75-DEG ARENA BOARD (dynamically animates in when a Location card is active) */}
-      <AnimatePresence mode="wait">
+      {/* THREE.JS 3D CUSTOM 75-DEG ARENA BOARD (expands smoothly via radial iris reveal once first frame is painted) */}
+      <AnimatePresence>
         {activeBoardArenaId && (
           <motion.div
             key={activeBoardArenaId}
-            initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.65, ease: 'easeOut' }}
+            initial={{
+              opacity: 0,
+              clipPath: 'circle(0% at 50% 50%)',
+            }}
+            animate={
+              isArenaReady
+                ? {
+                    opacity: 1,
+                    clipPath: 'circle(150% at 50% 50%)',
+                  }
+                : {
+                    opacity: 0,
+                    clipPath: 'circle(0% at 50% 50%)',
+                  }
+            }
+            exit={{
+              opacity: 0,
+              transition: { duration: 0.45, ease: 'easeInOut' },
+            }}
+            transition={{
+              opacity: { duration: 0.55, ease: 'easeOut' },
+              clipPath: { duration: 0.95, ease: [0.22, 1, 0.36, 1] },
+            }}
             className="pointer-events-none fixed inset-0 z-0"
           >
             <Suspense fallback={null}>
-              <ThreeBoardCanvas arenaId={activeBoardArenaId} />
+              <ThreeBoardCanvas
+                arenaId={activeBoardArenaId}
+                onReady={() => setReadyArenaId(activeBoardArenaId)}
+              />
             </Suspense>
-            <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(6,5,8,0.52)_100%)]" />
+            <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(6,5,8,0.48)_100%)]" />
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* EXPANDING RADIAL DOMAIN-SHIFT SHOCKWAVE RING (synced with 3D iris reveal) */}
+      <AnimatePresence>
+        {arenaRippleKey && activeBoardArena && (
+          <motion.div
+            key={arenaRippleKey}
+            aria-hidden="true"
+            initial={{ scale: 0.12, opacity: 0.9 }}
+            animate={{ scale: 2.35, opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed top-1/2 left-1/2 z-[1] h-[68vmin] w-[68vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              border: `3px solid ${activeBoardArena.accentHex}`,
+              boxShadow: `0 0 42px ${activeBoardArena.accentHex}, inset 0 0 32px ${activeBoardArena.accentHex}66`,
+            }}
+          />
         )}
       </AnimatePresence>
 

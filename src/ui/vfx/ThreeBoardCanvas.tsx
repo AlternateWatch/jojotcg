@@ -4,6 +4,8 @@ import type { BoardArenaId } from '../../data/boardArenas';
 
 interface ThreeBoardCanvasProps {
   arenaId: BoardArenaId;
+  /** Fired right after the scene, PMREM env, baked shadow map, and first frame are rendered */
+  onReady?: () => void;
 }
 
 interface ShaderTimeUniform {
@@ -2258,8 +2260,10 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
   }
 }
 
-export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
+export function ThreeBoardCanvas({ arenaId, onReady }: ThreeBoardCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -2295,12 +2299,32 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
     scene.environment = envTarget.texture;
 
     // Fixed ~75 degree top-down 3D perspective camera (atan2(15.8, 4.23) = 75.01 deg)
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 15.8, 4.23);
+    // Starts slightly elevated and cranes smoothly into the locked 75-deg framing over 1.15s
+    const TARGET_CAM_Y = 15.8;
+    const TARGET_CAM_Z = 4.23;
+    const TARGET_FOV = 38;
+    const INTRO_DURATION = 1.15;
+
+    const camera = new THREE.PerspectiveCamera(TARGET_FOV + 3.2, width / height, 0.1, 100);
+    camera.position.set(0, TARGET_CAM_Y + 2.8, TARGET_CAM_Z + 1.15);
     camera.lookAt(0, 0, 0);
 
     const handles = buildArenaScene(arenaId, scene, isMobile);
+    handles.root.position.y = -1.1;
+    handles.root.scale.setScalar(0.94);
+    renderer.toneMappingExposure = 0.55;
     scene.add(handles.root);
+
+    // Render initial frame (also bakes the static shadow map) before notifying UI to reveal
+    renderer.render(scene, camera);
+    let introDone = false;
+    let readyNotified = false;
+    const readyRaf = requestAnimationFrame(() => {
+      if (!readyNotified) {
+        readyNotified = true;
+        onReadyRef.current?.();
+      }
+    });
 
     const onResize = () => {
       const w = host.clientWidth || window.innerWidth;
@@ -2341,6 +2365,33 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
       const dt = Math.min(0.06, rawMs / 1000);
       const elapsed = (now - startTs) / 1000;
       lastTs = now;
+
+      // 0. Smooth 3D world materialization & camera crane-in (locks permanently after INTRO_DURATION)
+      if (!introDone) {
+        const p = Math.min(1, elapsed / INTRO_DURATION);
+        const ease = 1 - Math.pow(1 - p, 3);
+        camera.position.set(
+          0,
+          TARGET_CAM_Y + (1 - ease) * 2.8,
+          TARGET_CAM_Z + (1 - ease) * 1.15,
+        );
+        camera.fov = TARGET_FOV + (1 - ease) * 3.2;
+        camera.updateProjectionMatrix();
+        camera.lookAt(0, 0, 0);
+        handles.root.position.y = -1.1 * (1 - ease);
+        handles.root.scale.setScalar(0.94 + 0.06 * ease);
+        renderer.toneMappingExposure = 0.55 + 0.61 * ease;
+        if (p >= 1) {
+          introDone = true;
+          camera.position.set(0, TARGET_CAM_Y, TARGET_CAM_Z);
+          camera.fov = TARGET_FOV;
+          camera.updateProjectionMatrix();
+          camera.lookAt(0, 0, 0);
+          handles.root.position.y = 0;
+          handles.root.scale.setScalar(1);
+          renderer.toneMappingExposure = 1.16;
+        }
+      }
 
       // 1. Update GLSL Volumetric Flames & pulsing firelights
       for (const f of handles.flames) {
@@ -2425,6 +2476,7 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
     rafId = requestAnimationFrame(animate);
 
     return () => {
+      cancelAnimationFrame(readyRaf);
       if (rafId) cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
