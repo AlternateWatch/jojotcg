@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(8);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(9);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2339,6 +2339,58 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(part2.stages.find((s) => s.id === 'p2-s6')!.initialLocationId).toBe('loc-roma');
     expect(part2.stages.find((s) => s.id === 'p2-s7')!.initialLocationId).toBe('loc-roma');
     expect(part2.stages.find((s) => s.id === 'p2-s8')!.initialLocationId).toBe('loc-roma');
+  });
+
+  it('supports Venecia Location (cleanses Burn on enter, prevents Burn while active, +10 WATER attack damage)', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(path.join(projectRoot, 'public', 'assets', 'cards', 'locations', 'venecia.png')),
+    ).toBe(true);
+
+    // 1. Cleanses existing Burn on both sides upon entering
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-caesar-zeppeli',
+      p1ActiveEnergies: ['WATER', 'WATER'],
+      p1Hand: ['loc-venecia'],
+      p2ActiveId: 'char-dio-brando',
+      p2Hand: ['item-muerte-de-danny'], // item that inflicts BURN
+      phase: 'PREPARATION',
+    });
+    state.players.P1.active!.statuses.burn = { active: true, damagePerTurn: 10 };
+    state.players.P2.active!.statuses.burn = { active: true, damagePerTurn: 10 };
+
+    state = mustDispatch(state, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    expect(state.activeLocation?.cardId).toBe('loc-venecia');
+    expect(state.players.P1.active!.statuses.burn).toBeNull();
+    expect(state.players.P2.active!.statuses.burn).toBeNull();
+
+    // 2. Grants +10 damage to attacks using WATER energy (Caesar Bubble Cutter 50 -> 60)
+    const dioHpBefore = state.players.P2.active!.currentHp;
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-bubble-cutter',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(dioHpBefore - 60);
+
+    // 3. Prevents Burn while Venecia is active (P2 plays Muerte de Danny on P1 -> Burn blocked!)
+    expect(state.activePlayerId).toBe('P2');
+    const dannyIdx = state.players.P2.hand.indexOf('item-muerte-de-danny');
+    state = mustDispatch(state, {
+      type: 'PLAY_ITEM',
+      playerId: 'P2',
+      handIndex: dannyIdx,
+    });
+    expect(state.players.P1.active!.statuses.burn).toBeNull();
+
+    // 4. Campaign Part 2 Venice palace stage (p2-s12) starts with loc-venecia active!
+    const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2)!;
+    expect(part2.stages.find((s) => s.id === 'p2-s12')!.initialLocationId).toBe('loc-venecia');
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

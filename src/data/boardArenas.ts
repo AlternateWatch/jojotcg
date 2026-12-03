@@ -6,7 +6,8 @@ export type BoardArenaId =
   | 'transatlantico-america'
   | 'nueva-york'
   | 'mexico-desert'
-  | 'roma-colosseum';
+  | 'roma-colosseum'
+  | 'venecia-canals';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -91,6 +92,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Arena del Coliseo Romano bajo sol mediterráneo, gradas de travertino con arcos, columnas clásicas, fuente de Roma, cipreses y estandartes imperiales.',
   },
+  {
+    id: 'venecia-canals',
+    name: 'Venecia',
+    subtitle: 'Gran Canal y Puente de Rialto · 1938',
+    partLabel: 'Parte 2',
+    accentHex: '#06b6d4',
+    features:
+      'Aguas turquesas del Gran Canal, puente de Rialto, palacios venecianos con contraventanas verdes, góndolas balanceándose y postes de amarre.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -106,6 +116,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-nueva-york': 'nueva-york',
   'loc-mexico': 'mexico-desert',
   'loc-roma': 'roma-colosseum',
+  'loc-venecia': 'venecia-canals',
 };
 
 export interface ResolveBoardArenaInput {

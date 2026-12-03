@@ -1015,6 +1015,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 12,
     title: 'La Venganza del Cerebro de Esidisi',
     location: 'Palacio de Venecia · Noche',
+    initialLocationId: 'loc-venecia',
     storyText:
       'Reducido a un cerebro y sistema nervioso, Esidisi posee a Suzi Q para enviar la Piedra Roja de Aja a Suiza. ¡Coordina el Hamon con Caesar para derrotarlo!',
     opponentName: 'Esidisi · Última Voluntad',

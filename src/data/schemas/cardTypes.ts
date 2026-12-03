@@ -304,6 +304,10 @@ export type LocationEffect =
       kind: 'PILLAR_MAN_HP_AND_DAMAGE_BONUS';
       bonusHp: number;
       bonusDamage: number;
+    }
+  | {
+      kind: 'BURN_IMMUNITY_AND_WATER_DAMAGE_BONUS';
+      bonusDamage: number;
     };
 
 export interface LocationCard extends BaseCard {

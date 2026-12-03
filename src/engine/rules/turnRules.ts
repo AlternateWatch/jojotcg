@@ -1472,6 +1472,16 @@ export function triggerActiveLocationOnEnterEffects(
         });
         checkImmediateDeckOut(state, eventsOut, pid, effectiveRng);
       }
+    } else if (eff.kind === 'BURN_IMMUNITY_AND_WATER_DAMAGE_BONUS') {
+      for (const pid of ['P1', 'P2'] as const) {
+        const p = state.players[pid];
+        const chars = [...(p.active ? [p.active] : []), ...p.bench];
+        for (const ch of chars) {
+          if (ch.statuses.burn?.active) {
+            cleanseBurn(state, eventsOut, pid, ch.instanceId, activeLoc.name);
+          }
+        }
+      }
     }
   }
 }

@@ -176,6 +176,7 @@ export const OFFICIAL_LOCATION_IMAGE_IDS = new Set<string>([
   'nueva-york',
   'mexico',
   'roma',
+  'venecia',
 ]);
 
 export const OFFICIAL_CARD_EXTENSIONS: Record<string, 'webp'> = {

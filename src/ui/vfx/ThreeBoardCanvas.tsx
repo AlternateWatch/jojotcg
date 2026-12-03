@@ -3044,6 +3044,285 @@ function buildRomaColosseum(scene: THREE.Scene, isMobile: boolean): SceneHandles
   return h;
 }
 
+// =============================================================================
+// ARENA 9: VENECIA (Sunlit Grand Canal, Rialto Bridge, Palazzi & Gondolas)
+// =============================================================================
+function buildVeneciaCanals(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root } = h;
+
+  // Luminous sunlit Venetian Adriatic lagoon sky & soft aqua horizon
+  scene.background = new THREE.Color(0x7ac7e6);
+  scene.fog = new THREE.FogExp2(0x9bd7ec, 0.013);
+
+  // Bright Italian sun + shimmering turquoise canal water bounce
+  const hemi = new THREE.HemisphereLight(0xe4f7ff, 0x268899, 1.22);
+  root.add(hemi);
+
+  const sunLight = new THREE.DirectionalLight(0xfff4d8, 2.35);
+  sunLight.position.set(12, 19, 9);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 46;
+  sunLight.shadow.camera.left = -16;
+  sunLight.shadow.camera.right = 16;
+  sunLight.shadow.camera.top = 14;
+  sunLight.shadow.camera.bottom = -14;
+  sunLight.shadow.bias = -0.0005;
+  root.add(sunLight);
+
+  // Procedural Venetian Istrian marble & pale sandstone piazza paving
+  const piazzaTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#ddd7cb';
+      ctx.fillRect(0, 0, w, h2);
+      const tile = 64;
+      for (let y = 0; y < h2; y += tile) {
+        for (let x = 0; x < w; x += tile) {
+          const alt = ((x + y) / tile) % 2 === 0;
+          ctx.fillStyle = alt ? '#e4dfd3' : '#cfc9bc';
+          ctx.fillRect(x, y, tile, tile);
+          ctx.strokeStyle = 'rgba(95, 92, 85, 0.28)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, tile, tile);
+        }
+      }
+      // Subtle Istrian stone border inlay
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(14, 14, w - 28, h2 - 28);
+    },
+    2,
+    2,
+  );
+  h.textures.push(piazzaTex);
+
+  // Gleaming turquoise-aqua Venetian Grand Canal water texture
+  const canalTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#2596a8';
+      ctx.fillRect(0, 0, w, h2);
+      for (let y = 0; y < h2; y += 8) {
+        ctx.fillStyle = y % 16 === 0 ? 'rgba(186, 245, 255, 0.32)' : 'rgba(15, 98, 118, 0.28)';
+        ctx.fillRect(0, y, w, 3);
+      }
+    },
+    6,
+    5,
+  );
+  h.textures.push(canalTex);
+
+  // Venetian Palazzo facade texture with sage-green arched shutters (matching Venecia.png!)
+  const palazzoTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#e7d5be';
+      ctx.fillRect(0, 0, w, h2);
+      // Horizontal cornice moldings
+      ctx.fillStyle = '#f3ece0';
+      for (let y = 0; y < h2; y += 85) {
+        ctx.fillRect(0, y, w, 7);
+      }
+      // Arched Venetian windows with sage-green shutters
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+          const wx = col * 84 + 18;
+          const wy = row * 85 + 18;
+          ctx.fillStyle = '#4e7762';
+          ctx.fillRect(wx, wy + 12, 46, 46);
+          ctx.beginPath();
+          ctx.arc(wx + 23, wy + 14, 23, Math.PI, 0);
+          ctx.fill();
+          ctx.strokeStyle = '#f2ede4';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(wx, wy + 12, 46, 46);
+        }
+      }
+    },
+    1,
+    1,
+  );
+  h.textures.push(palazzoTex);
+
+  // Wide Venetian Grand Canal water plane surrounding the entire stone quay
+  const canalMat = new THREE.MeshStandardMaterial({
+    map: canalTex,
+    roughness: 0.2,
+    metalness: 0.32,
+  });
+  const canalPlane = new THREE.Mesh(new THREE.PlaneGeometry(48, 40), canalMat);
+  canalPlane.rotation.x = -Math.PI / 2;
+  canalPlane.position.y = -0.35;
+  root.add(canalPlane);
+
+  // GLSL sunlit water shimmer mist across the Grand Canal
+  const waterSheen = createMistLayer(42, 30, -0.22, 0x99f6e4, 0.16, 0.045, 0.015);
+  h.shaderUniforms.push(waterSheen.uniforms);
+  root.add(waterSheen.mesh);
+
+  // Central Sunlit Venetian Marble Quay / Campo Duel Platform
+  const istrianMat = new THREE.MeshStandardMaterial({
+    color: 0xeae5db,
+    roughness: 0.65,
+    metalness: 0.06,
+  });
+  const piazzaMat = new THREE.MeshStandardMaterial({
+    map: piazzaTex,
+    roughness: 0.78,
+    metalness: 0.06,
+  });
+  const quay = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.45, 9.2), piazzaMat);
+  quay.position.set(0, -0.18, 0.6);
+  quay.receiveShadow = true;
+  root.add(quay);
+
+  // White Istrian limestone coping trim around the canal quay edge
+  const northEdge = new THREE.Mesh(new THREE.BoxGeometry(14.7, 0.14, 0.36), istrianMat);
+  northEdge.position.set(0, 0.07, -3.95);
+  const leftEdge = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 9.5), istrianMat);
+  leftEdge.position.set(-7.15, 0.07, 0.6);
+  const rightEdge = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 9.5), istrianMat);
+  rightEdge.position.set(7.15, 0.07, 0.6);
+  root.add(northEdge, leftEdge, rightEdge);
+
+  // Iconic White Limestone Rialto Bridge spanning the northern Grand Canal
+  const shutterGreenMat = new THREE.MeshStandardMaterial({ color: 0x4b7760, roughness: 0.72 });
+  const rialtoGroup = new THREE.Group();
+  rialtoGroup.position.set(0, 0, -8.3);
+
+  // Central arched bridge deck + left/right ramps
+  const bridgeCenter = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.4, 2.2), istrianMat);
+  bridgeCenter.position.set(0, 1.85, 0);
+  bridgeCenter.castShadow = true;
+  const rampL = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.2, 2.1), istrianMat);
+  rampL.position.set(-5.6, 1.05, 0);
+  rampL.rotation.z = 0.24;
+  rampL.castShadow = true;
+  const rampR = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.2, 2.1), istrianMat);
+  rampR.position.set(5.6, 1.05, 0);
+  rampR.rotation.z = -0.24;
+  rampR.castShadow = true;
+
+  // Rialto portico arches & sage-green shop shutters along the top
+  const porticoRoof = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.35, 2.3), istrianMat);
+  porticoRoof.position.set(0, 3.65, 0);
+  const shutterRow = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.05, 1.6), shutterGreenMat);
+  shutterRow.position.set(0, 2.95, 0);
+  rialtoGroup.add(bridgeCenter, rampL, rampR, porticoRoof, shutterRow);
+  root.add(rialtoGroup);
+
+  // Venetian Palazzi flanking the far left & right canal banks
+  const roofTerracottaMat = new THREE.MeshStandardMaterial({ color: 0xb4533c, roughness: 0.85 });
+  const palazzoSpecs = [
+    { x: -11.4, z: -2.6, w: 3.6, d: 4.4, h: 4.6, color: 0xf2dfc8 },
+    { x: -11.6, z: 2.8, w: 3.6, d: 4.4, h: 3.9, color: 0xe6b89c },
+    { x: 11.4, z: -2.4, w: 3.6, d: 4.4, h: 4.4, color: 0xebd0a8 },
+    { x: 11.6, z: 2.9, w: 3.6, d: 4.4, h: 4.8, color: 0xf0e4d2 },
+  ];
+  for (const p of palazzoSpecs) {
+    const mat = new THREE.MeshStandardMaterial({
+      map: palazzoTex,
+      color: p.color,
+      roughness: 0.72,
+      metalness: 0.05,
+    });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, p.d), mat);
+    body.position.set(p.x, p.h / 2 - 0.3, p.z);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(p.w * 0.78, 1.15, 4), roofTerracottaMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.set(p.x, p.h + 0.25, p.z);
+    root.add(body, roof);
+  }
+
+  // Traditional Venetian Gondolas bobbing gently in the turquoise Grand Canal
+  const buildGondola = () => {
+    const g = new THREE.Group();
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.3, metalness: 0.25 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xf2c12e, roughness: 0.25, metalness: 0.8 });
+    const seatMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 });
+
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.28, 0.56), hullMat);
+    hull.position.y = 0.08;
+    hull.castShadow = true;
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.72, 4), hullMat);
+    bow.rotation.z = -Math.PI / 2;
+    bow.position.set(1.62, 0.16, 0);
+    const stern = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.65, 4), hullMat);
+    stern.rotation.z = Math.PI / 2;
+    stern.position.set(-1.58, 0.16, 0);
+    const ferro = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.45, 0.06), brassMat);
+    ferro.position.set(1.88, 0.36, 0);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.24, 0.42), seatMat);
+    seat.position.set(0.05, 0.28, 0);
+
+    g.add(hull, bow, stern, ferro, seat);
+    return g;
+  };
+
+  const gondola1 = buildGondola();
+  gondola1.position.set(-3.4, -0.24, -5.6);
+  gondola1.rotation.y = 0.14;
+  root.add(gondola1);
+  h.bobbers.push({ obj: gondola1, baseY: -0.24, ampY: 0.05, speed: 1.7, phase: 0.2 });
+
+  const gondola2 = buildGondola();
+  gondola2.position.set(8.4, -0.24, -0.2);
+  gondola2.rotation.y = Math.PI / 2 - 0.12;
+  root.add(gondola2);
+  h.bobbers.push({ obj: gondola2, baseY: -0.24, ampY: 0.045, speed: 1.45, phase: 1.9 });
+
+  // Venetian Wooden Mooring Poles (Pali da Casada) along the canal edges
+  const poleWoodMat = new THREE.MeshStandardMaterial({ color: 0x6b4b32, roughness: 0.85 });
+  const poleStripeMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.55 });
+  for (const [px, pz] of [
+    [-7.65, -3.5],
+    [-7.65, 2.4],
+    [7.65, -3.4],
+    [7.65, 2.6],
+    [2.4, -4.6],
+    [-5.8, -4.6],
+  ] as [number, number][]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.55, 8), poleWoodMat);
+    pole.position.set(px, 0.32, pz);
+    pole.castShadow = true;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.28, 8), poleStripeMat);
+    band.position.set(px, 0.72, pz);
+    root.add(pole, band);
+  }
+
+  // Turquoise & Gold Venetian Duel Zone Frame + Aqua Floor Aura
+  addDuelZoneFrame(root, 0x06b6d4, 0xfef08a, h.pulsers);
+  const aura = createFloorAura(3.9, 0x06b6d4, 0x38bdf8);
+  aura.mesh.position.y = 0.06;
+  root.add(aura.mesh);
+  h.shaderUniforms.push(aura.uniforms);
+
+  // Sparkling lagoon sunlit water mist motes
+  const orbTex = makeSpriteTexture('ORB');
+  h.textures.push(orbTex);
+  const waterMotes = createParticleSystem(
+    isMobile ? 26 : 50,
+    0xbae6fd,
+    0.26,
+    { minX: -10.0, maxX: 10.0, minY: 0.2, maxY: 4.2, minZ: -7.5, maxZ: 5.5 },
+    'FLOAT',
+    orbTex,
+    0.45,
+  );
+  h.particles.push(waterMotes);
+  root.add(waterMotes.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
@@ -3053,6 +3332,7 @@ const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'nueva-york': 0xf59e0b,
   'mexico-desert': 0xfde047,
   'roma-colosseum': 0xf43f5e,
+  'venecia-canals': 0x06b6d4,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -3073,6 +3353,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildMexicoDesert(scene, isMobile);
     case 'roma-colosseum':
       return buildRomaColosseum(scene, isMobile);
+    case 'venecia-canals':
+      return buildVeneciaCanals(scene, isMobile);
   }
 }
 

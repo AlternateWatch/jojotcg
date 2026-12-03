@@ -103,4 +103,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'PILLAR_MAN_HP_AND_DAMAGE_BONUS', bonusHp: 10, bonusDamage: 10 }],
     tags: ['official', 'location', 'roma', 'colosseum', 'pillar-man'],
   },
+  {
+    id: 'loc-venecia',
+    name: 'Venecia',
+    type: 'LOCATION',
+    part: 2,
+    imageId: 'venecia',
+    assetFolder: 'locations',
+    description:
+      'Venecia, la ciudad de los canales y las góndolas. Al entrar en activo: Cura el efecto quemado de cualquier personaje. Al estar en activo: Ningún personaje puede quedar Quemado y los ataques que usen energía de Agua infligen +10 de daño.',
+    effects: [{ kind: 'BURN_IMMUNITY_AND_WATER_DAMAGE_BONUS', bonusDamage: 10 }],
+    tags: ['official', 'location', 'venecia', 'water', 'burn-immunity'],
+  },
 ];

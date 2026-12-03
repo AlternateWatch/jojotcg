@@ -1,3 +1,4 @@
+import { getLocationCard } from '../../data/cardRegistry';
 import type { StatusType } from '../../data/schemas/cardTypes';
 import {
   getEffectiveCharacterProfile,
@@ -110,6 +111,22 @@ export function tryApplyElementalStatus(
       message: `${profile.name} resiste el Aturdido consecutivo (${sourceLabel}).`,
     });
     return false;
+  }
+
+  // 0b. Active Location Burn immunity (e.g. Venecia)
+  if (status === 'BURN' && state.activeLocation) {
+    const activeLoc = getLocationCard(state.activeLocation.cardId);
+    if (activeLoc?.effects.some((e) => e.kind === 'BURN_IMMUNITY_AND_WATER_DAMAGE_BONUS')) {
+      pushEvent(state, eventsOut, {
+        type: 'STATUS_PREVENTED',
+        targetPlayerId,
+        targetInstanceId,
+        status,
+        reason: activeLoc.name,
+        message: `${activeLoc.name} impide que ${profile.name} quede Quemado (${sourceLabel}).`,
+      });
+      return false;
+    }
   }
 
   // 1. Passive elemental status immunity (Evolución Instantánea / Se te ve la ropa interior)

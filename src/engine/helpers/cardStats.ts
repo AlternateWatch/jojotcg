@@ -193,6 +193,11 @@ export function getLocationDamageBonusForCharacter(
       profile.categories.includes('PILLAR_MAN')
     ) {
       bonus += eff.bonusDamage;
+    } else if (
+      eff.kind === 'BURN_IMMUNITY_AND_WATER_DAMAGE_BONUS' &&
+      attack?.energyCost.includes('WATER')
+    ) {
+      bonus += eff.bonusDamage;
     }
   }
   return bonus;
