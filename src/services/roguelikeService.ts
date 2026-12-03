@@ -2,6 +2,7 @@ import { ALL_CARDS, getCardById } from '../data/cardRegistry';
 import { getCardRarity, type CardRarity } from '../data/progressionData';
 import {
   BASIC_ENERGY_IDS,
+  getRoguelikeAscensionFoilBonusPercent,
   getRoguelikeRelicById,
   ROGUELIKE_DIFFICULTY_META,
   ROGUELIKE_EVENTS,
@@ -1562,7 +1563,8 @@ export function computeRoguelikeMetaReward(run: RoguelikeRunState): {
   const diffMeta = ROGUELIKE_DIFFICULTY_META[run.difficulty ?? 'NORMAL'];
   const asc = run.ascensionLevel ?? 0;
   const ascCoinMult = 1 + asc * 0.15;
-  const bonusFoilRate = asc * 0.005; // +0.5% Holo chance per Ascension level on Victory packs!
+  const foilBonusPercent = getRoguelikeAscensionFoilBonusPercent(asc);
+  const bonusFoilRate = foilBonusPercent / 100; // A1: 5%, A2: 15%, A3: 25%, A4: 50%, A5: 100% Holo on Victory packs!
   const floorsCleared =
     run.status === 'VICTORY'
       ? ROGUELIKE_TOTAL_FLOORS
@@ -1585,7 +1587,7 @@ export function computeRoguelikeMetaReward(run: RoguelikeRunState): {
   if (packCount > 0) {
     parts.push(
       bonusFoilRate > 0
-        ? `+${packCount} Sobre(s) General(es) (+${(bonusFoilRate * 100).toFixed(1)}% Holo)`
+        ? `+${packCount} Sobre(s) General(es) (${foilBonusPercent >= 100 ? '100% Holo' : `+${foilBonusPercent}% Holo`})`
         : `+${packCount} Sobre(s) General(es)`,
     );
   }

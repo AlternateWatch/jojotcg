@@ -167,6 +167,25 @@ describe('Roguelike Ascension 1-5 & Achievements', () => {
       battlesWon: 18,
       bossesWon: 3,
     });
+    const expectedRates: Array<[number, number]> = [
+      [1, 0.05],
+      [2, 0.15],
+      [3, 0.25],
+      [4, 0.5],
+      [5, 1.0],
+    ];
+    for (const [ascLevel, expectedRate] of expectedRates) {
+      const reward = computeRoguelikeMetaReward({
+        ...baseRun,
+        ascensionLevel: ascLevel,
+        status: 'VICTORY',
+        currentFloor: 30,
+        battlesWon: 18,
+        bossesWon: 3,
+      });
+      expect(reward.bonusFoilRate).toBeCloseTo(expectedRate, 5);
+    }
+
     const rewardA5 = computeRoguelikeMetaReward({
       ...baseRun,
       ascensionLevel: 5,
@@ -176,7 +195,7 @@ describe('Roguelike Ascension 1-5 & Achievements', () => {
       bossesWon: 3,
     });
     expect(rewardA5.coins).toBeGreaterThan(rewardA0.coins);
-    expect(rewardA5.bonusFoilRate).toBeCloseTo(0.025, 5);
+    expect(rewardA5.bonusFoilRate).toBeCloseTo(1.0, 5);
     expect(rewardA5.packCount).toBe(3);
   });
 });

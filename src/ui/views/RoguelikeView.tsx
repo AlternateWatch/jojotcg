@@ -23,6 +23,7 @@ import { getCardRarity, RARITY_META, type BoosterPackDef } from '../../data/prog
 import {
   BASIC_ENERGY_IDS,
   getRoguelikeAchievements,
+  getRoguelikeAscensionFoilBonusPercent,
   getRoguelikeRelicById,
   ROGUELIKE_ACTS,
   ROGUELIKE_ASCENSION_LEVELS,
@@ -441,7 +442,7 @@ export function RoguelikeView() {
                   </div>
                   <span className="font-mono text-[11px] text-[#f2c12e]">
                     {selectedAscension > 0
-                      ? `+${selectedAscension * 15}% Monedas · +${(selectedAscension * 0.5).toFixed(1)}% Holográfica en Sobres`
+                      ? `+${selectedAscension * 15}% Monedas · ${getRoguelikeAscensionFoilBonusPercent(selectedAscension) >= 100 ? '100%' : `+${getRoguelikeAscensionFoilBonusPercent(selectedAscension)}%`} Holográfica en Sobres`
                       : 'Sin modificadores de Ascensión'}
                   </span>
                 </div>

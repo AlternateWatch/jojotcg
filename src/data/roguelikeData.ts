@@ -94,37 +94,43 @@ export const ROGUELIKE_ASCENSION_LEVELS: RoguelikeAscensionDef[] = [
     name: 'Ascensión I · Presión Creciente',
     effectText: 'Todos los enemigos ganan +10 PV adicionales.',
     coinBonusPercent: 15,
-    foilBonusPercent: 0.5,
+    foilBonusPercent: 5,
   },
   {
     level: 2,
     name: 'Ascensión II · Mercado Hostil',
     effectText: 'Tiendas un 20% más caras y -5 Oro inicial.',
     coinBonusPercent: 30,
-    foilBonusPercent: 1.0,
+    foilBonusPercent: 15,
   },
   {
     level: 3,
     name: 'Ascensión III · Furia Élite',
     effectText: 'Élites y Jefes infligen +10 de daño extra.',
     coinBonusPercent: 45,
-    foilBonusPercent: 1.5,
+    foilBonusPercent: 25,
   },
   {
     level: 4,
     name: 'Ascensión IV · Mente Maestra',
     effectText: 'IA perfecta (0% de error) en todos los combates de Actos II y III.',
     coinBonusPercent: 60,
-    foilBonusPercent: 2.0,
+    foilBonusPercent: 50,
   },
   {
     level: 5,
     name: 'Ascensión V · Réquiem',
     effectText: 'Los Jefes de Acto ganan +20 PV adicionales extra.',
     coinBonusPercent: 75,
-    foilBonusPercent: 2.5,
+    foilBonusPercent: 100,
   },
 ];
+
+export function getRoguelikeAscensionFoilBonusPercent(ascensionLevel: number): number {
+  const clamped = Math.max(0, Math.min(ROGUELIKE_MAX_ASCENSION, Math.floor(ascensionLevel)));
+  if (clamped === 0) return 0;
+  return ROGUELIKE_ASCENSION_LEVELS.find((a) => a.level === clamped)?.foilBonusPercent ?? 0;
+}
 
 export interface RoguelikeAchievementDef {
   id: string;
