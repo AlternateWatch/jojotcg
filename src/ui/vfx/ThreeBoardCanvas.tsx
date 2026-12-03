@@ -1987,12 +1987,491 @@ function buildTransatlanticoAmerica(scene: THREE.Scene, isMobile: boolean): Scen
   return h;
 }
 
+// =============================================================================
+// ARENA 6: NUEVA YORK (1938 Golden-Hour Manhattan Avenue, Waterfront & Skyline)
+// =============================================================================
+function buildNuevaYork(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root } = h;
+
+  // Warm 1938 late-afternoon golden-hour steel-blue sky & soft amber haze
+  scene.background = new THREE.Color(0x2a4566);
+  scene.fog = new THREE.FogExp2(0x3a4a5e, 0.017);
+
+  // Lighting: golden-hour sunset sun + hemisphere sky bounce + 1 dynamic warm city glow
+  const hemi = new THREE.HemisphereLight(0xffd6a0, 0x263244, 1.08);
+  root.add(hemi);
+
+  const sunLight = new THREE.DirectionalLight(0xffb563, 2.35);
+  sunLight.position.set(-14, 17, 6);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 42;
+  sunLight.shadow.camera.left = -15;
+  sunLight.shadow.camera.right = 15;
+  sunLight.shadow.camera.top = 13;
+  sunLight.shadow.camera.bottom = -13;
+  sunLight.shadow.bias = -0.0005;
+  root.add(sunLight);
+
+  const cityGlow = new THREE.PointLight(0xffaa44, 1.8, 22, 1.4);
+  cityGlow.position.set(0, 5.2, -2.0);
+  root.add(cityGlow);
+
+  // Procedural 1938 Manhattan Asphalt Avenue texture with crosswalks & yellow center lines
+  const roadTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#2d3138';
+      ctx.fillRect(0, 0, w, h2);
+      // Subtle asphalt grain
+      for (let i = 0; i < 4200; i++) {
+        const rx = (Math.sin(i * 19.3) * 0.5 + 0.5) * w;
+        const ry = (Math.cos(i * 31.7) * 0.5 + 0.5) * h2;
+        const lum = 36 + (i % 24);
+        ctx.fillStyle = `rgb(${lum},${lum + 2},${lum + 6})`;
+        ctx.fillRect(rx, ry, 2, 2);
+      }
+      // Subtle warm golden-hour sheen across road
+      const grad = ctx.createLinearGradient(0, 0, w, h2);
+      grad.addColorStop(0, 'rgba(255, 178, 92, 0.08)');
+      grad.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
+      grad.addColorStop(1, 'rgba(30, 50, 80, 0.12)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h2);
+
+      // Double faded yellow center road lines (horizontal avenue)
+      ctx.fillStyle = 'rgba(245, 188, 56, 0.62)';
+      ctx.fillRect(0, h2 * 0.5 - 6, w, 4);
+      ctx.fillRect(0, h2 * 0.5 + 2, w, 4);
+
+      // Crisp pedestrian crosswalk stripes on left & right sides
+      ctx.fillStyle = 'rgba(235, 230, 215, 0.58)';
+      for (let y = 36; y < h2 - 36; y += 34) {
+        ctx.fillRect(18, y, 42, 16);
+        ctx.fillRect(w - 60, y, 42, 16);
+      }
+    },
+    1,
+    1,
+  );
+  h.textures.push(roadTex);
+
+  // Concrete sidewalk paving texture
+  const sidewalkTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#7e7a72';
+      ctx.fillRect(0, 0, w, h2);
+      ctx.strokeStyle = 'rgba(42, 40, 36, 0.45)';
+      ctx.lineWidth = 3;
+      for (let x = 0; x <= w; x += 64) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h2);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h2; y += 64) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+    },
+    4,
+    3,
+  );
+  h.textures.push(sidewalkTex);
+
+  // Art Deco brick / limestone facade texture with glowing golden windows
+  const facadeTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#7c4c3a';
+      ctx.fillRect(0, 0, w, h2);
+      // Horizontal limestone bands
+      ctx.fillStyle = '#a88a72';
+      for (let y = 0; y < h2; y += 64) {
+        ctx.fillRect(0, y, w, 6);
+      }
+      // Grid of Art Deco windows (some warmly lit, some dark reflective)
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+          const lit = (row * 7 + col * 11) % 3 !== 0;
+          ctx.fillStyle = lit ? '#ffcf78' : '#2a374a';
+          ctx.fillRect(14 + col * 60, 14 + row * 64, 34, 40);
+          ctx.strokeStyle = '#3b241c';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(14 + col * 60, 14 + row * 64, 34, 40);
+        }
+      }
+    },
+    1,
+    1,
+  );
+  h.textures.push(facadeTex);
+
+  // East River teal-green water texture (matching the official Nueva York card artwork!)
+  const riverTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#265c59';
+      ctx.fillRect(0, 0, w, h2);
+      for (let y = 0; y < h2; y += 10) {
+        ctx.fillStyle = y % 20 === 0 ? 'rgba(255, 200, 120, 0.18)' : 'rgba(18, 48, 48, 0.35)';
+        ctx.fillRect(0, y, w, 4);
+      }
+    },
+    5,
+    2,
+  );
+  h.textures.push(riverTex);
+
+  // Main central Manhattan Avenue roadbed
+  const roadMat = new THREE.MeshStandardMaterial({
+    map: roadTex,
+    roughness: 0.84,
+    metalness: 0.08,
+  });
+  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 11.4), roadMat);
+  roadMesh.rotation.x = -Math.PI / 2;
+  roadMesh.receiveShadow = true;
+  root.add(roadMesh);
+
+  // Sidewalks framing left, right, and foreground
+  const sidewalkMat = new THREE.MeshStandardMaterial({
+    map: sidewalkTex,
+    roughness: 0.88,
+    metalness: 0.05,
+  });
+  const curbMat = new THREE.MeshStandardMaterial({
+    color: 0x9c968b,
+    roughness: 0.82,
+    metalness: 0.06,
+  });
+
+  // Left & Right sidewalks
+  for (const side of [-1, 1]) {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.24, 15.0), sidewalkMat);
+    sw.position.set(side * 9.8, 0.08, 0.6);
+    sw.receiveShadow = true;
+    root.add(sw);
+
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 15.0), curbMat);
+    curb.position.set(side * 7.05, 0.1, 0.6);
+    curb.receiveShadow = true;
+    root.add(curb);
+  }
+
+  // Foreground sidewalk strip
+  const southWalk = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.24, 3.6), sidewalkMat);
+  southWalk.position.set(0, 0.08, 7.3);
+  southWalk.receiveShadow = true;
+  root.add(southWalk);
+
+  // North waterfront promenade seawall + East River water
+  const seawall = new THREE.Mesh(new THREE.BoxGeometry(26, 0.34, 1.0), curbMat);
+  seawall.position.set(0, 0.14, -5.85);
+  seawall.castShadow = true;
+  seawall.receiveShadow = true;
+  root.add(seawall);
+
+  // Waterfront wooden bollards along the seawall
+  const bollardMat = new THREE.MeshStandardMaterial({ color: 0x4b3b2e, roughness: 0.85 });
+  const bollardGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.45, 8);
+  for (let bx = -10; bx <= 10; bx += 2.5) {
+    const bollard = new THREE.Mesh(bollardGeo, bollardMat);
+    bollard.position.set(bx, 0.42, -6.15);
+    bollard.castShadow = true;
+    root.add(bollard);
+  }
+
+  const riverMat = new THREE.MeshStandardMaterial({
+    map: riverTex,
+    roughness: 0.32,
+    metalness: 0.28,
+  });
+  const riverPlane = new THREE.Mesh(new THREE.PlaneGeometry(34, 10), riverMat);
+  riverPlane.rotation.x = -Math.PI / 2;
+  riverPlane.position.set(0, -0.35, -11.0);
+  root.add(riverPlane);
+
+  // GLSL subtle golden-hour waterfront mist drifting across the East River
+  const riverMist = createMistLayer(34, 10, 0.1, 0xffc88a, 0.14, 0.04, 0.01);
+  riverMist.mesh.position.set(0, 0.05, -9.8);
+  h.shaderUniforms.push(riverMist.uniforms);
+  root.add(riverMist.mesh);
+
+  // Distant 1938 Manhattan Art Deco Skyline across the East River (north horizon)
+  const skylineColors = [0xa86c52, 0xc7a37d, 0x8a5847, 0xb88b68, 0x916450];
+  const skylineSpecs: Array<{ x: number; w: number; d: number; h: number; spire?: boolean }> = [
+    { x: -11.5, w: 1.9, d: 1.6, h: 3.4 },
+    { x: -9.2, w: 1.7, d: 1.6, h: 4.9, spire: true },
+    { x: -7.1, w: 2.0, d: 1.5, h: 3.2 },
+    { x: -4.8, w: 1.8, d: 1.6, h: 4.1 },
+    { x: -2.6, w: 2.1, d: 1.6, h: 5.5, spire: true },
+    { x: -0.2, w: 1.9, d: 1.5, h: 3.6 },
+    { x: 2.1, w: 2.0, d: 1.6, h: 4.6 },
+    { x: 4.5, w: 1.8, d: 1.5, h: 3.3 },
+    { x: 6.8, w: 2.1, d: 1.6, h: 5.2, spire: true },
+    { x: 9.2, w: 1.8, d: 1.6, h: 3.8 },
+    { x: 11.4, w: 1.9, d: 1.6, h: 3.1 },
+  ];
+  const spireMat = new THREE.MeshStandardMaterial({
+    color: 0xd9c7a3,
+    roughness: 0.35,
+    metalness: 0.65,
+  });
+
+  skylineSpecs.forEach((b, idx) => {
+    const mat = new THREE.MeshStandardMaterial({
+      map: facadeTex,
+      color: skylineColors[idx % skylineColors.length],
+      roughness: 0.72,
+      metalness: 0.12,
+    });
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), mat);
+    tower.position.set(b.x, b.h / 2 - 0.3, -12.6);
+    root.add(tower);
+
+    // Art Deco stepped crown + spire
+    if (b.spire) {
+      const crown = new THREE.Mesh(
+        new THREE.BoxGeometry(b.w * 0.62, 0.75, b.d * 0.62),
+        spireMat,
+      );
+      crown.position.set(b.x, b.h + 0.05, -12.6);
+      root.add(crown);
+
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.35, 6), spireMat);
+      spire.position.set(b.x, b.h + 1.05, -12.6);
+      root.add(spire);
+    }
+  });
+
+  // Brooklyn Bridge Stone Pylon & Suspension Cables framing the upper-right waterfront
+  const bridgeStoneMat = new THREE.MeshStandardMaterial({
+    color: 0x9b8e7e,
+    roughness: 0.88,
+    metalness: 0.05,
+  });
+  const pylonGroup = new THREE.Group();
+  pylonGroup.position.set(9.4, 0, -7.8);
+  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 5.2, 1.1), bridgeStoneMat);
+  leftLeg.position.set(-0.9, 2.5, 0);
+  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 5.2, 1.1), bridgeStoneMat);
+  rightLeg.position.set(0.9, 2.5, 0);
+  const centerLeg = new THREE.Mesh(new THREE.BoxGeometry(0.55, 5.2, 1.1), bridgeStoneMat);
+  centerLeg.position.set(0, 2.5, 0);
+  const topCornice = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.7, 1.25), bridgeStoneMat);
+  topCornice.position.set(0, 5.1, 0);
+  pylonGroup.add(leftLeg, rightLeg, centerLeg, topCornice);
+  root.add(pylonGroup);
+
+  // Suspension cables sweeping from the bridge pylon
+  const cableMat = new THREE.MeshStandardMaterial({
+    color: 0x505a66,
+    roughness: 0.45,
+    metalness: 0.7,
+  });
+  for (const zOff of [-0.35, 0.35]) {
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 7.5, 6), cableMat);
+    cable.position.set(6.4, 3.2, -7.8 + zOff);
+    cable.rotation.z = Math.PI / 3.1;
+    root.add(cable);
+  }
+
+  // Flanking 1938 Manhattan Brownstones & Diner Awning on Left & Right sidewalks
+  const buildingConfigs = [
+    { x: -10.1, z: -2.8, w: 3.4, d: 3.8, h: 4.2, color: 0x9d533f, awning: true },
+    { x: -10.3, z: 2.1, w: 3.4, d: 4.2, h: 3.5, color: 0xb68b67, awning: false },
+    { x: 10.1, z: -2.6, w: 3.4, d: 3.8, h: 3.9, color: 0xb47f5d, awning: false },
+    { x: 10.3, z: 2.3, w: 3.4, d: 4.2, h: 4.5, color: 0x8f4c3a, awning: true },
+  ];
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x454341, roughness: 0.9 });
+  const waterTowerWoodMat = new THREE.MeshStandardMaterial({ color: 0x6b4b32, roughness: 0.85 });
+  const awningMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 });
+
+  buildingConfigs.forEach((b) => {
+    const bMat = new THREE.MeshStandardMaterial({
+      map: facadeTex,
+      color: b.color,
+      roughness: 0.75,
+      metalness: 0.08,
+    });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), bMat);
+    body.position.set(b.x, b.h / 2 + 0.15, b.z);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    root.add(body);
+
+    // Rooftop parapet trim
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.16, 0.24, b.d + 0.16), roofMat);
+    roof.position.set(b.x, b.h + 0.22, b.z);
+    root.add(roof);
+
+    // Iconic NYC wooden rooftop water tower on taller buildings
+    if (b.h >= 4.0) {
+      const wtGroup = new THREE.Group();
+      wtGroup.position.set(b.x + (b.x < 0 ? 0.5 : -0.5), b.h + 0.34, b.z - 0.5);
+      const barrel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.45, 0.95, 10),
+        waterTowerWoodMat,
+      );
+      barrel.position.y = 0.75;
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.4, 10), roofMat);
+      cap.position.y = 1.42;
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.35, 6), cableMat);
+      stand.position.y = 0.18;
+      wtGroup.add(stand, barrel, cap);
+      root.add(wtGroup);
+    }
+
+    // Manhattan restaurant/cafe awning (homage to Joseph vs Straizo diner!)
+    if (b.awning) {
+      const sideSign = b.x < 0 ? 1 : -1;
+      const awning = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.18, 2.2), awningMat);
+      awning.position.set(b.x + sideSign * (b.w / 2 + 0.42), 1.45, b.z);
+      awning.rotation.z = sideSign * -0.32;
+      awning.castShadow = true;
+      root.add(awning);
+    }
+  });
+
+  // 1938 Yellow Checker Cabs (2 iconic cabs — one parked, one cruising along the north lane)
+  const buildYellowCab = () => {
+    const cab = new THREE.Group();
+    const yellowMat = new THREE.MeshStandardMaterial({
+      color: 0xf5b700,
+      roughness: 0.32,
+      metalness: 0.35,
+    });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.55 });
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x3b5978,
+      roughness: 0.18,
+      metalness: 0.6,
+    });
+    const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfff0b3 });
+
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.42, 0.86), yellowMat);
+    chassis.position.y = 0.32;
+    chassis.castShadow = true;
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.38, 0.76), yellowMat);
+    cabin.position.set(-0.1, 0.68, 0);
+    cabin.castShadow = true;
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.24, 0.72), glassMat);
+    windshield.position.set(-0.1, 0.69, 0);
+    const roofSign = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.34), headlightMat);
+    roofSign.position.set(-0.08, 0.92, 0);
+
+    // 4 wheels
+    const wheelGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.12, 10);
+    for (const [wx, wz] of [
+      [-0.55, 0.43],
+      [0.55, 0.43],
+      [-0.55, -0.43],
+      [0.55, -0.43],
+    ] as [number, number][]) {
+      const wheel = new THREE.Mesh(wheelGeo, darkMat);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(wx, 0.18, wz);
+      cab.add(wheel);
+    }
+
+    // Warm headlights
+    for (const hz of [-0.26, 0.26]) {
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), headlightMat);
+      hl.position.set(0.88, 0.34, hz);
+      cab.add(hl);
+    }
+
+    cab.add(chassis, cabin, windshield, roofSign);
+    return cab;
+  };
+
+  // Parked Yellow Cab near bottom-left curb
+  const parkedCab = buildYellowCab();
+  parkedCab.position.set(-6.05, 0, 3.8);
+  parkedCab.rotation.y = Math.PI / 2;
+  root.add(parkedCab);
+
+  // Second Yellow Cab idling by the north waterfront lane
+  const northCab = buildYellowCab();
+  northCab.position.set(-4.2, 0, -4.95);
+  root.add(northCab);
+  h.bobbers.push({ obj: northCab, baseY: 0, ampY: 0.015, speed: 6.5, phase: 0.2 });
+
+  // Classic NYC Cast-Iron Streetlamps + Red Fire Hydrants on the sidewalks
+  const lampPostMat = new THREE.MeshStandardMaterial({
+    color: 0x263238,
+    roughness: 0.45,
+    metalness: 0.72,
+  });
+  const lampGlobeMat = new THREE.MeshBasicMaterial({ color: 0xffe09a });
+  const hydrantMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+
+  for (const [lx, lz] of [
+    [-7.35, -3.6],
+    [-7.35, 3.4],
+    [7.35, -3.6],
+    [7.35, 3.4],
+  ] as [number, number][]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 2.6, 8), lampPostMat);
+    post.position.set(lx, 1.4, lz);
+    post.castShadow = true;
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), lampGlobeMat);
+    globe.position.set(lx, 2.75, lz);
+    root.add(post, globe);
+  }
+
+  for (const [hx, hz] of [
+    [-7.4, 0.3],
+    [7.4, -0.4],
+  ] as [number, number][]) {
+    const hydrant = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.48, 8), hydrantMat);
+    hydrant.position.set(hx, 0.44, hz);
+    hydrant.castShadow = true;
+    root.add(hydrant);
+  }
+
+  // Art Deco Brass Duel Zone Frame & warm golden-hour floor aura
+  addDuelZoneFrame(root, 0xf59e0b, 0xffd58a, h.pulsers);
+  const aura = createFloorAura(3.9, 0xf59e0b, 0x38bdf8);
+  aura.mesh.position.y = 0.028;
+  root.add(aura.mesh);
+  h.shaderUniforms.push(aura.uniforms);
+
+  // Subtle NYC manhole steam wisps + golden-hour sunlight dust motes
+  const orbTex = makeSpriteTexture('ORB');
+  h.textures.push(orbTex);
+  const cityMotes = createParticleSystem(
+    isMobile ? 28 : 54,
+    0xffd58a,
+    0.3,
+    { minX: -8.5, maxX: 8.5, minY: 0.25, maxY: 4.5, minZ: -6.2, maxZ: 5.8 },
+    'RISE',
+    orbTex,
+    0.55,
+  );
+  h.particles.push(cityMotes);
+  root.add(cityMotes.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
   'windknights-lot': 0x9be2ff,
   'castillo-de-dio': 0xa855f7,
   'transatlantico-america': 0x38bdf8,
+  'nueva-york': 0xf59e0b,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -2007,6 +2486,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildCastilloDeDio(scene, isMobile);
     case 'transatlantico-america':
       return buildTransatlanticoAmerica(scene, isMobile);
+    case 'nueva-york':
+      return buildNuevaYork(scene, isMobile);
   }
 }
 

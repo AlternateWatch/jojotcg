@@ -1679,9 +1679,14 @@ export function applySwapOrRetreat(
 
   const incomingProfile = getEffectiveCharacterProfile(incoming);
 
-  // Joseph Joestar (Part 2) — NIGERUNDAYO or Mannish Boy — GENIECILLO: retreat/swap without ending turn!
+  // Joseph Joestar (Part 2) — NIGERUNDAYO, Mannish Boy — GENIECILLO, or Nueva York (ALL_FREE_RETREAT):
+  // retreat/swap without ending turn!
   const isJosephNigerundayo = outgoingProfile.signatureAbility.id === 'NIGERUNDAYO';
-  const freeRetreat = isJosephNigerundayo || isGeniecilloFreeSwap;
+  const activeLocCard = state.activeLocation ? getLocationCard(state.activeLocation.cardId) : null;
+  const isLocationFreeRetreat = Boolean(
+    activeLocCard?.effects.some((e) => e.kind === 'ALL_FREE_RETREAT'),
+  );
+  const freeRetreat = isJosephNigerundayo || isGeniecilloFreeSwap || isLocationFreeRetreat;
 
   pushEvent(state, eventsOut, {
     type: 'BENCH_SWAP',
@@ -1692,7 +1697,9 @@ export function applySwapOrRetreat(
       ? `¡NIGERUNDAYO! ${outgoingProfile.name} se retira sin terminar el turno; entra ${incomingProfile.name}.`
       : isGeniecilloFreeSwap
         ? `¡GENIECILLO! Mannish Boy en banca permite cambiar a ${outgoingProfile.name} por ${incomingProfile.name} sin perder el turno.`
-        : `${player.name} cambia a ${outgoingProfile.name} por ${incomingProfile.name} (el Stand lo acompaña a la banca; finaliza el turno).`,
+        : isLocationFreeRetreat
+          ? `¡${activeLocCard?.name ?? 'Nueva York'}! ${outgoingProfile.name} se retira a la banca sin terminar el turno; entra ${incomingProfile.name}.`
+          : `${player.name} cambia a ${outgoingProfile.name} por ${incomingProfile.name} (el Stand lo acompaña a la banca; finaliza el turno).`,
   });
 
   if (!freeRetreat) {

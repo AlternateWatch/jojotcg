@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(5);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(6);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2197,6 +2197,57 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(part1.stages.find((s) => s.id === 'p1-s15')!.initialLocationId).toBe(
       'loc-transatlantico-rumbo-a-america',
     );
+  });
+
+  it('supports Nueva York Location (all characters can retreat to bench without ending the turn)', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(path.join(projectRoot, 'public', 'assets', 'cards', 'locations', 'nueva-york.png')),
+    ).toBe(true);
+
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-jonathan-joestar',
+      p1BenchIds: ['char-caesar-zeppeli'],
+      p1Hand: ['loc-nueva-york'],
+      p2ActiveId: 'char-straizo-vampiro',
+      p2BenchIds: ['char-donovan'],
+      phase: 'PREPARATION',
+    });
+
+    state = mustDispatch(state, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    expect(state.activeLocation?.cardId).toBe('loc-nueva-york');
+
+    // P1 (Jonathan, who does NOT have Nigerundayo) swaps to bench WITHOUT ending the turn!
+    state = mustDispatch(state, {
+      type: 'SWAP_ACTIVE_WITH_BENCH',
+      playerId: 'P1',
+      benchInstanceId: state.players.P1.bench[0]!.instanceId,
+    });
+    expect(state.activePlayerId).toBe('P1');
+    expect(state.phase).toBe('PREPARATION');
+    expect(state.players.P1.active!.cardId).toBe('char-caesar-zeppeli');
+
+    // End P1 turn -> P2 also benefits symmetrically from Nueva York!
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P1' });
+    expect(state.activePlayerId).toBe('P2');
+    state = mustDispatch(state, {
+      type: 'SWAP_ACTIVE_WITH_BENCH',
+      playerId: 'P2',
+      benchInstanceId: state.players.P2.bench[0]!.instanceId,
+    });
+    expect(state.activePlayerId).toBe('P2');
+    expect(state.phase).toBe('PREPARATION');
+    expect(state.players.P2.active!.cardId).toBe('char-donovan');
+
+    // Campaign Part 2 New York stages (p2-s1, p2-s2, p2-s3) start with loc-nueva-york active!
+    const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2)!;
+    expect(part2.stages.find((s) => s.id === 'p2-s1')!.initialLocationId).toBe('loc-nueva-york');
+    expect(part2.stages.find((s) => s.id === 'p2-s2')!.initialLocationId).toBe('loc-nueva-york');
+    expect(part2.stages.find((s) => s.id === 'p2-s3')!.initialLocationId).toBe('loc-nueva-york');
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

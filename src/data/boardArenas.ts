@@ -3,7 +3,8 @@ export type BoardArenaId =
   | 'ogre-street'
   | 'windknights-lot'
   | 'castillo-de-dio'
-  | 'transatlantico-america';
+  | 'transatlantico-america'
+  | 'nueva-york';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -61,6 +62,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Océano Atlántico nocturno, cubierta de madera en llamas, chimenea de vapor, ruedas de paletas, Ataúd de DIO y brasas sobre el mar.',
   },
+  {
+    id: 'nueva-york',
+    name: 'Nueva York',
+    subtitle: 'Avenida de Manhattan al Atardecer · 1938',
+    partLabel: 'Parte 2',
+    accentHex: '#f59e0b',
+    features:
+      'Atardecer dorado sobre Manhattan, rascacielos Art Déco, taxis amarillos de 1938, río East, puente de Brooklyn y vapor de alcantarillas.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -73,6 +83,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-windknights-lot': 'windknights-lot',
   'loc-castillo-de-dio': 'castillo-de-dio',
   'loc-transatlantico-rumbo-a-america': 'transatlantico-america',
+  'loc-nueva-york': 'nueva-york',
 };
 
 export interface ResolveBoardArenaInput {

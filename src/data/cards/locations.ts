@@ -67,4 +67,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'END_TURN_BOTH_PLAYERS_COIN_BURN' }],
     tags: ['official', 'location', 'ship', 'burn'],
   },
+  {
+    id: 'loc-nueva-york',
+    name: 'Nueva York',
+    type: 'LOCATION',
+    part: 2,
+    imageId: 'nueva-york',
+    assetFolder: 'locations',
+    description:
+      'La ciudad de las oportunidades, como algunos la llaman. Al estar en activo: Todos los personajes se pueden retirar a banca en cualquier momento.',
+    effects: [{ kind: 'ALL_FREE_RETREAT' }],
+    tags: ['official', 'location', 'new-york', 'retreat'],
+  },
 ];

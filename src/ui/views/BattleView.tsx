@@ -649,7 +649,14 @@ export function BattleView() {
     myPlayer.bench.some(
       (b) => getEffectiveCharacterProfile(b).signatureAbility.id === 'GENIECILLO_MANNISH_BOY',
     ) && (myPlayer.cardsDrawnThisTurn ?? 0) >= 2;
-  const isFreeBenchSwap = isJosephFreeRetreat || isGeniecilloFreeSwap;
+  const activeLocCard = gameState.activeLocation
+    ? getCardById(gameState.activeLocation.cardId)
+    : null;
+  const isLocationFreeRetreat = Boolean(
+    activeLocCard?.type === 'LOCATION' &&
+      activeLocCard.effects.some((e) => e.kind === 'ALL_FREE_RETREAT'),
+  );
+  const isFreeBenchSwap = isJosephFreeRetreat || isGeniecilloFreeSwap || isLocationFreeRetreat;
 
   const enterCombatCheck = validateAction(gameState, {
     type: 'ENTER_COMBAT_PHASE',
@@ -1582,7 +1589,9 @@ export function BattleView() {
                                   ? 'Nigerundayo!'
                                   : isGeniecilloFreeSwap
                                     ? 'Geniecillo!'
-                                    : 'Cambiar (Fin)',
+                                    : isLocationFreeRetreat
+                                      ? 'Retirar gratis'
+                                      : 'Cambiar (Fin)',
                                 variant: isFreeBenchSwap ? 'gold' : 'warn',
                                 onClick: () =>
                                   handleDispatch({

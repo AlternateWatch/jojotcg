@@ -714,6 +714,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 1,
     title: 'Pícaro en Nueva York',
     location: 'Calles de Nueva York · 1938',
+    initialLocationId: 'loc-nueva-york',
     storyText:
       'Recién llegado a Nueva York, Joseph defiende al joven carterista Smokey Brown y demuestra su astucia callejera y su Hamon innato.',
     opponentName: 'Carterista & Trucos de NY',
@@ -736,6 +737,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 2,
     title: 'Traición en el Restaurante',
     location: 'Restaurante de Manhattan · 1938',
+    initialLocationId: 'loc-nueva-york',
     storyText:
       'Tras traicionar a Speedwagon en México y ponerse la Máscara de Piedra, Straizo ataca a Joseph en pleno restaurante de Nueva York.',
     opponentName: 'Straizo · Vampiro',
@@ -761,6 +763,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 3,
     title: 'Duelo en el Puente de Brooklyn',
     location: 'Puente de Brooklyn · Nueva York',
+    initialLocationId: 'loc-nueva-york',
     storyText:
       'Joseph engaña a Straizo con un vaso de cristal para reflejar su Space Ripper Stingy Eyes. Antes de desintegrarse, Straizo advierte sobre el Hombre del Pilar.',
     opponentName: 'Straizo · Último Respiro',

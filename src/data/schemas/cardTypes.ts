@@ -292,6 +292,9 @@ export type LocationEffect =
     }
   | {
       kind: 'VAMPIRE_REGEN_IGNORE_DAMAGE';
+    }
+  | {
+      kind: 'ALL_FREE_RETREAT';
     };
 
 export interface LocationCard extends BaseCard {
