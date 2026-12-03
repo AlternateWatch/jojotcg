@@ -61,12 +61,21 @@ import { PromptOverlay } from '../components/battlefield/PromptOverlay';
 import { RoguelikeModifiersHud } from '../components/battlefield/RoguelikeModifiersHud';
 import { TurnSplashOverlay } from '../components/battlefield/TurnSplashOverlay';
 import { TutorialCoachBanner } from '../components/battlefield/TutorialCoachBanner';
+import {
+  BOARD_ARENA_BY_ID,
+  BOARD_ARENAS,
+  resolveBoardArenaId,
+  type BoardArenaPreference,
+} from '../../data/boardArenas';
 import { CardView } from '../components/cards/CardView';
 import { RulesModal } from '../components/common/RulesModal';
 import { PackOpeningModal } from '../components/shop/PackOpeningModal';
 
 const ThreeCombatCanvas = lazy(() =>
   import('../vfx/ThreeCombatCanvas').then((m) => ({ default: m.ThreeCombatCanvas })),
+);
+const ThreeBoardCanvas = lazy(() =>
+  import('../vfx/ThreeBoardCanvas').then((m) => ({ default: m.ThreeBoardCanvas })),
 );
 
 const PHASE_STEPS: { phase: GamePhase; label: string }[] = [
@@ -149,6 +158,7 @@ export function BattleView() {
   const setPlaymatTheme = useAppStore((s) => s.setPlaymatTheme);
   const setAnimationSpeed = useAppStore((s) => s.setAnimationSpeed);
   const setEnable3dVfx = useAppStore((s) => s.setEnable3dVfx);
+  const setBoardArenaPreference = useAppStore((s) => s.setBoardArenaPreference);
   const setSelectedCampaignPart = useAppStore((s) => s.setSelectedCampaignPart);
   const setScreen = useAppStore((s) => s.setScreen);
 
@@ -681,19 +691,47 @@ export function BattleView() {
     cardPopups.filter((p) => p.targetInstanceId === instanceId);
 
   const handLen = myPlayer.hand.length;
+  const activeCampaignStage = activeCampaignStageId
+    ? getCampaignStageById(activeCampaignStageId)
+    : null;
+  const boardPref: BoardArenaPreference = settings.boardArenaPreference ?? 'auto';
+  const activeBoardArenaId = resolveBoardArenaId({
+    preference: boardPref,
+    activeLocationCardId: gameState.activeLocation?.cardId ?? null,
+    campaignStage: activeCampaignStage,
+    roguelikeAct:
+      activeRoguelikeNodeId && roguelikeRun
+        ? Math.max(1, Math.ceil(roguelikeRun.currentFloor / 10))
+        : null,
+  });
+  const activeBoardArena = activeBoardArenaId ? BOARD_ARENA_BY_ID[activeBoardArenaId] : null;
 
   return (
     <div
       className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#0b090e]"
-      style={{
-        backgroundImage: `url(${theme.patternUrl})`,
-        backgroundSize: '340px',
-      }}
+      style={
+        activeBoardArenaId
+          ? undefined
+          : {
+              backgroundImage: `url(${theme.patternUrl})`,
+              backgroundSize: '340px',
+            }
+      }
     >
-      <div
-        className="pointer-events-none fixed inset-0"
-        style={{ background: theme.overlayGradient }}
-      />
+      {/* THREE.JS 3D CUSTOM 75-DEG ARENA BOARD */}
+      {activeBoardArenaId ? (
+        <>
+          <Suspense fallback={null}>
+            <ThreeBoardCanvas arenaId={activeBoardArenaId} />
+          </Suspense>
+          <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(6,5,8,0.52)_100%)]" />
+        </>
+      ) : (
+        <div
+          className="pointer-events-none fixed inset-0"
+          style={{ background: theme.overlayGradient }}
+        />
+      )}
 
       {/* THREE.JS 3D WEBGL COMBAT VFX STAGE */}
       <Suspense fallback={null}>
@@ -861,9 +899,15 @@ export function BattleView() {
           <button
             type="button"
             onClick={() => setShowThemePicker((v) => !v)}
-            className="jojo-btn-ink flex items-center gap-1 px-2 py-1 text-[11px] font-bold uppercase"
+            title="Elegir Tablero 3D (Three.js · 75°) o Tapete 2D"
+            className={`flex items-center gap-1 px-2 py-1 text-[11px] font-bold uppercase ${
+              activeBoardArena ? 'jojo-btn-ink text-[#f2c12e]' : 'jojo-btn-ink'
+            }`}
           >
             <Palette size={13} />
+            <span className="hidden sm:inline">
+              {activeBoardArena ? `3D: ${activeBoardArena.name}` : 'Tapete 2D'}
+            </span>
           </button>
           {mode === 'ONLINE' && onlineRoomCode && (
             <button
@@ -919,18 +963,81 @@ export function BattleView() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6, scale: 0.95 }}
                 transition={{ duration: 0.14 }}
-                className="jojo-panel absolute top-9 right-0 z-50 w-56 space-y-1 p-2"
+                className="jojo-panel absolute top-9 right-0 z-50 max-h-[75vh] w-68 space-y-1 overflow-y-auto p-2.5"
               >
+                <div className="px-1.5 pt-0.5 pb-1 font-jojo-heading text-[10px] tracking-[0.2em] text-[#f2c12e] uppercase">
+                  Tablero 3D (Three.js · 75°)
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBoardArenaPreference('auto');
+                    setShowThemePicker(false);
+                  }}
+                  className={`flex w-full items-center justify-between px-2 py-1.5 text-left text-xs ${
+                    boardPref === 'auto'
+                      ? 'bg-[#f2c12e] font-bold text-[#0b090e]'
+                      : 'text-zinc-200 hover:bg-white/10'
+                  }`}
+                >
+                  <span>Automático (Escenario / Lugar)</span>
+                  <span className="text-[10px] opacity-75">AUTO</span>
+                </button>
+                {BOARD_ARENAS.map((arena) => (
+                  <button
+                    key={arena.id}
+                    type="button"
+                    onClick={() => {
+                      setBoardArenaPreference(arena.id);
+                      setShowThemePicker(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-xs ${
+                      boardPref === arena.id
+                        ? 'bg-[#f2c12e] font-bold text-[#0b090e]'
+                        : 'text-zinc-200 hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        className="inline-block h-2.5 w-2.5 shrink-0 border border-[#060508]"
+                        style={{ backgroundColor: arena.accentHex }}
+                      />
+                      <span>{arena.name}</span>
+                    </span>
+                    <span className="text-[10px] opacity-70">{arena.partLabel}</span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBoardArenaPreference('off');
+                    setShowThemePicker(false);
+                  }}
+                  className={`flex w-full items-center justify-between px-2 py-1.5 text-left text-xs ${
+                    boardPref === 'off'
+                      ? 'bg-[#e6194b] font-bold text-white'
+                      : 'text-zinc-400 hover:bg-white/10'
+                  }`}
+                >
+                  <span>Desactivar 3D (Tapete 2D)</span>
+                  <span className="text-[10px] opacity-75">2D</span>
+                </button>
+
+                <div className="my-1.5 border-t border-white/10" />
+                <div className="px-1.5 pb-1 font-jojo-heading text-[10px] tracking-[0.2em] text-zinc-400 uppercase">
+                  Tapete 2D Clásico
+                </div>
                 {(Object.keys(PLAYMAT_THEMES) as PlaymatThemeId[]).map((tid) => (
                   <button
                     key={tid}
                     type="button"
                     onClick={() => {
                       setPlaymatTheme(tid);
+                      setBoardArenaPreference('off');
                       setShowThemePicker(false);
                     }}
                     className={`flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs ${
-                      settings.playmatTheme === tid
+                      boardPref === 'off' && settings.playmatTheme === tid
                         ? 'bg-[#f2c12e] font-bold text-[#0b090e]'
                         : 'text-zinc-200 hover:bg-white/10'
                     }`}
@@ -1017,7 +1124,13 @@ export function BattleView() {
         animate={tabletopControls}
         className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-1 flex-col justify-between px-3 pt-2 pb-3"
       >
-        <div className="relative flex flex-1 flex-col justify-between gap-2 border-2 border-[#f2c12e]/25 bg-[#0b090e]/35 p-3">
+        <div
+          className={`relative flex flex-1 flex-col justify-between gap-2 border-2 p-3 ${
+            activeBoardArenaId
+              ? 'border-[#f2c12e]/20 bg-[#0b090e]/18'
+              : 'border-[#f2c12e]/25 bg-[#0b090e]/35'
+          }`}
+        >
           {/* ============ ENEMY SIDE ============ */}
           <div className="grid grid-cols-1 items-center gap-3 xl:grid-cols-[auto_1fr_auto]">
             <PhysicalDeckPiles

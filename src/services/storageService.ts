@@ -1,3 +1,4 @@
+import type { BoardArenaPreference } from '../data/boardArenas';
 import type { AiDifficulty } from '../engine/ai/tacticalAi';
 import {
   applyOneTimeCampaignResets,
@@ -28,6 +29,8 @@ export interface UserSettings {
   hotseatPrivacyScreen: boolean;
   animationSpeed: 'slow' | 'normal' | 'fast';
   enable3dVfx: boolean;
+  /** 3D Three.js Arena Board preference ('auto' follows active Location/Campaign, 'off' uses classic 2D playmat) */
+  boardArenaPreference?: BoardArenaPreference;
   aiDifficulty: AiDifficulty;
   customImageOverrides: Record<string, string>;
   selectedDeckId?: string;
@@ -52,6 +55,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   hotseatPrivacyScreen: true,
   animationSpeed: 'normal',
   enable3dVfx: true,
+  boardArenaPreference: 'auto',
   aiDifficulty: 'NORMAL',
   customImageOverrides: {},
 };

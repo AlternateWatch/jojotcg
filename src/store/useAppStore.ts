@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { BoardArenaPreference } from '../data/boardArenas';
 import { getCampaignStageById } from '../data/campaignData';
 import { getTutorialLessonById } from '../data/tutorialData';
 import { PRESET_DECKS } from '../data/cardRegistry';
@@ -108,6 +109,7 @@ interface AppStoreState {
   setHotseatPrivacyScreen: (enabled: boolean) => void;
   setAnimationSpeed: (speed: UserSettings['animationSpeed']) => void;
   setEnable3dVfx: (enabled: boolean) => void;
+  setBoardArenaPreference: (pref: BoardArenaPreference) => void;
   setAiDifficulty: (difficulty: AiDifficulty) => void;
   setSelectedDeckId: (deckId: string) => void;
   setSelectedOpponentDeckId: (deckId: string) => void;
@@ -329,6 +331,12 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   setEnable3dVfx: (enable3dVfx) =>
     set((state) => {
       const next = { ...state.settings, enable3dVfx };
+      if (state.authUser) void authService.syncAccountData({ settings: next });
+      return { settings: next };
+    }),
+  setBoardArenaPreference: (boardArenaPreference) =>
+    set((state) => {
+      const next = { ...state.settings, boardArenaPreference };
       if (state.authUser) void authService.syncAccountData({ settings: next });
       return { settings: next };
     }),
