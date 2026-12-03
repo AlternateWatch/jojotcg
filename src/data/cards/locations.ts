@@ -55,4 +55,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'VAMPIRE_REGEN_IGNORE_DAMAGE' }],
     tags: ['official', 'location', 'vampire', 'dio'],
   },
+  {
+    id: 'loc-transatlantico-rumbo-a-america',
+    name: 'Transatlántico Rumbo a América',
+    type: 'LOCATION',
+    part: 1,
+    imageId: 'transatlantico-rumbo-a-america',
+    assetFolder: 'locations',
+    description:
+      'El barco en el que los recien casados Jonathan Joestar y Erina Joestar iban a coger para poner rumbo a América. Al estar en activo: Al final del turno, ambos jugadores lanzan una moneda. Si a alguno le sale cara, el personaje activo de ese jugador pasa a estar quemado.',
+    effects: [{ kind: 'END_TURN_BOTH_PLAYERS_COIN_BURN' }],
+    tags: ['official', 'location', 'ship', 'burn'],
+  },
 ];

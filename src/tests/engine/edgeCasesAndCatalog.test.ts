@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(4);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(5);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2151,6 +2151,52 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     // End P1's turn: Vampire Regeneration MUST still trigger (+10 HP -> 110) despite tookDamageThisTurn === true!
     state = mustDispatch(state, { type: 'END_TURN', playerId: 'P1' });
     expect(state.players.P1.active!.currentHp).toBe(110);
+  });
+
+  it('supports Transatlántico Rumbo a América Location (end-of-turn Burn coin flip for both players & pre-active in p1-s14/p1-s15)', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(
+        path.join(
+          projectRoot,
+          'public',
+          'assets',
+          'cards',
+          'locations',
+          'transatlantico-rumbo-a-america.png',
+        ),
+      ),
+    ).toBe(true);
+
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-jonathan-joestar',
+      p1Hand: ['loc-transatlantico-rumbo-a-america'],
+      p2ActiveId: 'char-dio-brando',
+      phase: 'PREPARATION',
+    });
+
+    state = mustDispatch(state, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    expect(state.activeLocation?.cardId).toBe('loc-transatlantico-rumbo-a-america');
+
+    // End turn: P1 flips HEADS (gets BURN), P2 flips TAILS (avoids BURN)
+    const flips: ('HEADS' | 'TAILS')[] = ['HEADS', 'TAILS'];
+    const seqRng = { ...createSeededRng(1), flipCoin: () => flips.shift() ?? 'TAILS' };
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P1' }, seqRng);
+    expect(state.players.P1.active!.statuses.burn?.active).toBe(true);
+    expect(state.players.P2.active!.statuses.burn).toBeNull();
+
+    // Campaign Part 1 ship stages (p1-s14, p1-s15) start with loc-transatlantico-rumbo-a-america active!
+    const part1 = CAMPAIGN_PARTS.find((p) => p.part === 1)!;
+    expect(part1.stages.find((s) => s.id === 'p1-s14')!.initialLocationId).toBe(
+      'loc-transatlantico-rumbo-a-america',
+    );
+    expect(part1.stages.find((s) => s.id === 'p1-s15')!.initialLocationId).toBe(
+      'loc-transatlantico-rumbo-a-america',
+    );
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

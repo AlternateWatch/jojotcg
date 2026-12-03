@@ -167,6 +167,7 @@ export const CARD_RARITY_MAP: Record<string, CardRarity> = {
   'loc-ogre-street': 'RARE',
   'loc-windknights-lot': 'RARE',
   'loc-castillo-de-dio': 'RARE',
+  'loc-transatlantico-rumbo-a-america': 'RARE',
   'item-piedra-roja-de-aja': 'RARE',
   'item-cinta-de-caesar': 'RARE',
   'item-mechero-de-polpo': 'RARE',
@@ -328,6 +329,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-ogre-street',
       'loc-windknights-lot',
       'loc-castillo-de-dio',
+      'loc-transatlantico-rumbo-a-america',
     ],
   },
   {
@@ -579,6 +581,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-ogre-street',
       'loc-windknights-lot',
       'loc-castillo-de-dio',
+      'loc-transatlantico-rumbo-a-america',
     ],
   },
   {
@@ -858,6 +861,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-ogre-street',
       'loc-windknights-lot',
       'loc-castillo-de-dio',
+      'loc-transatlantico-rumbo-a-america',
     ],
   },
 ];

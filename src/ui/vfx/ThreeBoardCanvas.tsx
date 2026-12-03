@@ -1731,11 +1731,268 @@ function buildCastilloDeDio(scene: THREE.Scene, isMobile: boolean): SceneHandles
   return h;
 }
 
+// ============================================================================
+// 5. TRANSATLÁNTICO RUMBO A AMÉRICA (Burning 1889 Steamship at Sea · 1889)
+// ============================================================================
+function buildTransatlanticoAmerica(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root, flames, shaderUniforms, particles, pulsers, textures } = h;
+
+  // Deep stormy Atlantic night sky + cool sea mist contrasting with blazing shipboard fire
+  scene.background = new THREE.Color(0x061321);
+  scene.fog = new THREE.FogExp2(0x0b1f33, 0.02);
+
+  root.add(new THREE.HemisphereLight(0x4b7ba8, 0x1a120c, 0.95));
+  root.add(new THREE.AmbientLight(0x28405a, 0.8));
+  const moonLight = new THREE.DirectionalLight(0x93c5fd, 1.15);
+  moonLight.position.set(-8, 16, -6);
+  moonLight.castShadow = true;
+  moonLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  root.add(moonLight);
+
+  // 1. Surrounding Deep Atlantic Ocean Plane (dark navy-teal water with sea foam waves)
+  const oceanTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, hh) => {
+      ctx.fillStyle = '#071c30';
+      ctx.fillRect(0, 0, w, hh);
+      for (let y = 0; y < hh; y += 24) {
+        ctx.strokeStyle = y % 48 === 0 ? 'rgba(56, 148, 204, 0.24)' : 'rgba(14, 58, 92, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 32) {
+          const wy = y + Math.sin((x / w) * Math.PI * 4 + y * 0.1) * 5;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+      // Subtle white-cyan sea foam crests
+      for (let i = 0; i < 40; i++) {
+        const fx = (i * 97) % w;
+        const fy = (i * 149) % hh;
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.14)';
+        ctx.fillRect(fx, fy, 18 + (i % 16), 2.5);
+      }
+    },
+    6,
+    4,
+  );
+  textures.push(oceanTex);
+
+  const ocean = new THREE.Mesh(
+    new THREE.PlaneGeometry(42, 28),
+    new THREE.MeshStandardMaterial({
+      map: oceanTex,
+      roughness: 0.28,
+      metalness: 0.42,
+    }),
+  );
+  ocean.rotation.x = -Math.PI / 2;
+  ocean.position.y = -0.35;
+  ocean.receiveShadow = true;
+  root.add(ocean);
+
+  // 2. Elevated 1889 Steamship Teak Wooden Deck (clearly framed by ocean on both sides!)
+  const deckTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, hh) => {
+      ctx.fillStyle = '#5a3d24';
+      ctx.fillRect(0, 0, w, hh);
+      for (let y = 0; y < hh; y += 24) {
+        const shade = ((y * 7) % 3) * 8;
+        ctx.fillStyle = `rgb(${94 + shade}, ${64 + shade}, ${38 + shade})`;
+        ctx.fillRect(0, y + 1, w, 22);
+        ctx.strokeStyle = 'rgba(20, 12, 6, 0.72)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+        // Plank butt joints & brass rivets
+        const jx = ((y * 19) % 240) + 40;
+        ctx.beginPath();
+        ctx.moveTo(jx, y);
+        ctx.lineTo(jx, y + 24);
+        ctx.stroke();
+      }
+      // Scorched blast marks near edges
+      ctx.fillStyle = 'rgba(14, 8, 5, 0.28)';
+      ctx.fillRect(0, 0, 48, hh);
+      ctx.fillRect(w - 48, 0, 48, hh);
+    },
+    4,
+    3,
+  );
+  const deckBump = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, hh) => {
+      ctx.fillStyle = '#a4a4a4';
+      ctx.fillRect(0, 0, w, hh);
+      ctx.fillStyle = '#202020';
+      for (let y = 0; y < hh; y += 12) {
+        ctx.fillRect(0, y, w, 2);
+      }
+    },
+    4,
+    3,
+    false,
+  );
+  textures.push(deckTex, deckBump);
+
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x1a2029, roughness: 0.6, metalness: 0.52 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a428, metalness: 0.9, roughness: 0.25 });
+  const funnelRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55, metalness: 0.25 });
+  const woodRailMat = new THREE.MeshStandardMaterial({ color: 0x452b18, roughness: 0.8 });
+  const whiteBoatMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c5, roughness: 0.7 });
+  const coffinMat = new THREE.MeshStandardMaterial({ color: 0x16121b, roughness: 0.45, metalness: 0.35 });
+
+  // Ship Hull Base + Teak Main Deck
+  const hullBase = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.42, 11.4), hullMat);
+  hullBase.position.y = -0.21;
+  hullBase.receiveShadow = true;
+  const mainDeck = new THREE.Mesh(
+    new THREE.BoxGeometry(15.8, 0.08, 10.6),
+    new THREE.MeshStandardMaterial({
+      map: deckTex,
+      bumpMap: deckBump,
+      bumpScale: 0.05,
+      roughness: 0.78,
+      metalness: 0.08,
+    }),
+  );
+  mainDeck.position.y = 0.02;
+  mainDeck.receiveShadow = true;
+  root.add(hullBase, mainDeck);
+
+  // Brass Gunwale Railings along Port & Starboard Sides
+  for (const side of [-1, 1] as const) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 10.8), woodRailMat);
+    rail.position.set(side * 8.0, 0.26, 0);
+    rail.castShadow = true;
+    const brassStrip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 10.8), brassMat);
+    brassStrip.position.set(side * 8.0, 0.52, 0);
+    root.add(rail, brassStrip);
+
+    // Iconic 1889 Paddle-Wheel Housing (matching the card art!)
+    const paddleHousing = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.75, 1.75, 0.9, 16, 1, false, 0, Math.PI),
+      hullMat,
+    );
+    paddleHousing.rotation.z = Math.PI / 2;
+    paddleHousing.rotation.y = Math.PI / 2;
+    paddleHousing.position.set(side * 8.55, 0.15, 0.4);
+    paddleHousing.castShadow = true;
+    const paddleTrim = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.2, 3.2), brassMat);
+    paddleTrim.position.set(side * 8.55, 0.45, 0.4);
+    root.add(paddleHousing, paddleTrim);
+
+    // Suspended White Lifeboat on Davits
+    const lifeboat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.28, 2.3, 8), whiteBoatMat);
+    lifeboat.rotation.x = Math.PI / 2;
+    lifeboat.position.set(side * 8.3, 0.85, -3.4);
+    root.add(lifeboat);
+  }
+
+  addDuelZoneFrame(root, 0x38bdf8, 0xf97316, pulsers);
+
+  // GLSL Ocean-Fire Contrast Floor Aura
+  const aura = createFloorAura(3.25, 0x38bdf8, 0xf97316);
+  shaderUniforms.push(aura.uniforms);
+  root.add(aura.mesh);
+
+  // Upper Center Landmark: Iconic Red-and-Black Steamship Smokestack + DIO's Coffin on Deck!
+  const bridgeGroup = new THREE.Group();
+  bridgeGroup.position.set(0, 0, -5.55);
+
+  const funnelBase = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.55, 1.9), hullMat);
+  funnelBase.position.y = 0.28;
+  funnelBase.castShadow = true;
+  const funnelLower = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.96, 1.8, 16), funnelRedMat);
+  funnelLower.position.set(-0.95, 1.4, -0.15);
+  funnelLower.castShadow = true;
+  const funnelTop = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.86, 0.85, 16), hullMat);
+  funnelTop.position.set(-0.95, 2.7, -0.15);
+  const funnelRing = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.06, 8, 16), brassMat);
+  funnelRing.rotation.x = Math.PI / 2;
+  funnelRing.position.set(-0.95, 2.28, -0.15);
+
+  // DIO's Black-and-Gold Coffin ("Ataúd de DIO") on the upper deck beside the funnel!
+  const coffinBody = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.52, 0.78), coffinMat);
+  coffinBody.position.set(1.0, 0.82, 0.1);
+  coffinBody.castShadow = true;
+  const coffinTrim = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.82), brassMat);
+  coffinTrim.position.set(1.0, 1.09, 0.1);
+  bridgeGroup.add(funnelBase, funnelLower, funnelTop, funnelRing, coffinBody, coffinTrim);
+  root.add(bridgeGroup);
+
+  // Tall Wooden Masts at Upper Left & Upper Right with Brass Yardarms
+  for (const side of [-1, 1] as const) {
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 5.4, 10), woodRailMat);
+    mast.position.set(side * 7.6, 2.7, -4.6);
+    mast.castShadow = true;
+    const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 8), woodRailMat);
+    yard.rotation.z = Math.PI / 2;
+    yard.position.set(side * 7.6, 4.1, -4.6);
+    root.add(mast, yard);
+  }
+
+  // Blazing Shipboard Fires along the Deck Breaches & Smokestack (max 2 dynamic point lights!)
+  const fireSpots: [number, number, number, number][] = [
+    [-6.9, 0.15, -3.1, 1.45],
+    [7.0, 0.15, -2.9, 1.35],
+    [-6.8, 0.15, 3.2, 1.4],
+    [6.9, 0.15, 3.1, 1.48],
+    [-0.95, 3.05, -5.7, 1.25], // Smokestack ablaze!
+  ];
+  fireSpots.forEach(([fx, fy, fz, sc], i) => {
+    const flame = createShaderFlame(fx, fy, fz, {
+      scale: sc,
+      outerColor: 0xd93800,
+      midColor: 0xff8c1a,
+      coreColor: 0xfff5cc,
+      lightColor: 0xff7b24,
+      lightIntensity: 5.8,
+      lightDistance: 17,
+      withLight: i === 0 || i === 3,
+      phase: i * 1.35,
+    });
+    flames.push(flame);
+    root.add(flame.group);
+  });
+
+  // GLSL Swirling Sea Spray & Ship Smoke Mist
+  const mist = createMistLayer(38, 24, 0.25, 0x3b5978, 0.22, -0.055, 0.02);
+  shaderUniforms.push(mist.uniforms);
+  root.add(mist.mesh);
+
+  // Rising Fiery Shipboard Embers Drifting Over the Dark Atlantic
+  const orbTex = makeSpriteTexture('ORB');
+  textures.push(orbTex);
+  const embers = createParticleSystem(
+    isMobile ? 65 : 125,
+    0xff8a33,
+    0.34,
+    { minX: -11.5, maxX: 11.5, minY: 0.2, maxY: 7.4, minZ: -7.5, maxZ: 7.5 },
+    'RISE',
+    orbTex,
+    0.85,
+  );
+  particles.push(embers);
+  root.add(embers.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
   'windknights-lot': 0x9be2ff,
   'castillo-de-dio': 0xa855f7,
+  'transatlantico-america': 0x38bdf8,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -1748,6 +2005,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildWindknightsLot(scene, isMobile);
     case 'castillo-de-dio':
       return buildCastilloDeDio(scene, isMobile);
+    case 'transatlantico-america':
+      return buildTransatlanticoAmerica(scene, isMobile);
   }
 }
 

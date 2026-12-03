@@ -2,7 +2,8 @@ export type BoardArenaId =
   | 'joestar-mansion'
   | 'ogre-street'
   | 'windknights-lot'
-  | 'castillo-de-dio';
+  | 'castillo-de-dio'
+  | 'transatlantico-america';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -51,6 +52,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Torreones góticos bajo tormenta índigo, trono de Dio con Máscara de Piedra, braseros de fuego violeta y niebla vampírica.',
   },
+  {
+    id: 'transatlantico-america',
+    name: 'Transatlántico Rumbo a América',
+    subtitle: 'Cubierta en Llamas en el Atlántico · 1889',
+    partLabel: 'Parte 1',
+    accentHex: '#0ea5e9',
+    features:
+      'Océano Atlántico nocturno, cubierta de madera en llamas, chimenea de vapor, ruedas de paletas, Ataúd de DIO y brasas sobre el mar.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -62,6 +72,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-ogre-street': 'ogre-street',
   'loc-windknights-lot': 'windknights-lot',
   'loc-castillo-de-dio': 'castillo-de-dio',
+  'loc-transatlantico-rumbo-a-america': 'transatlantico-america',
 };
 
 export interface ResolveBoardArenaInput {

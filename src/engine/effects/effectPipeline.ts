@@ -1114,7 +1114,13 @@ export function resolveEndOfTurnEffects(
     const activeLoc = getLocationCard(state.activeLocation.cardId);
     if (activeLoc) {
       for (const eff of activeLoc.effects) {
-        if (eff.kind === 'END_TURN_BOTH_PLAYERS_COIN_BLEED') {
+        if (
+          eff.kind === 'END_TURN_BOTH_PLAYERS_COIN_BLEED' ||
+          eff.kind === 'END_TURN_BOTH_PLAYERS_COIN_BURN'
+        ) {
+          const isBurn = eff.kind === 'END_TURN_BOTH_PLAYERS_COIN_BURN';
+          const statusToApply = isBurn ? 'BURN' : 'BLEED';
+          const statusLabel = isBurn ? 'Quemado' : 'Sangrado';
           for (const pid of [endingPlayerId, opponentId] as const) {
             if (isGameOver(state)) break;
             const targetPlayer = state.players[pid];
@@ -1128,8 +1134,8 @@ export function resolveEndOfTurnEffects(
               results: [flip],
               message:
                 flip === 'HEADS'
-                  ? `${activeLoc.name}: ${targetPlayer.name} saca CARA — ${activeName} pasa a tener Sangrado.`
-                  : `${activeLoc.name}: ${targetPlayer.name} saca cruz (${activeName} evita el Sangrado).`,
+                  ? `${activeLoc.name}: ${targetPlayer.name} saca CARA — ${activeName} pasa a estar ${statusLabel}.`
+                  : `${activeLoc.name}: ${targetPlayer.name} saca cruz (${activeName} evita ${statusLabel}).`,
             });
             if (flip === 'HEADS') {
               tryApplyElementalStatus(
@@ -1137,7 +1143,7 @@ export function resolveEndOfTurnEffects(
                 eventsOut,
                 pid,
                 targetPlayer.active.instanceId,
-                'BLEED',
+                statusToApply,
                 activeLoc.name,
               );
             }

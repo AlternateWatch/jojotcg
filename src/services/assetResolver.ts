@@ -172,6 +172,7 @@ export const OFFICIAL_LOCATION_IMAGE_IDS = new Set<string>([
   'ogre-street',
   'windknights-lot',
   'castillo-de-dio',
+  'transatlantico-rumbo-a-america',
 ]);
 
 export const OFFICIAL_CARD_EXTENSIONS: Record<string, 'webp'> = {

@@ -283,6 +283,9 @@ export type LocationEffect =
       kind: 'END_TURN_BOTH_PLAYERS_COIN_BLEED';
     }
   | {
+      kind: 'END_TURN_BOTH_PLAYERS_COIN_BURN';
+    }
+  | {
       kind: 'PLUCK_EQUIP_AND_BONUS';
       itemCardId: string;
       bonusDamage: number;

@@ -545,6 +545,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 14,
     title: 'El Ataúd en la Bodega',
     location: 'Transatlántico rumbo a América · 1889',
+    initialLocationId: 'loc-transatlantico-rumbo-a-america',
     storyText:
       'Durante la luna de miel de Jonathan y Erina, Wang Chan se infiltra en el barco portando la cabeza de Dio y el siniestro Ataúd de DIO.',
     opponentName: 'Wang Chan · Último Lacayo',
@@ -576,6 +577,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 15,
     title: 'Destino en Alta Mar: Phantom Blood',
     location: 'Cubierta del Transatlántico · 1889',
+    initialLocationId: 'loc-transatlantico-rumbo-a-america',
     storyText:
       '¡JEFE FINAL DE LA PARTE 1! Entre las llamas del barco que se hunde en el Atlántico, Jonathan enfrenta a Lord Dio Brando por última vez. ¡Derrótalo para llevarte 2 Sobres de Parte 1!',
     opponentName: 'Lord Dio Brando (Jefe Final)',
