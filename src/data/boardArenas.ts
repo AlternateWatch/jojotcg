@@ -39,11 +39,11 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
   {
     id: 'windknights-lot',
     name: "Windknight's Lot",
-    subtitle: 'Aldea Medieval y Castillo de Dio · 1888',
+    subtitle: 'Valle Alpino y Aldea Medieval · 1888',
     partLabel: 'Parte 1',
-    accentHex: '#38bdf8',
+    accentHex: '#4ade80',
     features:
-      'Espada (P)luck flotando sobre el pedestal, torres góticas entre montañas, casas medievales, antorchas y niebla del valle.',
+      'Praderas verdes soleadas, árboles mecidos por el viento, casas medievales, montañas, espada (P)luck y motas doradas de luz.',
   },
   {
     id: 'colosseum-ruins',

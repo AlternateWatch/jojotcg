@@ -1159,138 +1159,194 @@ function buildOgreStreet(scene: THREE.Scene, isMobile: boolean): SceneHandles {
 }
 
 // ============================================================================
-// 2b. WINDKNIGHT'S LOT (Medieval Mountain Village, Castle & (P)luck Sword · 1888)
+// 2b. WINDKNIGHT'S LOT (Sunlit Green Alpine Valley, Village & (P)luck · 1888)
 // ============================================================================
 function buildWindknightsLot(scene: THREE.Scene, isMobile: boolean): SceneHandles {
   const h = createEmptyHandles();
-  const { root, flames, shaderUniforms, particles, pulsers, bobbers, textures } = h;
+  const { root, shaderUniforms, particles, pulsers, bobbers, swayers, textures } = h;
 
-  scene.background = new THREE.Color(0x0a1017);
-  scene.fog = new THREE.FogExp2(0x131e2a, 0.023);
+  // Bright daytime alpine sky & sunlit mountain haze
+  scene.background = new THREE.Color(0x5ea8e6);
+  scene.fog = new THREE.FogExp2(0x8ec8ea, 0.016);
 
-  root.add(new THREE.AmbientLight(0x3a4f66, 1.25));
-  const moonLight = new THREE.DirectionalLight(0xc7dcff, 1.2);
-  moonLight.position.set(-7, 16, -6);
-  moonLight.castShadow = true;
-  moonLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
-  root.add(moonLight);
+  root.add(new THREE.HemisphereLight(0xdff4ff, 0x3b6e2f, 1.15));
+  root.add(new THREE.AmbientLight(0xfff5e4, 0.65));
+  const sunLight = new THREE.DirectionalLight(0xfff3d4, 1.85);
+  sunLight.position.set(-9, 18, -7);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  root.add(sunLight);
 
-  // PBR Mossy Medieval Cobblestone Plaza + Bump
-  const cobbleTex = makeCanvasTexture(
+  // PBR Lush Meadow Grass + Sunlit Stone Plaza Tiles + Bump
+  const grassTex = makeCanvasTexture(
     512,
     512,
     (ctx, w, hh) => {
-      ctx.fillStyle = '#1d2424';
+      ctx.fillStyle = '#3b7330';
       ctx.fillRect(0, 0, w, hh);
-      for (let y = 0; y < hh; y += 48) {
-        const rowOff = ((y / 48) % 2) * 32;
-        for (let x = -32; x < w + 32; x += 64) {
-          const shade = ((x * 7 + y * 13) % 3) * 10;
-          ctx.fillStyle = `rgb(${44 + shade}, ${50 + shade}, ${54 + shade})`;
-          ctx.fillRect(x + rowOff + 3, y + 3, 58, 42);
-          ctx.strokeStyle = 'rgba(18, 36, 26, 0.65)';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x + rowOff + 3, y + 3, 58, 42);
-        }
-      }
-      for (let i = 0; i < 24; i++) {
-        const mx = (i * 89) % w;
-        const my = (i * 137) % hh;
-        ctx.fillStyle = 'rgba(34, 72, 48, 0.22)';
+
+      // Soft sunlit meadow patches
+      for (let i = 0; i < 42; i++) {
+        const mx = (i * 97) % w;
+        const my = (i * 151) % hh;
+        const r = 24 + (i % 28);
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(92, 160, 62, 0.34)' : 'rgba(42, 92, 36, 0.32)';
         ctx.beginPath();
-        ctx.arc(mx, my, 18 + (i % 14), 0, Math.PI * 2);
+        ctx.arc(mx, my, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Fine grass blades
+      for (let i = 0; i < 900; i++) {
+        const gx = (i * 53 + (i % 7) * 19) % w;
+        const gy = (i * 89 + (i % 11) * 13) % hh;
+        ctx.strokeStyle =
+          i % 3 === 0
+            ? 'rgba(134, 198, 84, 0.42)'
+            : i % 3 === 1
+              ? 'rgba(66, 130, 48, 0.45)'
+              : 'rgba(34, 76, 30, 0.42)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx + ((i % 5) - 2) * 1.4, gy - 6 - (i % 5));
+        ctx.stroke();
+      }
+
+      // Tiny meadow wildflowers (white/gold)
+      for (let i = 0; i < 36; i++) {
+        const fx = (i * 131 + 29) % w;
+        const fy = (i * 197 + 41) % hh;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 248, 200, 0.7)' : 'rgba(246, 208, 76, 0.65)';
+        ctx.beginPath();
+        ctx.arc(fx, fy, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
     },
     6,
     4,
   );
-  const cobbleBump = makeCanvasTexture(
+  const grassBump = makeCanvasTexture(
     256,
     256,
     (ctx, w, hh) => {
-      ctx.fillStyle = '#202020';
+      ctx.fillStyle = '#7c7c7c';
       ctx.fillRect(0, 0, w, hh);
-      for (let y = 0; y < hh; y += 24) {
-        const rowOff = ((y / 24) % 2) * 16;
-        for (let x = -16; x < w + 16; x += 32) {
-          ctx.fillStyle = '#b4b4b4';
-          ctx.fillRect(x + rowOff + 2, y + 2, 28, 20);
-        }
+      for (let i = 0; i < 600; i++) {
+        const x = (i * 37) % w;
+        const y = (i * 71) % hh;
+        ctx.fillStyle = i % 2 === 0 ? '#a8a8a8' : '#565656';
+        ctx.fillRect(x, y, 2, 5);
       }
     },
     6,
     4,
     false,
   );
-  textures.push(cobbleTex, cobbleBump);
+  textures.push(grassTex, grassBump);
 
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(36, 24),
+    new THREE.PlaneGeometry(38, 26),
     new THREE.MeshStandardMaterial({
-      map: cobbleTex,
-      bumpMap: cobbleBump,
-      bumpScale: 0.08,
-      roughness: 0.82,
-      metalness: 0.12,
+      map: grassTex,
+      bumpMap: grassBump,
+      bumpScale: 0.06,
+      roughness: 0.9,
+      metalness: 0.02,
     }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   root.add(floor);
 
-  addDuelZoneFrame(root, 0x38bdf8, 0xf2c12e, pulsers);
+  // Subtle sunlit medieval cobblestone courtyard in the center duel area
+  const plazaTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, hh) => {
+      ctx.fillStyle = '#736c5e';
+      ctx.fillRect(0, 0, w, hh);
+      for (let y = 0; y < hh; y += 32) {
+        const off = ((y / 32) % 2) * 16;
+        for (let x = -16; x < w + 16; x += 32) {
+          const s = ((x * 5 + y * 9) % 3) * 10;
+          ctx.fillStyle = `rgb(${152 + s}, ${145 + s}, ${130 + s})`;
+          ctx.fillRect(x + off + 2, y + 2, 28, 28);
+        }
+      }
+    },
+    4,
+    3,
+  );
+  textures.push(plazaTex);
+  const plaza = new THREE.Mesh(
+    new THREE.PlaneGeometry(11.6, 8.2),
+    new THREE.MeshStandardMaterial({
+      map: plazaTex,
+      roughness: 0.84,
+      metalness: 0.05,
+    }),
+  );
+  plaza.rotation.x = -Math.PI / 2;
+  plaza.position.y = 0.015;
+  plaza.receiveShadow = true;
+  root.add(plaza);
 
-  // GLSL Hamon / (P)luck Knight Crest Floor Aura
-  const aura = createFloorAura(3.35, 0x38bdf8, 0xf2c12e);
+  addDuelZoneFrame(root, 0x4ade80, 0xf2c12e, pulsers);
+
+  // GLSL Sunlit Hamon / (P)luck Crest Floor Aura
+  const aura = createFloorAura(3.25, 0x4ade80, 0xf2c12e);
   shaderUniforms.push(aura.uniforms);
   root.add(aura.mesh);
 
-  // Shared Medieval Materials
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x525a64, roughness: 0.78, metalness: 0.1 });
-  const darkSlateMat = new THREE.MeshStandardMaterial({ color: 0x262f3b, roughness: 0.65, metalness: 0.2 });
-  const mountainMat = new THREE.MeshStandardMaterial({ color: 0x1c2530, roughness: 0.9, metalness: 0.05 });
-  const plasterMat = new THREE.MeshStandardMaterial({ color: 0x9b9282, roughness: 0.82 });
-  const timberMat = new THREE.MeshStandardMaterial({ color: 0x35251a, roughness: 0.85 });
-  const ironMat = new THREE.MeshStandardMaterial({ color: 0x2a313a, metalness: 0.85, roughness: 0.32 });
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xf2c12e,
-    emissive: 0x8a6408,
+  // Shared Daytime Medieval Materials
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xb9b19e, roughness: 0.76, metalness: 0.06 });
+  const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x7b7870, roughness: 0.84, metalness: 0.08 });
+  const mountainMat = new THREE.MeshStandardMaterial({ color: 0x5c6862, roughness: 0.9, metalness: 0.04 });
+  const hillGrassMat = new THREE.MeshStandardMaterial({ color: 0x4a8a38, roughness: 0.88 });
+  const plasterMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc6, roughness: 0.8 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x9b4632, roughness: 0.72 });
+  const spireRoofMat = new THREE.MeshStandardMaterial({ color: 0x46525e, roughness: 0.65, metalness: 0.18 });
+  const timberMat = new THREE.MeshStandardMaterial({ color: 0x523724, roughness: 0.85 });
+  const leafDarkMat = new THREE.MeshStandardMaterial({ color: 0x2d6a2e, roughness: 0.84 });
+  const leafBrightMat = new THREE.MeshStandardMaterial({ color: 0x58a33e, roughness: 0.82 });
+  const windowMat = new THREE.MeshStandardMaterial({
+    color: 0xfff0b8,
+    emissive: 0xf5b841,
     emissiveIntensity: 0.45,
-    metalness: 0.92,
-    roughness: 0.2,
-  });
-  const bladeMat = new THREE.MeshStandardMaterial({
-    color: 0xdceeff,
-    emissive: 0x38bdf8,
-    emissiveIntensity: 0.55,
-    metalness: 0.95,
-    roughness: 0.12,
-  });
-  const windowGlowMat = new THREE.MeshStandardMaterial({
-    color: 0xffc86b,
-    emissive: 0xff9b26,
-    emissiveIntensity: 0.85,
     roughness: 0.25,
   });
-  pulsers.push({ mat: bladeMat, base: 0.5, amp: 0.35, speed: 2.6, phase: 0 });
-  pulsers.push({ mat: windowGlowMat, base: 0.78, amp: 0.18, speed: 1.9, phase: 1.1 });
+  const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xf2c12e,
+    emissive: 0xa67c10,
+    emissiveIntensity: 0.4,
+    metalness: 0.92,
+    roughness: 0.18,
+  });
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: 0xf0f7ff,
+    emissive: 0x7dd3fc,
+    emissiveIntensity: 0.45,
+    metalness: 0.95,
+    roughness: 0.1,
+  });
+  pulsers.push({ mat: bladeMat, base: 0.42, amp: 0.28, speed: 2.5, phase: 0 });
 
-  // Upper Center Landmark: Knight's Stone Pedestal & Hovering Sword (P)luck!
+  // Upper Center Landmark: Sunlit Knight's Stone Shrine & Gleaming Sword (P)luck!
   const pedestal = new THREE.Group();
   pedestal.position.set(0, 0, -5.65);
-  const step1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.32, 2.0), darkSlateMat);
-  step1.position.y = 0.16;
+  const step1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.3, 2.0), darkStoneMat);
+  step1.position.y = 0.15;
   step1.receiveShadow = true;
-  const step2 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.34, 1.3), stoneMat);
-  step2.position.y = 0.49;
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.74, 0.75, 8), stoneMat);
-  plinth.position.y = 1.02;
+  const step2 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.32, 1.3), stoneMat);
+  step2.position.y = 0.46;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.72, 0.72, 8), stoneMat);
+  plinth.position.y = 0.98;
   plinth.castShadow = true;
   pedestal.add(step1, step2, plinth);
 
   const pluckSword = new THREE.Group();
-  pluckSword.position.set(0, 2.35, 0);
+  pluckSword.position.set(0, 2.32, 0);
   const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.55, 0.05), bladeMat);
   blade.position.y = 0.12;
   const bladeTip = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.35, 4), bladeMat);
@@ -1305,111 +1361,133 @@ function buildWindknightsLot(scene: THREE.Scene, isMobile: boolean): SceneHandle
   pommel.position.y = 1.4;
   pluckSword.add(blade, bladeTip, guard, grip, pommel);
 
-  const pluckLight = new THREE.PointLight(0x60c8ff, 4.4, 11, 1.7);
+  const pluckLight = new THREE.PointLight(0xffe799, 3.2, 10, 1.7);
   pluckLight.position.set(0, 2.5, 0.4);
   pedestal.add(pluckSword, pluckLight);
   root.add(pedestal);
-  bobbers.push({ obj: pluckSword, baseY: 2.35, ampY: 0.18, speed: 2.1, phase: 0, spinY: 0.9 });
+  bobbers.push({ obj: pluckSword, baseY: 2.32, ampY: 0.16, speed: 2.0, phase: 0, spinY: 0.85 });
 
-  // Jagged Alpine Mountain Peaks & Dio's Gothic Castle Spires at Upper Corners
+  // Sunlit Alpine Mountains, Rolling Green Hills & Village Church Spire at Upper Corners
   for (const side of [-1, 1] as const) {
-    const crag1 = new THREE.Mesh(new THREE.ConeGeometry(2.6, 5.4, 6), mountainMat);
-    crag1.position.set(side * 10.2, 2.7, -6.2);
+    const hill = new THREE.Mesh(new THREE.SphereGeometry(3.4, 12, 8), hillGrassMat);
+    hill.scale.set(1.3, 0.45, 0.9);
+    hill.position.set(side * 9.5, 0.3, -5.8);
+    root.add(hill);
+
+    const crag1 = new THREE.Mesh(new THREE.ConeGeometry(2.7, 5.2, 6), mountainMat);
+    crag1.position.set(side * 10.6, 2.5, -6.5);
     crag1.rotation.y = side * 0.4;
-    const crag2 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.8, 5), mountainMat);
-    crag2.position.set(side * 7.8, 1.9, -6.6);
+    const crag2 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.4, 5), mountainMat);
+    crag2.position.set(side * 8.1, 1.65, -6.9);
     root.add(crag1, crag2);
 
+    // Village Stone Tower / Church Bell Spire
     const tower = new THREE.Group();
-    tower.position.set(side * 8.4, 0, -4.9);
-    const towerBody = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 4.2, 8), stoneMat);
-    towerBody.position.y = 2.1;
+    tower.position.set(side * 8.2, 0, -4.7);
+    const towerBody = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.96, 3.8, 8), stoneMat);
+    towerBody.position.y = 1.9;
     towerBody.castShadow = true;
-    const towerSpire = new THREE.Mesh(new THREE.ConeGeometry(1.08, 1.95, 8), darkSlateMat);
-    towerSpire.position.y = 5.15;
-    const win = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.68, 0.16), windowGlowMat);
-    win.position.set(-side * 0.72, 2.85, 0.42);
+    const towerSpire = new THREE.Mesh(new THREE.ConeGeometry(1.04, 1.85, 8), spireRoofMat);
+    towerSpire.position.y = 4.72;
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.16), windowMat);
+    win.position.set(-side * 0.68, 2.6, 0.4);
     win.rotation.y = -side * 0.55;
     tower.add(towerBody, towerSpire, win);
     root.add(tower);
   }
 
-  // Windknight's Lot Medieval Timber-Framed Cottages flanking Left & Right
+  // Sunlit Medieval Tudor Cottages with Terracotta Roofs
   for (const [hx, hz, rotY] of [
-    [-9.1, -1.5, 0.12],
+    [-9.1, -1.6, 0.14],
     [-9.2, 2.4, -0.08],
-    [9.1, -1.5, -0.12],
+    [9.1, -1.6, -0.14],
     [9.2, 2.4, 0.08],
   ] as [number, number, number][]) {
     const house = new THREE.Group();
     house.position.set(hx, 0, hz);
     house.rotation.y = rotY;
-    const base = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.55, 2.6), stoneMat);
-    base.position.y = 0.275;
-    const walls = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.7, 2.45), plasterMat);
-    walls.position.y = 1.4;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.5, 2.5), darkStoneMat);
+    base.position.y = 0.25;
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.65, 2.38), plasterMat);
+    walls.position.y = 1.32;
     walls.castShadow = true;
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.95, 1.55, 4), darkSlateMat);
-    roof.position.y = 3.0;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.92, 1.5, 4), roofMat);
+    roof.position.y = 2.88;
     roof.rotation.y = Math.PI / 4;
     roof.castShadow = true;
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.14, 2.52), timberMat);
-    beam.position.y = 2.22;
-    const houseWin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 0.48), windowGlowMat);
-    houseWin.position.set(hx < 0 ? 1.06 : -1.06, 1.45, 0);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.14, 2.46), timberMat);
+    beam.position.y = 2.12;
+    const houseWin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.46), windowMat);
+    houseWin.position.set(hx < 0 ? 1.04 : -1.04, 1.38, 0);
     house.add(base, walls, roof, beam, houseWin);
     root.add(house);
   }
 
-  // 4 Medieval Iron-Banded Stone Braziers with GLSL Volumetric Torch Fire
-  const brazierCoords: [number, number][] = [
-    [-6.8, -3.4],
-    [-6.8, 3.4],
-    [6.8, -3.4],
-    [6.8, 3.4],
+  // Lush Leafy Valley Trees & Bushes swaying gently in the mountain breeze!
+  const treeCoords: [number, number, number][] = [
+    [-6.9, -4.3, 1.15],
+    [-7.1, 0.4, 1.0],
+    [-6.9, 4.3, 1.1],
+    [6.9, -4.3, 1.1],
+    [7.1, 0.4, 1.05],
+    [6.9, 4.3, 1.15],
+    [-4.3, -5.8, 0.9],
+    [4.3, -5.8, 0.92],
   ];
-  brazierCoords.forEach(([bx, bz], i) => {
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 1.1, 8), stoneMat);
-    pillar.position.set(bx, 0.55, bz);
-    pillar.castShadow = true;
-    const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.26, 0.44, 8), ironMat);
-    basket.position.set(bx, 1.24, bz);
-    root.add(pillar, basket);
-
-    const flame = createShaderFlame(bx, 1.42, bz, {
-      scale: 1.25,
-      outerColor: 0xe64a19,
-      midColor: 0xffb703,
-      coreColor: 0xfff8dc,
-      lightColor: 0xff9b3d,
-      lightIntensity: 5.2,
-      lightDistance: 15,
-      withLight: i === 0 || i === 3,
-      phase: i * 1.4,
-    });
-    flames.push(flame);
-    root.add(flame.group);
+  treeCoords.forEach(([tx, tz, sc], idx) => {
+    const tree = new THREE.Group();
+    tree.position.set(tx, 0, tz);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.22 * sc, 1.25 * sc, 7), timberMat);
+    trunk.position.y = 0.62 * sc;
+    trunk.castShadow = true;
+    const canopy = new THREE.Group();
+    canopy.position.y = 1.35 * sc;
+    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85 * sc, 1), idx % 2 === 0 ? leafBrightMat : leafDarkMat);
+    c1.castShadow = true;
+    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.62 * sc, 1), leafBrightMat);
+    c2.position.set(0.32 * sc, 0.42 * sc, 0.16 * sc);
+    const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.56 * sc, 1), leafDarkMat);
+    c3.position.set(-0.34 * sc, 0.25 * sc, -0.18 * sc);
+    canopy.add(c1, c2, c3);
+    tree.add(trunk, canopy);
+    root.add(tree);
+    swayers.push({ obj: canopy, ampZ: 0.045, speed: 1.45 + (idx % 3) * 0.25, phase: idx * 0.9 });
   });
 
-  // GLSL Volumetric Alpine Valley Mist drifting over Windknight's Lot
-  const mist = createMistLayer(34, 22, 0.24, 0x7aa2c9, 0.24, 0.045, 0.02);
+  // Low Grass Bushes & Mossy Valley Rocks along the plaza border
+  for (const [bx, bz, r] of [
+    [-6.4, -2.1, 0.42],
+    [-6.3, 2.3, 0.48],
+    [6.4, -2.1, 0.45],
+    [6.3, 2.3, 0.4],
+    [-3.1, -5.4, 0.38],
+    [3.1, -5.4, 0.4],
+  ] as [number, number, number][]) {
+    const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), leafBrightMat);
+    bush.scale.set(1.25, 0.72, 1.15);
+    bush.position.set(bx, r * 0.55, bz);
+    root.add(bush);
+  }
+
+  // Light sunlit alpine cloud/breeze mist
+  const mist = createMistLayer(36, 24, 0.22, 0xe8f6ff, 0.13, 0.035, 0.015);
   shaderUniforms.push(mist.uniforms);
   root.add(mist.mesh);
 
-  // Soft Glowing Mountain Mist Motes / Hamon Sparks
-  const orbTex = makeSpriteTexture('ORB');
-  textures.push(orbTex);
-  const motes = createParticleSystem(
-    isMobile ? 60 : 115,
-    0x93c5fd,
-    0.3,
-    { minX: -11.5, maxX: 11.5, minY: 0.2, maxY: 6.8, minZ: -7.5, maxZ: 7.5 },
-    'FLOAT',
-    orbTex,
-    0.78,
+  // Drifting sunlit meadow pollen & golden dandelion motes
+  const petalTex = makeSpriteTexture('PETAL');
+  textures.push(petalTex);
+  const pollen = createParticleSystem(
+    isMobile ? 55 : 105,
+    0xfef08a,
+    0.26,
+    { minX: -12, maxX: 12, minY: 0.3, maxY: 6.5, minZ: -7.5, maxZ: 7.5 },
+    'PETAL',
+    petalTex,
+    0.72,
   );
-  particles.push(motes);
-  root.add(motes.points);
+  particles.push(pollen);
+  root.add(pollen.points);
 
   return h;
 }
@@ -2154,7 +2232,7 @@ function buildMoriohTown(scene: THREE.Scene, isMobile: boolean): SceneHandles {
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
-  'windknights-lot': 0x7cb8ff,
+  'windknights-lot': 0x9be2ff,
   'colosseum-ruins': 0x45e5b0,
   'cairo-desert': 0xffcf70,
   'dio-mansion': 0xc084fc,
