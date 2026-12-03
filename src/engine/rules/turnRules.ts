@@ -1419,6 +1419,9 @@ export function validatePlayLocation(
     return { ok: false, reason: 'No es tu turno.' };
   }
   const player = state.players[playerId];
+  if ((player.locationsPlayedThisTurn ?? 0) >= 1) {
+    return { ok: false, reason: 'Solo puedes jugar 1 carta de Lugar por turno.' };
+  }
   const cardId = player.hand[handIndex];
   if (!cardId) {
     return { ok: false, reason: 'Carta no encontrada en tu mano.' };
@@ -1483,6 +1486,7 @@ export function applyPlayLocation(
   const player = state.players[playerId];
   const cardId = player.hand.splice(handIndex, 1)[0]!;
   const newLoc = getLocationCard(cardId)!;
+  player.locationsPlayedThisTurn = (player.locationsPlayedThisTurn ?? 0) + 1;
 
   const allBoardChars = (): { pid: PlayerId; ch: CharacterInstance }[] => [
     ...(state.players.P1.active ? [{ pid: 'P1' as const, ch: state.players.P1.active }] : []),

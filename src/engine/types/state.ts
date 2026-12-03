@@ -131,6 +131,7 @@ export interface PlayerState {
   bonusEnergyAttachmentsThisTurn: number;
   evolutionsPlayedThisTurn: number;
   itemsPlayedThisTurn: number;
+  locationsPlayedThisTurn?: number;
   extraCombatActionsRemaining: number;
   usedOncePerTurnKeys: string[];
   /** Caesar Zeppeli's Last Hamon bonus waiting for next attack */

@@ -1987,7 +1987,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     // 3. Playing Mansión De Los Joestar boosts BOTH P1 and P2 Joestars (+10 HP & +10 dmg) without boosting non-Joestars (DIO)
     let state = buildControlledBattleState({
       p1ActiveId: 'char-jonathan-joestar', // 130 HP Joestar
-      p1Hand: ['loc-mansion-de-los-joestar'],
+      p1Hand: ['loc-mansion-de-los-joestar', 'loc-ogre-street'],
       p1ActiveEnergies: ['COLORLESS'],
       p2ActiveId: 'char-dio-brando', // 140 HP non-Joestar
       p2BenchIds: ['char-joseph-joestar'], // 120 HP Joestar on opponent's bench!
@@ -2001,6 +2001,14 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     });
     expect(state.phase).toBe('PREPARATION'); // Playing a Location does NOT end the turn
     expect(state.activeLocation?.cardId).toBe('loc-mansion-de-los-joestar');
+    // Cannot play a second Location in the same turn!
+    const secondLocRes = dispatchAction(state, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    expect(secondLocRes.ok).toBe(false);
+    expect(secondLocRes.error).toContain('Solo puedes jugar 1 carta de Lugar por turno');
     expect(state.players.P1.active!.currentHp).toBe(140); // 130 + 10
     expect(state.players.P2.active!.currentHp).toBe(140); // Dio Brando unchanged!
     expect(state.players.P2.bench[0]!.currentHp).toBe(130); // Opponent's Joseph Joestar ALSO gets +10 HP!

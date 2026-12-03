@@ -347,6 +347,7 @@ export function applyChooseStartingActive(
     state.activePlayerId = state.firstPlayerId;
     const firstPlayer = state.players[state.firstPlayerId];
     firstPlayer.cardsDrawnThisTurn = 0;
+    firstPlayer.locationsPlayedThisTurn = 0;
 
     state.phase = 'DRAW';
     pushEvent(state, eventsOut, {

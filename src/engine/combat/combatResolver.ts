@@ -55,6 +55,7 @@ export function startNextTurn(
   player.bonusEnergyAttachmentsThisTurn = 0;
   player.evolutionsPlayedThisTurn = 0;
   player.itemsPlayedThisTurn = 0;
+  player.locationsPlayedThisTurn = 0;
   player.extraCombatActionsRemaining = 0;
   player.usedOncePerTurnKeys = [];
   player.cardsDrawnThisTurn = 0;
