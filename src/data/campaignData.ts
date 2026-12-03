@@ -842,6 +842,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 6,
     title: 'Choque de Linajes en Roma',
     location: 'Fuente de Roma · Italia',
+    initialLocationId: 'loc-roma',
     storyText:
       'En busca de los otros Hombres del Pilar, Joseph conoce a Caesar Zeppeli y ambos miden su orgullo y sus técnicas de Hamon en una plaza romana.',
     opponentName: 'Caesar Zeppeli',
@@ -868,6 +869,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 7,
     title: 'El Muro del Coliseo Subterráneo',
     location: 'Catacumbas de Roma',
+    initialLocationId: 'loc-roma',
     storyText:
       'Tras dos mil años de letargo, Wamuu, Esidisi y Kars despiertan en las catacumbas bajo el Coliseo de Roma con un poder aterrador.',
     opponentName: 'Los Tres Hombres del Pilar',
@@ -893,6 +895,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 8,
     title: 'El Anillo de la Muerte',
     location: 'Salón Subterráneo · Roma',
+    initialLocationId: 'loc-roma',
     storyText:
       'Wamuu acepta el desafío de Joseph y le implanta un anillo de veneno en la aorta (y Esidisi otro en la tráquea): tienes 33 días para volverte digno.',
     opponentName: 'Wamuu · Pacto de 33 Días',

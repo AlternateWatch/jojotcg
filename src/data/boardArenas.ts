@@ -5,7 +5,8 @@ export type BoardArenaId =
   | 'castillo-de-dio'
   | 'transatlantico-america'
   | 'nueva-york'
-  | 'mexico-desert';
+  | 'mexico-desert'
+  | 'roma-colosseum';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -81,6 +82,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Meseta desértica bajo sol abrasador, cactus órgano y saguaros, mesas de arenisca, pozo y ruinas aztecas, viento de arena y calima solar.',
   },
+  {
+    id: 'roma-colosseum',
+    name: 'Roma',
+    subtitle: 'Coliseo Romano y Fuente · 1938',
+    partLabel: 'Parte 2',
+    accentHex: '#f43f5e',
+    features:
+      'Arena del Coliseo Romano bajo sol mediterráneo, gradas de travertino con arcos, columnas clásicas, fuente de Roma, cipreses y estandartes imperiales.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -95,6 +105,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-transatlantico-rumbo-a-america': 'transatlantico-america',
   'loc-nueva-york': 'nueva-york',
   'loc-mexico': 'mexico-desert',
+  'loc-roma': 'roma-colosseum',
 };
 
 export interface ResolveBoardArenaInput {

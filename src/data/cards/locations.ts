@@ -91,4 +91,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'DISABLE_VAMPIRE_REGEN_AND_ELECTRIC_BONUS_VS_UNDEAD', bonusDamage: 10 }],
     tags: ['official', 'location', 'mexico', 'desert', 'hamon'],
   },
+  {
+    id: 'loc-roma',
+    name: 'Roma',
+    type: 'LOCATION',
+    part: 2,
+    imageId: 'roma',
+    assetFolder: 'locations',
+    description:
+      'La ciudad del maravilloso Coliseo Romano. Al estar en activo: Todos los Hombres del Pilar ganan +10 PV y sus ataques infligen +10 de daño.',
+    effects: [{ kind: 'PILLAR_MAN_HP_AND_DAMAGE_BONUS', bonusHp: 10, bonusDamage: 10 }],
+    tags: ['official', 'location', 'roma', 'colosseum', 'pillar-man'],
+  },
 ];

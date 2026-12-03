@@ -186,8 +186,9 @@ export const PRESET_DECKS: SavedDeck[] = [
       ...repeat('item-flecha-de-stand', 2),
       ...repeat('item-comida-de-tonio', 2),
       ...repeat('item-suministros-speedwagon', 2),
+      'loc-roma',
       ...repeat('energy-psychic', 12),
-      ...repeat('energy-light', 11),
+      ...repeat('energy-light', 10),
     ],
   },
   {

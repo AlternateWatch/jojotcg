@@ -299,6 +299,11 @@ export type LocationEffect =
   | {
       kind: 'DISABLE_VAMPIRE_REGEN_AND_ELECTRIC_BONUS_VS_UNDEAD';
       bonusDamage: number;
+    }
+  | {
+      kind: 'PILLAR_MAN_HP_AND_DAMAGE_BONUS';
+      bonusHp: number;
+      bonusDamage: number;
     };
 
 export interface LocationCard extends BaseCard {

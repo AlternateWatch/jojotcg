@@ -147,6 +147,11 @@ export function getLocationHpBonusForCharacter(
       (isJoestarCharacter(inst.cardId) || isJoestarCharacter(profile.currentCardId))
     ) {
       bonus += eff.bonusHp;
+    } else if (
+      eff.kind === 'PILLAR_MAN_HP_AND_DAMAGE_BONUS' &&
+      profile.categories.includes('PILLAR_MAN')
+    ) {
+      bonus += eff.bonusHp;
     }
   }
   return bonus;
@@ -181,6 +186,11 @@ export function getLocationDamageBonusForCharacter(
       defenderProfile &&
       (defenderProfile.categories.includes('VAMPIRE') ||
         defenderProfile.categories.includes('PILLAR_MAN'))
+    ) {
+      bonus += eff.bonusDamage;
+    } else if (
+      eff.kind === 'PILLAR_MAN_HP_AND_DAMAGE_BONUS' &&
+      profile.categories.includes('PILLAR_MAN')
     ) {
       bonus += eff.bonusDamage;
     }

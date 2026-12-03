@@ -2762,6 +2762,288 @@ function buildMexicoDesert(scene: THREE.Scene, isMobile: boolean): SceneHandles 
   return h;
 }
 
+// =============================================================================
+// ARENA 8: ROMA (Sunlit Roman Colosseum Arena, Travertine Arches, Fountain & Cypresses)
+// =============================================================================
+function buildRomaColosseum(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root } = h;
+
+  // Bright sunlit Italian Mediterranean afternoon sky
+  scene.background = new THREE.Color(0x6da6d8);
+  scene.fog = new THREE.FogExp2(0x98bdd9, 0.012);
+
+  // Mediterranean sunlight + travertine marble bounce
+  const hemi = new THREE.HemisphereLight(0xd9ecff, 0x8f7a5e, 1.2);
+  root.add(hemi);
+
+  const sunLight = new THREE.DirectionalLight(0xffe9bf, 2.4);
+  sunLight.position.set(-11, 19, 8);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 46;
+  sunLight.shadow.camera.left = -16;
+  sunLight.shadow.camera.right = 16;
+  sunLight.shadow.camera.top = 14;
+  sunLight.shadow.camera.bottom = -14;
+  sunLight.shadow.bias = -0.0005;
+  root.add(sunLight);
+
+  // Procedural Colosseum Arena Sand & Travertine Stone Mosaic Ring
+  const arenaFloorTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#d8c39e';
+      ctx.fillRect(0, 0, w, h2);
+
+      // Subtle arena sand grain & chariot/footstep rings
+      for (let i = 0; i < 4200; i++) {
+        const rx = (Math.sin(i * 23.1) * 0.5 + 0.5) * w;
+        const ry = (Math.cos(i * 37.9) * 0.5 + 0.5) * h2;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(155, 130, 96, 0.25)' : 'rgba(250, 240, 218, 0.28)';
+        ctx.fillRect(rx, ry, 2, 2);
+      }
+
+      // Concentric Roman arena hypogeum mosaic rings
+      ctx.strokeStyle = 'rgba(140, 108, 72, 0.35)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h2 / 2, w * 0.44, h2 * 0.41, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(180, 146, 98, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h2 / 2, w * 0.32, h2 * 0.29, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    },
+    1,
+    1,
+  );
+  h.textures.push(arenaFloorTex);
+
+  // Roman Travertine Stone Arch Wall texture
+  const travertineTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#d5c1a0';
+      ctx.fillRect(0, 0, w, h2);
+      // Stone block courses
+      ctx.strokeStyle = 'rgba(110, 92, 68, 0.4)';
+      ctx.lineWidth = 2;
+      for (let y = 0; y < h2; y += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      // Dark Colosseum arch recesses (2 rows)
+      ctx.fillStyle = '#3b3025';
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 4; col++) {
+          const ax = col * 64 + 14;
+          const ay = row * 124 + 26;
+          ctx.fillRect(ax, ay + 16, 36, 68);
+          ctx.beginPath();
+          ctx.arc(ax + 18, ay + 18, 18, Math.PI, 0);
+          ctx.fill();
+        }
+      }
+    },
+    3,
+    1,
+  );
+  h.textures.push(travertineTex);
+
+  // Outer lush Roman park grass base (matching the green parks around the Colosseum in Roma.png)
+  const parkMat = new THREE.MeshStandardMaterial({
+    color: 0x4c7c3e,
+    roughness: 0.92,
+    metalness: 0.02,
+  });
+  const parkGround = new THREE.Mesh(new THREE.PlaneGeometry(46, 38), parkMat);
+  parkGround.rotation.x = -Math.PI / 2;
+  parkGround.position.y = -0.15;
+  parkGround.receiveShadow = true;
+  root.add(parkGround);
+
+  // Central Oval Roman Colosseum Arena Floor
+  const arenaMat = new THREE.MeshStandardMaterial({
+    map: arenaFloorTex,
+    roughness: 0.88,
+    metalness: 0.04,
+  });
+  const arenaFloor = new THREE.Mesh(new THREE.CylinderGeometry(10.8, 11.0, 0.22, 36), arenaMat);
+  arenaFloor.scale.set(1.02, 1, 0.72);
+  arenaFloor.position.set(0, -0.05, 0.2);
+  arenaFloor.receiveShadow = true;
+  root.add(arenaFloor);
+
+  // Curved Colosseum Travertine Seating Tiers & Arched Walls framing North, West, and East
+  const travertineMat = new THREE.MeshStandardMaterial({
+    map: travertineTex,
+    roughness: 0.82,
+    metalness: 0.05,
+  });
+  const marbleMat = new THREE.MeshStandardMaterial({
+    color: 0xe6d9c2,
+    roughness: 0.62,
+    metalness: 0.08,
+  });
+  const bannerMat = new THREE.MeshStandardMaterial({
+    color: 0xb91c1c,
+    roughness: 0.65,
+    metalness: 0.1,
+  });
+
+  // Curved Colosseum arcade wall segments along the northern semicircle (angle -0.15pi to 1.15pi)
+  const segCount = 14;
+  for (let i = 0; i < segCount; i++) {
+    const theta = -0.12 * Math.PI + (i / (segCount - 1)) * (1.24 * Math.PI);
+    const rx = Math.cos(theta) * 10.6;
+    const rz = -Math.sin(theta) * 7.6 + 0.3;
+
+    // Lower seating tier
+    const tier1 = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.35, 1.35), marbleMat);
+    tier1.position.set(rx * 0.92, 0.65, rz * 0.92);
+    tier1.lookAt(0, 0.65, 0.3);
+    tier1.castShadow = true;
+    tier1.receiveShadow = true;
+    root.add(tier1);
+
+    // Tall outer arched Colosseum facade
+    const outerHeight = i >= 2 && i <= segCount - 3 ? 3.9 : 2.7;
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(2.85, outerHeight, 1.25), travertineMat);
+    wall.position.set(rx * 1.07, outerHeight / 2, rz * 1.07);
+    wall.lookAt(0, outerHeight / 2, 0.3);
+    wall.castShadow = true;
+    wall.receiveShadow = true;
+    root.add(wall);
+
+    // Crimson imperial Roman banners every 3rd bay
+    if (i % 3 === 1) {
+      const banner = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.35, 0.08), bannerMat);
+      banner.position.set(rx * 0.96, 1.65, rz * 0.96);
+      banner.lookAt(0, 1.65, 0.3);
+      root.add(banner);
+    }
+  }
+
+  // Classical Roman Corinthian Marble Columns flanking the arena entrances
+  const colGeo = new THREE.CylinderGeometry(0.24, 0.28, 3.1, 10);
+  const capGeo = new THREE.BoxGeometry(0.75, 0.25, 0.75);
+  for (const [cx, cz] of [
+    [-8.2, 3.2],
+    [8.2, 3.2],
+    [-6.6, -5.2],
+    [6.6, -5.2],
+  ] as [number, number][]) {
+    const col = new THREE.Mesh(colGeo, marbleMat);
+    col.position.set(cx, 1.55, cz);
+    col.castShadow = true;
+    const cap = new THREE.Mesh(capGeo, marbleMat);
+    cap.position.set(cx, 3.15, cz);
+    const base = new THREE.Mesh(capGeo, marbleMat);
+    base.position.set(cx, 0.12, cz);
+    root.add(col, cap, base);
+  }
+
+  // Fountain of Rome (homage to Joseph vs Caesar's fountain duel!) on lower-left terrace
+  const fountainGroup = new THREE.Group();
+  fountainGroup.position.set(-8.6, 0, 5.2);
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.45, 14), marbleMat);
+  basin.position.y = 0.22;
+  basin.castShadow = true;
+  const waterDisc = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.02, 1.02, 0.06, 14),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.18, metalness: 0.35 }),
+  );
+  waterDisc.position.y = 0.42;
+  const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.95, 10), marbleMat);
+  spout.position.y = 0.65;
+  fountainGroup.add(basin, waterDisc, spout);
+  root.add(fountainGroup);
+
+  // Mediterranean Italian Cypress Trees behind the Colosseum walls
+  const cypressMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.85 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4028, roughness: 0.9 });
+  const cypressSpots: Array<[number, number, number]> = [
+    [-11.8, -5.8, 1.1],
+    [-12.6, -2.5, 0.95],
+    [-11.4, 1.8, 1.05],
+    [11.8, -5.5, 1.15],
+    [12.5, -2.2, 0.95],
+    [11.3, 2.0, 1.0],
+    [-4.2, -9.8, 1.1],
+    [4.4, -9.7, 1.05],
+  ];
+  cypressSpots.forEach(([tx, tz, sc], idx) => {
+    const tree = new THREE.Group();
+    tree.position.set(tx, -0.1, tz);
+    tree.scale.setScalar(sc);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.9, 6), trunkMat);
+    trunk.position.y = 0.45;
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.55, 3.4, 8), cypressMat);
+    crown.position.y = 2.4;
+    crown.castShadow = true;
+    tree.add(trunk, crown);
+    root.add(tree);
+    h.swayers.push({ obj: tree, ampZ: 0.02, speed: 1.2 + idx * 0.1, phase: idx * 0.8 });
+  });
+
+  // 2 Roman Stone Braziers flanking the north imperial arch (1 subtle dynamic warm light)
+  for (const [bx, bz, withLight] of [
+    [-3.2, -6.1, true],
+    [3.2, -6.1, false],
+  ] as [number, number, boolean][]) {
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 1.05, 8), marbleMat);
+    ped.position.set(bx, 0.52, bz);
+    ped.castShadow = true;
+    root.add(ped);
+
+    const flame = createShaderFlame(bx, 1.12, bz, {
+      scale: 0.72,
+      outerColor: 0xea580c,
+      midColor: 0xf59e0b,
+      coreColor: 0xfef3c7,
+      lightColor: 0xffb347,
+      lightIntensity: 2.2,
+      lightDistance: 12,
+      withLight,
+      phase: bx,
+    });
+    h.flames.push(flame);
+    root.add(flame.group);
+  }
+
+  // Imperial Roman Gold & Crimson Duel Zone Frame + Floor Aura
+  addDuelZoneFrame(root, 0xd97706, 0xfef3c7, h.pulsers);
+  const aura = createFloorAura(3.9, 0xd97706, 0xf43f5e);
+  aura.mesh.position.y = 0.075;
+  root.add(aura.mesh);
+  h.shaderUniforms.push(aura.uniforms);
+
+  // Floating sunlit Mediterranean dust / arena motes
+  const orbTex = makeSpriteTexture('ORB');
+  h.textures.push(orbTex);
+  const motes = createParticleSystem(
+    isMobile ? 24 : 46,
+    0xfef08a,
+    0.26,
+    { minX: -9.5, maxX: 9.5, minY: 0.3, maxY: 4.5, minZ: -6.5, maxZ: 5.5 },
+    'FLOAT',
+    orbTex,
+    0.4,
+  );
+  h.particles.push(motes);
+  root.add(motes.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
@@ -2770,6 +3052,7 @@ const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'transatlantico-america': 0x38bdf8,
   'nueva-york': 0xf59e0b,
   'mexico-desert': 0xfde047,
+  'roma-colosseum': 0xf43f5e,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -2788,6 +3071,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildNuevaYork(scene, isMobile);
     case 'mexico-desert':
       return buildMexicoDesert(scene, isMobile);
+    case 'roma-colosseum':
+      return buildRomaColosseum(scene, isMobile);
   }
 }
 
