@@ -1099,26 +1099,13 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
 
     const scene = new THREE.Scene();
 
-    // ~75 degree top-down 3D perspective camera (atan2(15.8, 4.23) = 75.01 deg)
+    // Fixed ~75 degree top-down 3D perspective camera (atan2(15.8, 4.23) = 75.01 deg)
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    const BASE_CAM_Y = 15.8;
-    const BASE_CAM_Z = 4.23;
-    camera.position.set(0, BASE_CAM_Y, BASE_CAM_Z);
+    camera.position.set(0, 15.8, 4.23);
     camera.lookAt(0, 0, 0);
 
     const handles = buildArenaScene(arenaId, scene);
     scene.add(handles.root);
-
-    // Subtle mouse parallax for tactile 3D depth
-    const targetMouse = { x: 0, y: 0 };
-    const smoothMouse = { x: 0, y: 0 };
-    const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-      targetMouse.x = nx;
-      targetMouse.y = ny;
-    };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const onResize = () => {
       const w = host.clientWidth || window.innerWidth;
@@ -1138,14 +1125,6 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       const elapsed = (now - startTs) / 1000;
       lastTs = now;
-
-      // Smooth 75-deg camera sway + subtle mouse parallax
-      smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.04;
-      smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.04;
-      camera.position.x = smoothMouse.x * 0.5 + Math.sin(elapsed * 0.35) * 0.14;
-      camera.position.y = BASE_CAM_Y + Math.cos(elapsed * 0.28) * 0.12;
-      camera.position.z = BASE_CAM_Z + smoothMouse.y * 0.32;
-      camera.lookAt(0, 0, 0);
 
       // Animate organic flickering flames & firelights
       for (const f of handles.flames) {
@@ -1222,7 +1201,6 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       handles.root.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
