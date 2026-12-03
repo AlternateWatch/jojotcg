@@ -313,6 +313,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 6,
     title: 'La Respiración del Hamon',
     location: 'Ribera del Támesis · 1888',
+    initialLocationId: 'loc-windknights-lot',
     storyText:
       'Tras recuperarse gracias a Erina, Jonathan conoce al barón Will A. Zeppeli, quien le despierta la energía solar del Hamon.',
     opponentName: 'Will A. Zeppeli',
@@ -338,6 +339,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 7,
     title: 'La Prueba de la Copa de Vino',
     location: 'Colinas hacia Windknight’s Lot',
+    initialLocationId: 'loc-windknights-lot',
     storyText:
       'Sin derramar una sola gota de vino, Jonathan perfecciona el Sendō Hamon Overdrive bajo la exigente tutela de Zeppeli.',
     opponentName: 'Will A. Zeppeli · Maestro del Hamon',
