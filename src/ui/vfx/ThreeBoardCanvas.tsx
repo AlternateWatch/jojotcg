@@ -113,8 +113,8 @@ const FIRE_FRAG = /* glsl */ `
   }
   float fbm(vec2 p) {
     float v = 0.0;
-    float a = 0.52;
-    for (int i = 0; i < 4; i++) {
+    float a = 0.54;
+    for (int i = 0; i < 3; i++) {
       v += a * noise(p);
       p *= 2.05;
       a *= 0.5;
@@ -245,8 +245,8 @@ const MIST_FRAG = /* glsl */ `
   }
   float fbm(vec2 p) {
     float v = 0.0;
-    float a = 0.5;
-    for (int i = 0; i < 4; i++) {
+    float a = 0.54;
+    for (int i = 0; i < 3; i++) {
       v += a * noise(p);
       p *= 2.02;
       a *= 0.5;
@@ -400,12 +400,12 @@ function createShaderFlame(
     side: THREE.DoubleSide,
   });
 
-  // 3 crossed planes (0°, 60°, 120°) for lush 360-degree volumetric fire at 75° viewing angle!
-  const planeGeo = new THREE.PlaneGeometry(1.15 * scale, 1.75 * scale, 6, 10);
+  // 2 crossed planes (0° & 90°) for lush 360-degree volumetric fire with 33% fewer fragments
+  const planeGeo = new THREE.PlaneGeometry(1.18 * scale, 1.75 * scale, 4, 8);
   planeGeo.translate(0, 0.82 * scale, 0);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     const p = new THREE.Mesh(planeGeo, mat);
-    p.rotation.y = (i * Math.PI) / 3;
+    p.rotation.y = (i * Math.PI) / 2 + Math.PI / 4;
     group.add(p);
   }
 
@@ -868,8 +868,9 @@ function buildJoestarMansion(scene: THREE.Scene, isMobile: boolean): SceneHandle
       midColor: 0xff8c1a,
       coreColor: 0xfff6c2,
       lightColor: 0xff6a1a,
-      lightIntensity: 5.5,
-      lightDistance: 14,
+      lightIntensity: 6.2,
+      lightDistance: 16,
+      withLight: i === 0 || i === 3,
       phase: i * 1.57,
     });
     flames.push(flame);
@@ -1125,8 +1126,9 @@ function buildOgreStreet(scene: THREE.Scene, isMobile: boolean): SceneHandles {
       midColor: 0xffd43b,
       coreColor: 0xffffff,
       lightColor: 0xffbb55,
-      lightIntensity: 5.0,
-      lightDistance: 13.5,
+      lightIntensity: 5.8,
+      lightDistance: 16,
+      withLight: i === 0 || i === 3,
       phase: i * 1.8,
     });
     flames.push(flame);
@@ -1320,8 +1322,9 @@ function buildColosseumRuins(scene: THREE.Scene, isMobile: boolean): SceneHandle
       midColor: 0xffb703,
       coreColor: 0xe6fff5,
       lightColor: 0xff8833,
-      lightIntensity: 5.0,
-      lightDistance: 13.5,
+      lightIntensity: 5.8,
+      lightDistance: 16,
+      withLight: i === 0 || i === 3,
       phase: i * 1.5,
     });
     flames.push(flame);
@@ -1491,8 +1494,9 @@ function buildCairoDesert(scene: THREE.Scene, isMobile: boolean): SceneHandles {
       midColor: 0xffb703,
       coreColor: 0xfff8d6,
       lightColor: 0xffa23a,
-      lightIntensity: 4.6,
-      lightDistance: 12.5,
+      lightIntensity: 5.5,
+      lightDistance: 15,
+      withLight: i === 0 || i === 3,
       phase: i * 1.4,
     });
     flames.push(flame);
@@ -1667,8 +1671,9 @@ function buildDioMansion(scene: THREE.Scene, isMobile: boolean): SceneHandles {
       midColor: 0xf2c12e,
       coreColor: 0xffffff,
       lightColor: 0xc084fc,
-      lightIntensity: 5.2,
-      lightDistance: 14.5,
+      lightIntensity: 6.0,
+      lightDistance: 16.5,
+      withLight: i === 0 || i === 3,
       phase: i * 1.6,
     });
     flames.push(flame);
@@ -1842,9 +1847,12 @@ function buildMoriohTown(scene: THREE.Scene, isMobile: boolean): SceneHandles {
     const roof = new THREE.Mesh(new THREE.ConeGeometry(0.74, 0.5, 4), stoneMat);
     roof.rotation.y = Math.PI / 4;
     roof.position.y = 3.34;
-    const light = new THREE.PointLight(0xffb3d9, 3.8, 11.5, 1.7);
-    light.position.set(0, 2.8, 0);
-    g.add(base, post, lanternBox, roof, light);
+    g.add(base, post, lanternBox, roof);
+    if (i === 0 || i === 3) {
+      const light = new THREE.PointLight(0xffb3d9, 4.4, 14, 1.7);
+      light.position.set(0, 2.8, 0);
+      g.add(light);
+    }
     root.add(g);
 
     const flame = createShaderFlame(lx, 2.52, lz, {
@@ -1934,10 +1942,13 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
 
     const width = host.clientWidth || window.innerWidth;
     const height = host.clientHeight || window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.35));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // All shadow-casting architecture is static -> bake shadow map ONCE on load (saves ~50% GPU!)
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.16;
     host.appendChild(renderer.domElement);
@@ -1966,10 +1977,31 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
     let rafId = 0;
     let lastTs = performance.now();
     const startTs = lastTs;
+    // Cap background 3D board to ~40 FPS (25ms) on desktop / ~30 FPS (33ms) on mobile for low GPU/battery usage
+    const minFrameMs = isMobile ? 33 : 25;
+    let isVisible = !document.hidden;
+
+    const onVisibilityChange = () => {
+      isVisible = !document.hidden;
+      if (isVisible) {
+        lastTs = performance.now();
+        if (!rafId) rafId = requestAnimationFrame(animate);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     const animate = (now: number) => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      const rawMs = now - lastTs;
+      if (rawMs < minFrameMs) return;
+      const dt = Math.min(0.06, rawMs / 1000);
       const elapsed = (now - startTs) / 1000;
       lastTs = now;
 
@@ -2056,7 +2088,8 @@ export function ThreeBoardCanvas({ arenaId }: ThreeBoardCanvasProps) {
     rafId = requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
       handles.root.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
