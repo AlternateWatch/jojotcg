@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
   AlertCircle,
@@ -174,13 +174,6 @@ export function BattleView() {
     foilCardIds?: string[];
   } | null>(null);
   const [showThemePicker, setShowThemePicker] = useState(false);
-  const [arenaTransitionBanner, setArenaTransitionBanner] = useState<{
-    name: string;
-    subtitle: string;
-    accentHex: string;
-    key: number;
-  } | null>(null);
-  const prevBoardArenaRef = useRef<string | null | undefined>(undefined);
   const tabletopControls = useAnimationControls();
 
   const isSpectator = mode === 'ONLINE' && onlineRole === 'SPECTATOR';
@@ -200,33 +193,6 @@ export function BattleView() {
     activeLocationCardId: gameState?.activeLocation?.cardId ?? null,
   });
   const activeBoardArena = activeBoardArenaId ? BOARD_ARENA_BY_ID[activeBoardArenaId] : null;
-
-  useEffect(() => {
-    if (!gameState) {
-      prevBoardArenaRef.current = undefined;
-      setArenaTransitionBanner(null);
-      return;
-    }
-    if (prevBoardArenaRef.current === undefined) {
-      prevBoardArenaRef.current = activeBoardArenaId;
-      return;
-    }
-    if (prevBoardArenaRef.current !== activeBoardArenaId) {
-      prevBoardArenaRef.current = activeBoardArenaId;
-      if (activeBoardArenaId) {
-        const def = BOARD_ARENA_BY_ID[activeBoardArenaId];
-        setArenaTransitionBanner({
-          name: def.name,
-          subtitle: def.subtitle,
-          accentHex: def.accentHex,
-          key: Date.now(),
-        });
-        const timer = window.setTimeout(() => setArenaTransitionBanner(null), 1900);
-        return () => window.clearTimeout(timer);
-      }
-      setArenaTransitionBanner(null);
-    }
-  }, [activeBoardArenaId, gameState]);
 
   const copyOnlineCode = () => {
     if (!onlineRoomCode || !navigator.clipboard?.writeText) return;
@@ -765,53 +731,6 @@ export function BattleView() {
               <ThreeBoardCanvas arenaId={activeBoardArenaId} />
             </Suspense>
             <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(6,5,8,0.52)_100%)]" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* DYNAMIC LOCATION TRANSFORMATION FLASH & BANNER */}
-      <AnimatePresence>
-        {arenaTransitionBanner && (
-          <motion.div
-            key={arenaTransitionBanner.key}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center"
-          >
-            <motion.div
-              initial={{ opacity: 0.55, scale: 0.7 }}
-              animate={{ opacity: 0, scale: 1.8 }}
-              transition={{ duration: 0.75, ease: 'easeOut' }}
-              className="absolute inset-0"
-              style={{
-                background: `radial-gradient(circle at center, ${arenaTransitionBanner.accentHex}66 0%, transparent 65%)`,
-              }}
-            />
-            <motion.div
-              initial={{ opacity: 0, y: 24, scale: 0.88 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -16, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-              className="-skew-x-10 border-4 border-[#060508] bg-[#110d17]/95 px-7 py-3 text-center shadow-[8px_8px_0_#060508]"
-              style={{ borderColor: arenaTransitionBanner.accentHex }}
-            >
-              <div className="skew-x-10">
-                <div
-                  className="font-jojo-heading text-[11px] tracking-[0.28em] uppercase"
-                  style={{ color: arenaTransitionBanner.accentHex }}
-                >
-                  ¡ESCENARIO 3D ACTIVADO!
-                </div>
-                <div className="font-jojo-display text-2xl tracking-wider text-[#f5efe0] uppercase sm:text-3xl">
-                  {arenaTransitionBanner.name}
-                </div>
-                <div className="text-[11px] font-medium text-zinc-300">
-                  {arenaTransitionBanner.subtitle}
-                </div>
-              </div>
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
