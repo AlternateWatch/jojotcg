@@ -177,6 +177,7 @@ export const OFFICIAL_LOCATION_IMAGE_IDS = new Set<string>([
   'mexico',
   'roma',
   'venecia',
+  'isla-air-supplena',
 ]);
 
 export const OFFICIAL_CARD_EXTENSIONS: Record<string, 'webp'> = {

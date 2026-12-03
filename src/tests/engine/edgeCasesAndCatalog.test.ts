@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(9);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(10);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2391,6 +2391,62 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     // 4. Campaign Part 2 Venice palace stage (p2-s12) starts with loc-venecia active!
     const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2)!;
     expect(part2.stages.find((s) => s.id === 'p2-s12')!.initialLocationId).toBe('loc-venecia');
+  });
+
+  it('supports Isla Air Supplena Location (end-of-turn draw 1 extra card if Active has >=3 energies)', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(
+        path.join(projectRoot, 'public', 'assets', 'cards', 'locations', 'isla-air-supplena.png'),
+      ),
+    ).toBe(true);
+
+    // 1. With only 2 energies attached -> does NOT draw at end of turn
+    let state2 = buildControlledBattleState({
+      p1ActiveId: 'char-joseph-joestar',
+      p1ActiveEnergies: ['ELECTRIC', 'ELECTRIC'],
+      p1Hand: ['loc-isla-air-supplena'],
+      p2ActiveId: 'char-esidisi',
+      phase: 'PREPARATION',
+    });
+    state2 = mustDispatch(state2, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    expect(state2.activeLocation?.cardId).toBe('loc-isla-air-supplena');
+    const handBefore2 = state2.players.P1.hand.length;
+    state2 = mustDispatch(state2, { type: 'END_TURN', playerId: 'P1' });
+    expect(state2.players.P1.hand.length).toBe(handBefore2);
+
+    // 2. With 3 energies attached -> draws 1 extra card at end of turn!
+    let state3 = buildControlledBattleState({
+      p1ActiveId: 'char-joseph-joestar',
+      p1ActiveEnergies: ['ELECTRIC', 'ELECTRIC', 'COLORLESS'],
+      p1Hand: ['loc-isla-air-supplena'],
+      p2ActiveId: 'char-esidisi',
+      phase: 'PREPARATION',
+    });
+    state3 = mustDispatch(state3, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    const handBefore3 = state3.players.P1.hand.length;
+    state3 = mustDispatch(state3, { type: 'END_TURN', playerId: 'P1' });
+    expect(state3.players.P1.hand.length).toBe(handBefore3 + 1);
+
+    // 3. Campaign Part 2 Air Supplena stages (p2-s9, p2-s10, p2-s11) start with loc-isla-air-supplena!
+    const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2)!;
+    expect(part2.stages.find((s) => s.id === 'p2-s9')!.initialLocationId).toBe(
+      'loc-isla-air-supplena',
+    );
+    expect(part2.stages.find((s) => s.id === 'p2-s10')!.initialLocationId).toBe(
+      'loc-isla-air-supplena',
+    );
+    expect(part2.stages.find((s) => s.id === 'p2-s11')!.initialLocationId).toBe(
+      'loc-isla-air-supplena',
+    );
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

@@ -7,7 +7,8 @@ export type BoardArenaId =
   | 'nueva-york'
   | 'mexico-desert'
   | 'roma-colosseum'
-  | 'venecia-canals';
+  | 'venecia-canals'
+  | 'air-supplena';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -101,6 +102,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Aguas turquesas del Gran Canal, puente de Rialto, palacios venecianos con contraventanas verdes, góndolas balanceándose y postes de amarre.',
   },
+  {
+    id: 'air-supplena',
+    name: 'Isla Air Supplena',
+    subtitle: 'Ciudadela del Hamon y Pilar Aceitado · 1938',
+    partLabel: 'Parte 2',
+    accentHex: '#facc15',
+    features:
+      'Patio de piedra sobre acantilados del Adriático, la Torre del Infierno (Pilar Aceitado), agujas góticas de la ciudadela y chispas doradas de Hamon.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -117,6 +127,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-mexico': 'mexico-desert',
   'loc-roma': 'roma-colosseum',
   'loc-venecia': 'venecia-canals',
+  'loc-isla-air-supplena': 'air-supplena',
 };
 
 export interface ResolveBoardArenaInput {

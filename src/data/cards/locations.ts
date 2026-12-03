@@ -115,4 +115,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'BURN_IMMUNITY_AND_WATER_DAMAGE_BONUS', bonusDamage: 10 }],
     tags: ['official', 'location', 'venecia', 'water', 'burn-immunity'],
   },
+  {
+    id: 'loc-isla-air-supplena',
+    name: 'Isla Air Supplena',
+    type: 'LOCATION',
+    part: 2,
+    imageId: 'isla-air-supplena',
+    assetFolder: 'locations',
+    description:
+      'Una isla en la costa de Italia, preparada con las pruebas más difíciles para cualquiera que quiera entrenar su Hamon. Al estar en activo: Al final de tu turno, si tu personaje activo tiene 3 o más energías unidas, roba una carta extra.',
+    effects: [{ kind: 'END_TURN_DRAW_IF_ACTIVE_ENERGIES_AT_LEAST', minEnergies: 3, drawCount: 1 }],
+    tags: ['official', 'location', 'air-supplena', 'hamon', 'draw'],
+  },
 ];

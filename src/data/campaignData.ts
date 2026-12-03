@@ -921,6 +921,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 9,
     title: 'La Prueba de Air Supplena',
     location: 'Isla Air Supplena · Venecia',
+    initialLocationId: 'loc-isla-air-supplena',
     storyText:
       'Caesar lleva a Joseph ante la misteriosa maestra Lisa Lisa, quien les impone la máscara respiratoria para forjar su Hamon en 30 días.',
     opponentName: 'Entrenamiento de Air Supplena',
@@ -951,6 +952,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 10,
     title: 'La Torre del Infierno',
     location: 'Pilar Aceitado · Isla Air Supplena',
+    initialLocationId: 'loc-isla-air-supplena',
     storyText:
       '¡MINIJEFE 2! Escala el pilar aceitado de 24 metros y supera la prueba definitiva de Hamon de la maestra Lisa Lisa para ganar 1 Sobre de Parte 2.',
     opponentName: 'Lisa Lisa · Maestra Hamon',
@@ -986,6 +988,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     stageNumber: 11,
     title: 'Sangre Hirviendo en la Isla',
     location: 'Palacio de Air Supplena · Venecia',
+    initialLocationId: 'loc-isla-air-supplena',
     storyText:
       'Esidisi se infiltra en Air Supplena, acaba con Loggins y desata su Modo Llama contra Joseph en un duelo mortal de ingenio y estrategia.',
     opponentName: 'Esidisi · Rey de la Llama',

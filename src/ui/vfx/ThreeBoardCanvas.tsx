@@ -3323,6 +3323,242 @@ function buildVeneciaCanals(scene: THREE.Scene, isMobile: boolean): SceneHandles
   return h;
 }
 
+// =============================================================================
+// ARENA 10: ISLA AIR SUPPLENA (Hamon Citadel, Hell Climb Pillar & Adriatic Cliffs)
+// =============================================================================
+function buildAirSupplena(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root } = h;
+
+  // Crisp windswept Adriatic coastal daylight sky
+  scene.background = new THREE.Color(0x5b8ab5);
+  scene.fog = new THREE.FogExp2(0x80a6c7, 0.014);
+
+  // Bright solar Hamon sunlight + cool coastal sky bounce
+  const hemi = new THREE.HemisphereLight(0xd9ecff, 0x3b4d63, 1.18);
+  root.add(hemi);
+
+  const sunLight = new THREE.DirectionalLight(0xfff1c2, 2.4);
+  sunLight.position.set(-10, 20, 8);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 46;
+  sunLight.shadow.camera.left = -16;
+  sunLight.shadow.camera.right = 16;
+  sunLight.shadow.camera.top = 14;
+  sunLight.shadow.camera.bottom = -14;
+  sunLight.shadow.bias = -0.0005;
+  root.add(sunLight);
+
+  // Procedural Air Supplena Citadel Slate Courtyard with Golden Hamon Sunburst Inlay
+  const courtyardTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#6c7480';
+      ctx.fillRect(0, 0, w, h2);
+      // Stone slab grid
+      ctx.strokeStyle = 'rgba(32, 38, 46, 0.45)';
+      ctx.lineWidth = 3;
+      for (let x = 0; x <= w; x += 64) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h2);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h2; y += 64) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      // Subtle inlaid golden Hamon sunburst rings in the center
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(w / 2, h2 / 2, 165, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w / 2, h2 / 2, 95, 0, Math.PI * 2);
+      ctx.stroke();
+    },
+    1,
+    1,
+  );
+  h.textures.push(courtyardTex);
+
+  // Deep Adriatic sapphire coastal sea surrounding the island cliffs
+  const seaTex = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#1b4f7a';
+      ctx.fillRect(0, 0, w, h2);
+      for (let y = 0; y < h2; y += 10) {
+        ctx.fillStyle = y % 20 === 0 ? 'rgba(186, 230, 253, 0.25)' : 'rgba(12, 42, 72, 0.35)';
+        ctx.fillRect(0, y, w, 4);
+      }
+    },
+    6,
+    5,
+  );
+  h.textures.push(seaTex);
+
+  const seaPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(48, 40),
+    new THREE.MeshStandardMaterial({ map: seaTex, roughness: 0.28, metalness: 0.32 }),
+  );
+  seaPlane.rotation.x = -Math.PI / 2;
+  seaPlane.position.y = -1.4;
+  root.add(seaPlane);
+
+  // Rocky Coastal Cliff Base supporting the Air Supplena training courtyard
+  const cliffMat = new THREE.MeshStandardMaterial({ color: 0x4f5560, roughness: 0.92, metalness: 0.05 });
+  const citadelStoneMat = new THREE.MeshStandardMaterial({
+    color: 0x9aa3b0,
+    roughness: 0.72,
+    metalness: 0.12,
+  });
+  const darkSlateMat = new THREE.MeshStandardMaterial({
+    color: 0x303742,
+    roughness: 0.55,
+    metalness: 0.28,
+  });
+  const oiledPillarMat = new THREE.MeshStandardMaterial({
+    color: 0x262d38,
+    roughness: 0.18,
+    metalness: 0.65,
+  });
+  const hamonGoldMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.45,
+    roughness: 0.25,
+    metalness: 0.85,
+  });
+
+  const cliffBase = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 13.8, 1.4, 16), cliffMat);
+  cliffBase.scale.set(1.06, 1, 0.76);
+  cliffBase.position.set(0, -0.75, 0.4);
+  cliffBase.receiveShadow = true;
+  root.add(cliffBase);
+
+  // Central Training Courtyard Floor
+  const courtyard = new THREE.Mesh(
+    new THREE.BoxGeometry(14.8, 0.28, 9.6),
+    new THREE.MeshStandardMaterial({ map: courtyardTex, roughness: 0.78, metalness: 0.08 }),
+  );
+  courtyard.position.set(0, -0.05, 0.5);
+  courtyard.receiveShadow = true;
+  root.add(courtyard);
+
+  // Stone crenellated parapet wall segments along left & right flanks
+  for (const side of [-1, 1]) {
+    const parapet = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.75, 9.8), citadelStoneMat);
+    parapet.position.set(side * 7.55, 0.35, 0.5);
+    parapet.castShadow = true;
+    parapet.receiveShadow = true;
+    root.add(parapet);
+  }
+
+  // ICONIC CENTERPIECE: The Hell Climb Pillar (Pilar Aceitado) at the North edge!
+  const pillarGroup = new THREE.Group();
+  pillarGroup.position.set(0, 0, -7.2);
+  const pillarBase = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.1, 0.9, 14), citadelStoneMat);
+  pillarBase.position.y = 0.45;
+  pillarBase.castShadow = true;
+  const pillarShaft = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.28, 6.8, 16), oiledPillarMat);
+  pillarShaft.position.y = 3.9;
+  pillarShaft.castShadow = true;
+  // Glistening golden Hamon spiral rings climbing the oiled pillar
+  for (const ry of [1.6, 3.1, 4.6, 6.0]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18 - ry * 0.025, 0.075, 8, 20), hamonGoldMat);
+    ring.rotation.x = Math.PI / 2 + 0.12;
+    ring.position.y = ry;
+    pillarGroup.add(ring);
+  }
+  const pillarCap = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.05, 0.42, 16), citadelStoneMat);
+  pillarCap.position.y = 7.4;
+  pillarGroup.add(pillarBase, pillarShaft, pillarCap);
+  root.add(pillarGroup);
+
+  // Flanking Gothic Citadel Spires (matching the dramatic silhouette in Isla Air Supplena.png!)
+  const spireConfigs: Array<[number, number, number, number]> = [
+    [-5.8, -6.8, 1.35, 4.2],
+    [5.8, -6.8, 1.35, 4.2],
+    [-9.6, -4.6, 1.2, 3.8],
+    [9.6, -4.6, 1.2, 3.8],
+    [-9.8, 1.6, 1.05, 3.2],
+    [9.8, 1.6, 1.05, 3.2],
+  ];
+  for (const [sx, sz, sw, sh] of spireConfigs) {
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sw), citadelStoneMat);
+    tower.position.set(sx, sh / 2 - 0.1, sz);
+    tower.castShadow = true;
+    tower.receiveShadow = true;
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(sw * 0.72, 2.4, 4), darkSlateMat);
+    spire.rotation.y = Math.PI / 4;
+    spire.position.set(sx, sh + 1.05, sz);
+    spire.castShadow = true;
+    root.add(tower, spire);
+  }
+
+  // 2 Golden Hamon Training Braziers flanking the Hell Climb Pillar (1 dynamic light)
+  for (const [bx, bz, withLight] of [
+    [-3.1, -5.6, true],
+    [3.1, -5.6, false],
+  ] as [number, number, boolean][]) {
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.95, 8), citadelStoneMat);
+    ped.position.set(bx, 0.48, bz);
+    ped.castShadow = true;
+    root.add(ped);
+
+    const flame = createShaderFlame(bx, 1.05, bz, {
+      scale: 0.78,
+      outerColor: 0xd97706,
+      midColor: 0xfacc15,
+      coreColor: 0xfefce8,
+      lightColor: 0xfde047,
+      lightIntensity: 2.6,
+      lightDistance: 13,
+      withLight,
+      phase: bx,
+    });
+    h.flames.push(flame);
+    root.add(flame.group);
+  }
+
+  // Electric-Gold Hamon Duel Zone Frame & Solar Floor Aura
+  addDuelZoneFrame(root, 0xfacc15, 0xfef9c3, h.pulsers);
+  const aura = createFloorAura(4.0, 0xfacc15, 0x38bdf8);
+  aura.mesh.position.y = 0.1;
+  root.add(aura.mesh);
+  h.shaderUniforms.push(aura.uniforms);
+
+  // Coastal Adriatic Sea Spray Mist around the cliffs
+  const seaMist = createMistLayer(42, 30, -0.65, 0xbae6fd, 0.18, -0.04, 0.015);
+  h.shaderUniforms.push(seaMist.uniforms);
+  root.add(seaMist.mesh);
+
+  // Rising Golden Hamon Energy Sparks across the training courtyard
+  const orbTex = makeSpriteTexture('ORB');
+  h.textures.push(orbTex);
+  const hamonSparks = createParticleSystem(
+    isMobile ? 30 : 58,
+    0xfde047,
+    0.28,
+    { minX: -9.5, maxX: 9.5, minY: 0.2, maxY: 5.5, minZ: -7.5, maxZ: 5.5 },
+    'RISE',
+    orbTex,
+    0.72,
+  );
+  h.particles.push(hamonSparks);
+  root.add(hamonSparks.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
@@ -3333,6 +3569,7 @@ const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'mexico-desert': 0xfde047,
   'roma-colosseum': 0xf43f5e,
   'venecia-canals': 0x06b6d4,
+  'air-supplena': 0xfacc15,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -3355,6 +3592,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildRomaColosseum(scene, isMobile);
     case 'venecia-canals':
       return buildVeneciaCanals(scene, isMobile);
+    case 'air-supplena':
+      return buildAirSupplena(scene, isMobile);
   }
 }
 

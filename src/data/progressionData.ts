@@ -172,6 +172,7 @@ export const CARD_RARITY_MAP: Record<string, CardRarity> = {
   'loc-mexico': 'RARE',
   'loc-roma': 'RARE',
   'loc-venecia': 'RARE',
+  'loc-isla-air-supplena': 'RARE',
   'item-piedra-roja-de-aja': 'RARE',
   'item-cinta-de-caesar': 'RARE',
   'item-mechero-de-polpo': 'RARE',
@@ -371,6 +372,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-mexico',
       'loc-roma',
       'loc-venecia',
+      'loc-isla-air-supplena',
     ],
   },
   {
@@ -594,6 +596,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-mexico',
       'loc-roma',
       'loc-venecia',
+      'loc-isla-air-supplena',
     ],
   },
   {
@@ -878,6 +881,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-mexico',
       'loc-roma',
       'loc-venecia',
+      'loc-isla-air-supplena',
     ],
   },
 ];

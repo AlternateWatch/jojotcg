@@ -308,6 +308,11 @@ export type LocationEffect =
   | {
       kind: 'BURN_IMMUNITY_AND_WATER_DAMAGE_BONUS';
       bonusDamage: number;
+    }
+  | {
+      kind: 'END_TURN_DRAW_IF_ACTIVE_ENERGIES_AT_LEAST';
+      minEnergies: number;
+      drawCount: number;
     };
 
 export interface LocationCard extends BaseCard {

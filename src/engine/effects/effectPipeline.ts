@@ -1155,6 +1155,33 @@ export function resolveEndOfTurnEffects(
               );
             }
           }
+        } else if (
+          eff.kind === 'END_TURN_DRAW_IF_ACTIVE_ENERGIES_AT_LEAST' &&
+          player.active &&
+          player.active.attachedEnergies.length >= eff.minEnergies &&
+          player.deck.length > 0
+        ) {
+          const drawnCount = Math.min(eff.drawCount, player.deck.length);
+          for (let d = 0; d < drawnCount; d++) {
+            player.hand.push(player.deck.shift()!);
+          }
+          const activeName = getEffectiveCharacterProfile(player.active).name;
+          pushEvent(state, eventsOut, {
+            type: 'ABILITY_TRIGGERED',
+            playerId: endingPlayerId,
+            abilityName: activeLoc.name,
+            message: `¡${activeLoc.name}! ${activeName} tiene ${player.active.attachedEnergies.length} energías: ${player.name} roba ${drawnCount} carta extra.`,
+          });
+          pushEvent(state, eventsOut, {
+            type: 'CARD_DRAWN',
+            playerId: endingPlayerId,
+            count: drawnCount,
+            message: `${player.name} roba ${drawnCount} carta por ${activeLoc.name}.`,
+          });
+          checkImmediateDeckOut(state, eventsOut, endingPlayerId);
+          if (!isGameOver(state)) {
+            triggerOpponentExtraDrawReaction(state, eventsOut, endingPlayerId);
+          }
         }
       }
     }
