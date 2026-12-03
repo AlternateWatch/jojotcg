@@ -988,11 +988,17 @@ export function resolveEndOfTurnEffects(
       if (!findCharacterOnBoard(state, endingPlayerId, instId)) continue;
     }
 
-    // 3. Vampire Regeneration (+10 HP if no damage taken this turn)
+    // 3. Vampire Regeneration (+10 HP if no damage taken this turn, OR always if Castillo de Dio is active!)
+    const castilloIgnoresDamage = Boolean(
+      state.activeLocation &&
+        getLocationCard(state.activeLocation.cardId)?.effects.some(
+          (e) => e.kind === 'VAMPIRE_REGEN_IGNORE_DAMAGE',
+        ),
+    );
     if (
       (profile.signatureAbility.id === 'VAMPIRE_REGEN' ||
         profile.signatureAbility.id === 'VAMPIRE_FURY_DIO') &&
-      !character.tookDamageThisTurn
+      (!character.tookDamageThisTurn || castilloIgnoresDamage)
     ) {
       const maxHp = computeEffectiveMaxHp(state, endingPlayerId, character);
       if (character.currentHp < maxHp) {

@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(3);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(4);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2112,12 +2112,45 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     });
     expect(state.players.P2.active!.currentHp).toBe(100);
 
-    // Campaign Part 1 Windknight's Lot stages (p1-s8..p1-s13) start with loc-windknights-lot active!
+    // Campaign Part 1 Windknight's Lot stages (p1-s8..p1-s12) start with loc-windknights-lot active, and p1-s13 starts with loc-castillo-de-dio!
     const part1 = CAMPAIGN_PARTS.find((p) => p.part === 1)!;
-    for (const sid of ['p1-s8', 'p1-s9', 'p1-s10', 'p1-s11', 'p1-s12', 'p1-s13']) {
+    for (const sid of ['p1-s8', 'p1-s9', 'p1-s10', 'p1-s11', 'p1-s12']) {
       const stage = part1.stages.find((s) => s.id === sid)!;
       expect(stage.initialLocationId).toBe('loc-windknights-lot');
     }
+    expect(part1.stages.find((s) => s.id === 'p1-s13')!.initialLocationId).toBe(
+      'loc-castillo-de-dio',
+    );
+  });
+
+  it('supports Castillo de Dio Location (Vampire Regeneration activates at end of turn even after taking damage)', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(
+        path.join(projectRoot, 'public', 'assets', 'cards', 'locations', 'castillo-de-dio.png'),
+      ),
+    ).toBe(true);
+
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-dio-brando', // 140 HP Vampire with VAMPIRE_REGEN
+      p1Hand: ['loc-castillo-de-dio'],
+      p2ActiveId: 'char-jonathan-joestar',
+      phase: 'PREPARATION',
+    });
+    // Simulate Dio Brando already took damage this turn
+    state.players.P1.active!.currentHp = 100;
+    state.players.P1.active!.tookDamageThisTurn = true;
+
+    state = mustDispatch(state, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    expect(state.activeLocation?.cardId).toBe('loc-castillo-de-dio');
+
+    // End P1's turn: Vampire Regeneration MUST still trigger (+10 HP -> 110) despite tookDamageThisTurn === true!
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P1' });
+    expect(state.players.P1.active!.currentHp).toBe(110);
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

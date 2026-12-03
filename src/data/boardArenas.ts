@@ -1,7 +1,8 @@
 export type BoardArenaId =
   | 'joestar-mansion'
   | 'ogre-street'
-  | 'windknights-lot';
+  | 'windknights-lot'
+  | 'castillo-de-dio';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -41,6 +42,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Praderas verdes soleadas, árboles mecidos por el viento, casas medievales, montañas, espada (P)luck y motas doradas de luz.',
   },
+  {
+    id: 'castillo-de-dio',
+    name: 'Castillo de Dio',
+    subtitle: 'Fortaleza Gótica del Rey Vampiro · 1888',
+    partLabel: 'Parte 1',
+    accentHex: '#a855f7',
+    features:
+      'Torreones góticos bajo tormenta índigo, trono de Dio con Máscara de Piedra, braseros de fuego violeta y niebla vampírica.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -51,6 +61,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-mansion-de-los-joestar': 'joestar-mansion',
   'loc-ogre-street': 'ogre-street',
   'loc-windknights-lot': 'windknights-lot',
+  'loc-castillo-de-dio': 'castillo-de-dio',
 };
 
 export interface ResolveBoardArenaInput {

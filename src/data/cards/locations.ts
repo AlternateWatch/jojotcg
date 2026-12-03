@@ -43,4 +43,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'PLUCK_EQUIP_AND_BONUS', itemCardId: 'item-pluck', bonusDamage: 10 }],
     tags: ['official', 'location', 'windknights-lot', 'pluck'],
   },
+  {
+    id: 'loc-castillo-de-dio',
+    name: 'Castillo de Dio',
+    type: 'LOCATION',
+    part: 1,
+    imageId: 'castillo-de-dio',
+    assetFolder: 'locations',
+    description:
+      'La fortaleza de Dio Brando, rey de los vampiros. Al estar en activo: La habilidad REGENERACIÓN VAMPÍRICA de los vampiros se activa incluso aunque hayan recibido daño.',
+    effects: [{ kind: 'VAMPIRE_REGEN_IGNORE_DAMAGE' }],
+    tags: ['official', 'location', 'vampire', 'dio'],
+  },
 ];

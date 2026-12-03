@@ -286,6 +286,9 @@ export type LocationEffect =
       kind: 'PLUCK_EQUIP_AND_BONUS';
       itemCardId: string;
       bonusDamage: number;
+    }
+  | {
+      kind: 'VAMPIRE_REGEN_IGNORE_DAMAGE';
     };
 
 export interface LocationCard extends BaseCard {

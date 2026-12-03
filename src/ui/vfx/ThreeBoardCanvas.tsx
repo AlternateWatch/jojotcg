@@ -1466,10 +1466,276 @@ function buildWindknightsLot(scene: THREE.Scene, isMobile: boolean): SceneHandle
   return h;
 }
 
+// ============================================================================
+// 4. CASTILLO DE DIO (Gothic Vampire Fortress, Spires & Stone Mask Throne · 1888)
+// ============================================================================
+function buildCastilloDeDio(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root, flames, shaderUniforms, particles, pulsers, bobbers, textures } = h;
+
+  // Deep stormy indigo-violet Phantom Blood night sky
+  scene.background = new THREE.Color(0x110c24);
+  scene.fog = new THREE.FogExp2(0x1b1336, 0.022);
+
+  root.add(new THREE.HemisphereLight(0x7c68b8, 0x161020, 0.95));
+  root.add(new THREE.AmbientLight(0x3a2c5a, 0.85));
+  const moonLight = new THREE.DirectionalLight(0xb8b2ff, 1.25);
+  moonLight.position.set(8, 17, -7);
+  moonLight.castShadow = true;
+  moonLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  root.add(moonLight);
+
+  // PBR Dark Gothic Castle Flagstones + Mossy Cracks + Bump
+  const flagstoneTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, hh) => {
+      ctx.fillStyle = '#141322';
+      ctx.fillRect(0, 0, w, hh);
+      for (let y = 0; y < hh; y += 64) {
+        const off = ((y / 64) % 2) * 48;
+        for (let x = -48; x < w + 48; x += 96) {
+          const v = ((x * 3 + y * 7) % 3) * 7;
+          ctx.fillStyle = `rgb(${28 + v}, ${29 + v}, ${46 + v})`;
+          ctx.fillRect(x + off + 3, y + 3, 90, 58);
+          ctx.strokeStyle = 'rgba(10, 8, 18, 0.85)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(x + off + 3, y + 3, 90, 58);
+        }
+      }
+      // Eerie dark emerald-slate lichen veins matching the card art's shadowed castle
+      for (let i = 0; i < 20; i++) {
+        const mx = (i * 113) % w;
+        const my = (i * 167) % hh;
+        ctx.fillStyle = 'rgba(20, 68, 62, 0.18)';
+        ctx.beginPath();
+        ctx.arc(mx, my, 20 + (i % 18), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    5,
+    4,
+  );
+  const flagstoneBump = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, hh) => {
+      ctx.fillStyle = '#181818';
+      ctx.fillRect(0, 0, w, hh);
+      for (let y = 0; y < hh; y += 32) {
+        const off = ((y / 32) % 2) * 24;
+        for (let x = -24; x < w + 24; x += 48) {
+          ctx.fillStyle = '#a8a8a8';
+          ctx.fillRect(x + off + 2, y + 2, 44, 28);
+        }
+      }
+    },
+    5,
+    4,
+    false,
+  );
+  textures.push(flagstoneTex, flagstoneBump);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(38, 26),
+    new THREE.MeshStandardMaterial({
+      map: flagstoneTex,
+      bumpMap: flagstoneBump,
+      bumpScale: 0.08,
+      roughness: 0.78,
+      metalness: 0.18,
+    }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  root.add(floor);
+
+  // Crimson Vampire Carpet Runner leading toward Dio's Throne
+  const carpetMat = new THREE.MeshStandardMaterial({
+    color: 0x5c0f28,
+    roughness: 0.86,
+    metalness: 0.08,
+  });
+  const goldTrimMat = new THREE.MeshStandardMaterial({
+    color: 0xd4a428,
+    metalness: 0.9,
+    roughness: 0.24,
+  });
+  const runner = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 11.4), carpetMat);
+  runner.rotation.x = -Math.PI / 2;
+  runner.position.set(0, 0.015, -0.4);
+  runner.receiveShadow = true;
+  root.add(runner);
+  for (const sx of [-1.62, 1.62]) {
+    const trim = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 11.4), goldTrimMat);
+    trim.rotation.x = -Math.PI / 2;
+    trim.position.set(sx, 0.018, -0.4);
+    root.add(trim);
+  }
+
+  addDuelZoneFrame(root, 0xa855f7, 0xe6194b, pulsers);
+
+  // GLSL Blood-Moon Vampire Floor Aura
+  const aura = createFloorAura(3.35, 0xa855f7, 0xe6194b);
+  shaderUniforms.push(aura.uniforms);
+  root.add(aura.mesh);
+
+  // Shared Gothic Fortress Materials
+  const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x26293d, roughness: 0.78, metalness: 0.15 });
+  const mossyStoneMat = new THREE.MeshStandardMaterial({ color: 0x20323c, roughness: 0.82, metalness: 0.12 });
+  const spireMat = new THREE.MeshStandardMaterial({ color: 0x161529, roughness: 0.62, metalness: 0.28 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x1c1d28, metalness: 0.88, roughness: 0.3 });
+  const stainedGlassMat = new THREE.MeshStandardMaterial({
+    color: 0xc084fc,
+    emissive: 0x9333ea,
+    emissiveIntensity: 0.9,
+    roughness: 0.2,
+  });
+  const maskEmblemMat = new THREE.MeshStandardMaterial({
+    color: 0xf4ece1,
+    emissive: 0xe6194b,
+    emissiveIntensity: 0.55,
+    roughness: 0.35,
+    metalness: 0.3,
+  });
+  pulsers.push({ mat: stainedGlassMat, base: 0.78, amp: 0.3, speed: 2.1, phase: 0.5 });
+  pulsers.push({ mat: maskEmblemMat, base: 0.5, amp: 0.35, speed: 2.7, phase: 0 });
+
+  // Upper Center Landmark: Dio's Gothic Vampire Throne & Hovering Stone Mask Relic
+  const dais = new THREE.Group();
+  dais.position.set(0, 0, -5.65);
+  const step1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.34, 2.2), darkStoneMat);
+  step1.position.y = 0.17;
+  step1.receiveShadow = true;
+  const step2 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.34, 1.5), mossyStoneMat);
+  step2.position.y = 0.51;
+  const throneSeat = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 1.0), darkStoneMat);
+  throneSeat.position.y = 0.95;
+  throneSeat.castShadow = true;
+  const throneBack = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.2, 0.24), darkStoneMat);
+  throneBack.position.set(0, 1.85, -0.4);
+  throneBack.castShadow = true;
+  const throneCushion = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 0.84), carpetMat);
+  throneCushion.position.set(0, 1.25, 0.04);
+  for (const sx of [-0.62, 0, 0.62]) {
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 4), ironMat);
+    spike.position.set(sx, 3.22, -0.4);
+    dais.add(spike);
+  }
+
+  // Hovering Stone Mask Relic above the throne
+  const stoneMask = new THREE.Group();
+  stoneMask.position.set(0, 2.65, 0.28);
+  const maskFace = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.64, 0.14), maskEmblemMat);
+  const maskCrown = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.26, 4), goldTrimMat);
+  maskCrown.position.y = 0.42;
+  stoneMask.add(maskFace, maskCrown);
+  dais.add(step1, step2, throneSeat, throneBack, throneCushion, stoneMask);
+  root.add(dais);
+  bobbers.push({ obj: stoneMask, baseY: 2.65, ampY: 0.16, speed: 2.2, phase: 0, spinY: 0.75 });
+
+  // Twin Gothic Castle Spires & Cantilevered Stone Battlements at Upper Corners
+  for (const side of [-1, 1] as const) {
+    const tower = new THREE.Group();
+    tower.position.set(side * 8.6, 0, -5.0);
+    const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.45, 4.8, 8), mossyStoneMat);
+    towerBase.position.y = 2.4;
+    towerBase.castShadow = true;
+    const parapet = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.25, 0.55, 8), darkStoneMat);
+    parapet.position.y = 4.95;
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(1.32, 2.6, 8), spireMat);
+    spire.position.y = 6.5;
+    const lancet = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.15, 0.16), stainedGlassMat);
+    lancet.position.set(-side * 1.05, 3.0, 0.58);
+    lancet.rotation.y = -side * 0.52;
+    // Secondary turret turretlet echoing the castle silhouette
+    const subTurret = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 3.1, 7), darkStoneMat);
+    subTurret.position.set(-side * 1.5, 1.55, -0.6);
+    const subSpire = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.4, 7), spireMat);
+    subSpire.position.set(-side * 1.5, 3.8, -0.6);
+    tower.add(towerBase, parapet, spire, lancet, subTurret, subSpire);
+    root.add(tower);
+  }
+
+  // Left & Right Gothic Stone Buttress Pillars with Glowing Lancet Windows
+  for (const [px, pz] of [
+    [-8.7, -1.6],
+    [-8.7, 2.4],
+    [8.7, -1.6],
+    [8.7, 2.4],
+  ] as [number, number][]) {
+    const pillar = new THREE.Group();
+    pillar.position.set(px, 0, pz);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.35, 4.4, 1.35), darkStoneMat);
+    shaft.position.y = 2.2;
+    shaft.castShadow = true;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.12, 1.1, 4), spireMat);
+    cap.position.y = 4.95;
+    cap.rotation.y = Math.PI / 4;
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.42), stainedGlassMat);
+    glass.position.set(px < 0 ? 0.66 : -0.66, 2.4, 0);
+    pillar.add(shaft, cap, glass);
+    root.add(pillar);
+  }
+
+  // 4 Wrought-Iron Vampire Braziers with GLSL Violet-Crimson Fire (max 2 dynamic point lights!)
+  const brazierCoords: [number, number][] = [
+    [-6.8, -3.4],
+    [-6.8, 3.4],
+    [6.8, -3.4],
+    [6.8, 3.4],
+  ];
+  brazierCoords.forEach(([bx, bz], i) => {
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.4, 1.15, 8), ironMat);
+    stand.position.set(bx, 0.58, bz);
+    stand.castShadow = true;
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.28, 0.48, 8), ironMat);
+    bowl.position.set(bx, 1.3, bz);
+    root.add(stand, bowl);
+
+    const flame = createShaderFlame(bx, 1.48, bz, {
+      scale: 1.32,
+      outerColor: 0x7e22ce,
+      midColor: 0xe6194b,
+      coreColor: 0xfde68a,
+      lightColor: 0xc084fc,
+      lightIntensity: 5.5,
+      lightDistance: 16,
+      withLight: i === 0 || i === 3,
+      phase: i * 1.6,
+    });
+    flames.push(flame);
+    root.add(flame.group);
+  });
+
+  // GLSL Swirling Stormy Violet-Indigo Mist
+  const mist = createMistLayer(36, 24, 0.24, 0x6b46c1, 0.24, 0.04, -0.025);
+  shaderUniforms.push(mist.uniforms);
+  root.add(mist.mesh);
+
+  // Rising Crimson-Violet Vampire Embers
+  const orbTex = makeSpriteTexture('ORB');
+  textures.push(orbTex);
+  const embers = createParticleSystem(
+    isMobile ? 60 : 115,
+    0xd946ef,
+    0.32,
+    { minX: -11.5, maxX: 11.5, minY: 0.2, maxY: 7.2, minZ: -7.5, maxZ: 7.5 },
+    'RISE',
+    orbTex,
+    0.82,
+  );
+  particles.push(embers);
+  root.add(embers.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
   'windknights-lot': 0x9be2ff,
+  'castillo-de-dio': 0xa855f7,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -1480,6 +1746,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildOgreStreet(scene, isMobile);
     case 'windknights-lot':
       return buildWindknightsLot(scene, isMobile);
+    case 'castillo-de-dio':
+      return buildCastilloDeDio(scene, isMobile);
   }
 }
 

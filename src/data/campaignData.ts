@@ -514,7 +514,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 13,
     title: 'Asalto al Castillo de Dio',
     location: 'Torre del Castillo de Windknight’s Lot',
-    initialLocationId: 'loc-windknights-lot',
+    initialLocationId: 'loc-castillo-de-dio',
     storyText:
       'Tras el valiente sacrificio de Dire, Jonathan, Straizo y Tonpetty irrumpen en la torre del castillo y derrotan el cuerpo de Dio con el filo de (P)luck.',
     opponentName: 'Dio Brando · Rey de la Noche',

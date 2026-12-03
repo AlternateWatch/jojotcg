@@ -171,6 +171,7 @@ export const OFFICIAL_LOCATION_IMAGE_IDS = new Set<string>([
   'mansion-de-los-joestar',
   'ogre-street',
   'windknights-lot',
+  'castillo-de-dio',
 ]);
 
 export const OFFICIAL_CARD_EXTENSIONS: Record<string, 'webp'> = {
