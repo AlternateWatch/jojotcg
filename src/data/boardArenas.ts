@@ -1,5 +1,3 @@
-import type { CampaignStageDef } from './campaignData';
-
 export type BoardArenaId =
   | 'joestar-mansion'
   | 'ogre-street'
@@ -83,52 +81,24 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
 export interface ResolveBoardArenaInput {
   preference?: BoardArenaPreference;
   activeLocationCardId?: string | null;
-  campaignStage?: CampaignStageDef | null;
-  roguelikeAct?: number | null;
 }
 
 /**
  * Resolves which 3D Three.js Arena Board should render behind the duel tabletop:
  * 1. If preference is 'off', returns null (classic 2D playmat).
- * 2. If preference is a specific BoardArenaId, uses that override.
- * 3. In 'auto' mode:
- *    - Active Location card on the field takes top priority (live 3D transformation!).
- *    - Campaign stage location / part maps lore-accurately to its iconic arena.
- *    - Roguelike act maps to Part 1 / Part 3 / DIO's Mansion progression.
- *    - Free play / Online defaults to Mansión de los Joestar.
+ * 2. If preference is a specific BoardArenaId, forces that 3D arena.
+ * 3. In 'auto' mode (default):
+ *    - Base state is the classic 2D Playmat (returns null when no Location card is active).
+ *    - Playing a Location card dynamically transforms the board into its 3D Three.js Arena!
  */
 export function resolveBoardArenaId(input: ResolveBoardArenaInput): BoardArenaId | null {
   const pref = input.preference ?? 'auto';
   if (pref === 'off') return null;
   if (pref !== 'auto') return pref;
 
-  // 1. Active Location card overrides everything in real time
   if (input.activeLocationCardId && LOCATION_TO_ARENA[input.activeLocationCardId]) {
     return LOCATION_TO_ARENA[input.activeLocationCardId]!;
   }
 
-  // 2. Campaign stage lore-accurate mapping
-  const stage = input.campaignStage;
-  if (stage) {
-    const loc = `${stage.location} ${stage.title}`.toLowerCase();
-    if (loc.includes('ogre street') || loc.includes('londres')) return 'ogre-street';
-    if (loc.includes('mansión de dio') || loc.includes('puente de el cairo') || (stage.part === 3 && stage.stageNumber >= 25)) {
-      return 'dio-mansion';
-    }
-    if (loc.includes('mansión') || loc.includes('joestar')) return 'joestar-mansion';
-    if (stage.part === 1) return stage.stageNumber <= 6 ? 'joestar-mansion' : 'colosseum-ruins';
-    if (stage.part === 2) return 'colosseum-ruins';
-    if (stage.part === 3) return 'cairo-desert';
-    if (stage.part === 4) return 'morioh-town';
-  }
-
-  // 3. Roguelike Act mapping
-  if (typeof input.roguelikeAct === 'number') {
-    if (input.roguelikeAct <= 1) return 'joestar-mansion';
-    if (input.roguelikeAct === 2) return 'cairo-desert';
-    return 'dio-mansion';
-  }
-
-  // 4. Default showcase arena
-  return 'joestar-mansion';
+  return null;
 }

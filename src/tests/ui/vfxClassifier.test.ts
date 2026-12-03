@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_ARENAS, resolveBoardArenaId } from '../../data/boardArenas';
-import { getCampaignStageById } from '../../data/campaignData';
 import {
   extractCardPopups,
   extractThreeVfxCue,
@@ -127,43 +126,34 @@ describe('Combat Clarity & Three.js VFX Classifier', () => {
     expect(evoCue?.vfxType).toBe('EVOLUTION');
   });
 
-  it('resolves 3D Three.js Board Arenas from active Location cards, Campaign stages, Roguelike acts, and manual overrides', () => {
+  it('defaults to 2D playmat in auto mode and dynamically activates 3D arenas when a Location card is played', () => {
     expect(BOARD_ARENAS).toHaveLength(6);
 
-    // Manual off & explicit override
-    expect(resolveBoardArenaId({ preference: 'off', activeLocationCardId: 'loc-ogre-street' })).toBeNull();
-    expect(
-      resolveBoardArenaId({
-        preference: 'morioh-town',
-        activeLocationCardId: 'loc-mansion-de-los-joestar',
-      }),
-    ).toBe('morioh-town');
+    // Base state (auto, no active Location card) -> 2D Playmat (null)
+    expect(resolveBoardArenaId({ preference: 'auto', activeLocationCardId: null })).toBeNull();
+    expect(resolveBoardArenaId({})).toBeNull();
 
-    // Active Location card overrides Campaign stage in real time
+    // Playing a Location card dynamically switches to its 3D Three.js Arena
     expect(
       resolveBoardArenaId({
         preference: 'auto',
         activeLocationCardId: 'loc-mansion-de-los-joestar',
-        campaignStage: getCampaignStageById('p3-s23'),
       }),
     ).toBe('joestar-mansion');
     expect(
       resolveBoardArenaId({
         preference: 'auto',
         activeLocationCardId: 'loc-ogre-street',
-        campaignStage: getCampaignStageById('p2-s20'),
       }),
     ).toBe('ogre-street');
 
-    // Campaign stages map lore-accurately
-    expect(resolveBoardArenaId({ campaignStage: getCampaignStageById('p2-s20') })).toBe('colosseum-ruins');
-    expect(resolveBoardArenaId({ campaignStage: getCampaignStageById('p3-s18') })).toBe('cairo-desert');
-    expect(resolveBoardArenaId({ campaignStage: getCampaignStageById('p3-s30') })).toBe('dio-mansion');
-    expect(resolveBoardArenaId({ campaignStage: getCampaignStageById('p4-s10') })).toBe('morioh-town');
-
-    // Roguelike acts
-    expect(resolveBoardArenaId({ roguelikeAct: 1 })).toBe('joestar-mansion');
-    expect(resolveBoardArenaId({ roguelikeAct: 2 })).toBe('cairo-desert');
-    expect(resolveBoardArenaId({ roguelikeAct: 3 })).toBe('dio-mansion');
+    // Manual off & explicit override
+    expect(resolveBoardArenaId({ preference: 'off', activeLocationCardId: 'loc-ogre-street' })).toBeNull();
+    expect(
+      resolveBoardArenaId({
+        preference: 'dio-mansion',
+        activeLocationCardId: null,
+      }),
+    ).toBe('dio-mansion');
   });
 });

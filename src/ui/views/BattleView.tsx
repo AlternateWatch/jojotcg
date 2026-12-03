@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
   AlertCircle,
@@ -174,6 +174,13 @@ export function BattleView() {
     foilCardIds?: string[];
   } | null>(null);
   const [showThemePicker, setShowThemePicker] = useState(false);
+  const [arenaTransitionBanner, setArenaTransitionBanner] = useState<{
+    name: string;
+    subtitle: string;
+    accentHex: string;
+    key: number;
+  } | null>(null);
+  const prevBoardArenaRef = useRef<string | null | undefined>(undefined);
   const tabletopControls = useAnimationControls();
 
   const isSpectator = mode === 'ONLINE' && onlineRole === 'SPECTATOR';
@@ -691,47 +698,117 @@ export function BattleView() {
     cardPopups.filter((p) => p.targetInstanceId === instanceId);
 
   const handLen = myPlayer.hand.length;
-  const activeCampaignStage = activeCampaignStageId
-    ? getCampaignStageById(activeCampaignStageId)
-    : null;
   const boardPref: BoardArenaPreference = settings.boardArenaPreference ?? 'auto';
   const activeBoardArenaId = resolveBoardArenaId({
     preference: boardPref,
     activeLocationCardId: gameState.activeLocation?.cardId ?? null,
-    campaignStage: activeCampaignStage,
-    roguelikeAct:
-      activeRoguelikeNodeId && roguelikeRun
-        ? Math.max(1, Math.ceil(roguelikeRun.currentFloor / 10))
-        : null,
   });
   const activeBoardArena = activeBoardArenaId ? BOARD_ARENA_BY_ID[activeBoardArenaId] : null;
+
+  useEffect(() => {
+    if (prevBoardArenaRef.current === undefined) {
+      prevBoardArenaRef.current = activeBoardArenaId;
+      return;
+    }
+    if (prevBoardArenaRef.current !== activeBoardArenaId) {
+      prevBoardArenaRef.current = activeBoardArenaId;
+      if (activeBoardArenaId) {
+        const def = BOARD_ARENA_BY_ID[activeBoardArenaId];
+        setArenaTransitionBanner({
+          name: def.name,
+          subtitle: def.subtitle,
+          accentHex: def.accentHex,
+          key: Date.now(),
+        });
+        const timer = window.setTimeout(() => setArenaTransitionBanner(null), 1900);
+        return () => window.clearTimeout(timer);
+      }
+      setArenaTransitionBanner(null);
+    }
+  }, [activeBoardArenaId]);
 
   return (
     <div
       className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#0b090e]"
-      style={
-        activeBoardArenaId
-          ? undefined
-          : {
-              backgroundImage: `url(${theme.patternUrl})`,
-              backgroundSize: '340px',
-            }
-      }
+      style={{
+        backgroundImage: `url(${theme.patternUrl})`,
+        backgroundSize: '340px',
+      }}
     >
-      {/* THREE.JS 3D CUSTOM 75-DEG ARENA BOARD */}
-      {activeBoardArenaId ? (
-        <>
-          <Suspense fallback={null}>
-            <ThreeBoardCanvas arenaId={activeBoardArenaId} />
-          </Suspense>
-          <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(6,5,8,0.52)_100%)]" />
-        </>
-      ) : (
-        <div
-          className="pointer-events-none fixed inset-0"
-          style={{ background: theme.overlayGradient }}
-        />
-      )}
+      {/* BASE 2D PLAYMAT OVERLAY (visible by default; smoothly covered when a 3D Location Arena activates) */}
+      <div
+        className="pointer-events-none fixed inset-0 transition-opacity duration-700"
+        style={{
+          background: theme.overlayGradient,
+          opacity: activeBoardArenaId ? 0.12 : 1,
+        }}
+      />
+
+      {/* THREE.JS 3D CUSTOM 75-DEG ARENA BOARD (dynamically animates in when a Location card is active) */}
+      <AnimatePresence mode="wait">
+        {activeBoardArenaId && (
+          <motion.div
+            key={activeBoardArenaId}
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
+            className="pointer-events-none fixed inset-0 z-0"
+          >
+            <Suspense fallback={null}>
+              <ThreeBoardCanvas arenaId={activeBoardArenaId} />
+            </Suspense>
+            <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(6,5,8,0.52)_100%)]" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* DYNAMIC LOCATION TRANSFORMATION FLASH & BANNER */}
+      <AnimatePresence>
+        {arenaTransitionBanner && (
+          <motion.div
+            key={arenaTransitionBanner.key}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center"
+          >
+            <motion.div
+              initial={{ opacity: 0.55, scale: 0.7 }}
+              animate={{ opacity: 0, scale: 1.8 }}
+              transition={{ duration: 0.75, ease: 'easeOut' }}
+              className="absolute inset-0"
+              style={{
+                background: `radial-gradient(circle at center, ${arenaTransitionBanner.accentHex}66 0%, transparent 65%)`,
+              }}
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.88 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -16, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+              className="-skew-x-10 border-4 border-[#060508] bg-[#110d17]/95 px-7 py-3 text-center shadow-[8px_8px_0_#060508]"
+              style={{ borderColor: arenaTransitionBanner.accentHex }}
+            >
+              <div className="skew-x-10">
+                <div
+                  className="font-jojo-heading text-[11px] tracking-[0.28em] uppercase"
+                  style={{ color: arenaTransitionBanner.accentHex }}
+                >
+                  ¡ESCENARIO 3D ACTIVADO!
+                </div>
+                <div className="font-jojo-display text-2xl tracking-wider text-[#f5efe0] uppercase sm:text-3xl">
+                  {arenaTransitionBanner.name}
+                </div>
+                <div className="text-[11px] font-medium text-zinc-300">
+                  {arenaTransitionBanner.subtitle}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* THREE.JS 3D WEBGL COMBAT VFX STAGE */}
       <Suspense fallback={null}>
@@ -980,7 +1057,7 @@ export function BattleView() {
                       : 'text-zinc-200 hover:bg-white/10'
                   }`}
                 >
-                  <span>Automático (Escenario / Lugar)</span>
+                  <span>Dinámico (2D base + Lugar 3D)</span>
                   <span className="text-[10px] opacity-75">AUTO</span>
                 </button>
                 {BOARD_ARENAS.map((arena) => (
