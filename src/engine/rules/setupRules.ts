@@ -13,7 +13,10 @@ import {
 import type { RngProvider } from '../rng';
 import type { CombatEvent } from '../types/events';
 import type { GameState, PlayerId } from '../types/state';
-import { triggerOnEnterFieldAbility } from './turnRules';
+import {
+  triggerActiveLocationOnEnterEffects,
+  triggerOnEnterFieldAbility,
+} from './turnRules';
 
 export function validateMulliganAction(
   state: GameState,
@@ -335,6 +338,9 @@ export function applyChooseStartingActive(
     for (const b of state.players.P2.bench) {
       triggerOnEnterFieldAbility(state, eventsOut, 'P2', b);
     }
+
+    // Trigger any pre-placed Campaign Location on-enter effects now that both players have Active characters (e.g. Windknight's Lot -> (P)luck)
+    triggerActiveLocationOnEnterEffects(state, eventsOut);
 
     // Begin Turn 1 for firstPlayerId
     state.turnNumber = 1;

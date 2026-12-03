@@ -363,6 +363,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 8,
     title: 'Emboscada en el Túnel',
     location: 'Túnel de Windknight’s Lot',
+    initialLocationId: 'loc-windknights-lot',
     storyText:
       'En la niebla del túnel hacia Windknight’s Lot, Wang Chan y los sirvientes de Dio tienden una emboscada mortal al grupo.',
     opponentName: 'Wang Chan · Sirviente de Dio',
@@ -393,6 +394,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 9,
     title: 'El Despertar de los Caballeros Oscuros',
     location: 'Ruinas de Windknight’s Lot',
+    initialLocationId: 'loc-windknights-lot',
     storyText:
       'Dio congela el brazo de Zeppeli con su Vaporization Freezing Technique y resucita a los legendarios caballeros Bruford y Tarkus.',
     opponentName: 'Dio Brando & Caballeros Oscuros',
@@ -423,6 +425,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 10,
     title: 'Bruford y la Espada (P)luck',
     location: 'Cementerio de los Caballeros',
+    initialLocationId: 'loc-windknights-lot',
     storyText:
       '¡MINIJEFE 2! Duelo honorable contra Bruford y su Danse Macab-Hair. Al ser derrotado, recupera su alma noble y entrega la espada (P)luck a Jonathan.',
     opponentName: 'Bruford · Caballero Oscuro',
@@ -454,6 +457,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 11,
     title: 'La Cadena Mortal de Tarkus',
     location: 'Cámara de las Cadenas · Windknight’s Lot',
+    initialLocationId: 'loc-windknights-lot',
     storyText:
       'En la cámara de entrenamiento de los caballeros, Will A. Zeppeli sacrifica su vida y entrega su último Hamon a Jonathan para derribar al colosal Tarkus.',
     opponentName: 'Tarkus · Fuerza Sobrehumana',
@@ -480,6 +484,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 12,
     title: 'La Llegada de los Maestros del Tíbet',
     location: 'Puertas de Windknight’s Lot',
+    initialLocationId: 'loc-windknights-lot',
     storyText:
       'El maestro Tonpetty llega desde el Tíbet junto a Dire y Straizo. Dire pone a prueba a Jonathan con su Thunder Cross Split Attack antes de marchar al castillo.',
     opponentName: 'Tonpetty, Dire y Straizo',
@@ -509,6 +514,7 @@ const PART_1_STAGES: CampaignStageDef[] = [
     stageNumber: 13,
     title: 'Asalto al Castillo de Dio',
     location: 'Torre del Castillo de Windknight’s Lot',
+    initialLocationId: 'loc-windknights-lot',
     storyText:
       'Tras el valiente sacrificio de Dire, Jonathan, Straizo y Tonpetty irrumpen en la torre del castillo y derrotan el cuerpo de Dio con el filo de (P)luck.',
     opponentName: 'Dio Brando · Rey de la Noche',

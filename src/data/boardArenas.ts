@@ -1,6 +1,7 @@
 export type BoardArenaId =
   | 'joestar-mansion'
   | 'ogre-street'
+  | 'windknights-lot'
   | 'colosseum-ruins'
   | 'cairo-desert'
   | 'dio-mansion'
@@ -34,6 +35,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     partLabel: 'Parte 1',
     accentHex: '#60a5fa',
     features: 'Farolas de gas parpadeantes, lluvia animada, adoquines húmedos y niebla londinense.',
+  },
+  {
+    id: 'windknights-lot',
+    name: "Windknight's Lot",
+    subtitle: 'Aldea Medieval y Castillo de Dio · 1888',
+    partLabel: 'Parte 1',
+    accentHex: '#38bdf8',
+    features:
+      'Espada (P)luck flotando sobre el pedestal, torres góticas entre montañas, casas medievales, antorchas y niebla del valle.',
   },
   {
     id: 'colosseum-ruins',
@@ -76,6 +86,7 @@ export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fro
 const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-mansion-de-los-joestar': 'joestar-mansion',
   'loc-ogre-street': 'ogre-street',
+  'loc-windknights-lot': 'windknights-lot',
 };
 
 export interface ResolveBoardArenaInput {

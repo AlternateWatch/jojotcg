@@ -1159,6 +1159,262 @@ function buildOgreStreet(scene: THREE.Scene, isMobile: boolean): SceneHandles {
 }
 
 // ============================================================================
+// 2b. WINDKNIGHT'S LOT (Medieval Mountain Village, Castle & (P)luck Sword · 1888)
+// ============================================================================
+function buildWindknightsLot(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root, flames, shaderUniforms, particles, pulsers, bobbers, textures } = h;
+
+  scene.background = new THREE.Color(0x0a1017);
+  scene.fog = new THREE.FogExp2(0x131e2a, 0.023);
+
+  root.add(new THREE.AmbientLight(0x3a4f66, 1.25));
+  const moonLight = new THREE.DirectionalLight(0xc7dcff, 1.2);
+  moonLight.position.set(-7, 16, -6);
+  moonLight.castShadow = true;
+  moonLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  root.add(moonLight);
+
+  // PBR Mossy Medieval Cobblestone Plaza + Bump
+  const cobbleTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, hh) => {
+      ctx.fillStyle = '#1d2424';
+      ctx.fillRect(0, 0, w, hh);
+      for (let y = 0; y < hh; y += 48) {
+        const rowOff = ((y / 48) % 2) * 32;
+        for (let x = -32; x < w + 32; x += 64) {
+          const shade = ((x * 7 + y * 13) % 3) * 10;
+          ctx.fillStyle = `rgb(${44 + shade}, ${50 + shade}, ${54 + shade})`;
+          ctx.fillRect(x + rowOff + 3, y + 3, 58, 42);
+          ctx.strokeStyle = 'rgba(18, 36, 26, 0.65)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x + rowOff + 3, y + 3, 58, 42);
+        }
+      }
+      for (let i = 0; i < 24; i++) {
+        const mx = (i * 89) % w;
+        const my = (i * 137) % hh;
+        ctx.fillStyle = 'rgba(34, 72, 48, 0.22)';
+        ctx.beginPath();
+        ctx.arc(mx, my, 18 + (i % 14), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    6,
+    4,
+  );
+  const cobbleBump = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, hh) => {
+      ctx.fillStyle = '#202020';
+      ctx.fillRect(0, 0, w, hh);
+      for (let y = 0; y < hh; y += 24) {
+        const rowOff = ((y / 24) % 2) * 16;
+        for (let x = -16; x < w + 16; x += 32) {
+          ctx.fillStyle = '#b4b4b4';
+          ctx.fillRect(x + rowOff + 2, y + 2, 28, 20);
+        }
+      }
+    },
+    6,
+    4,
+    false,
+  );
+  textures.push(cobbleTex, cobbleBump);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(36, 24),
+    new THREE.MeshStandardMaterial({
+      map: cobbleTex,
+      bumpMap: cobbleBump,
+      bumpScale: 0.08,
+      roughness: 0.82,
+      metalness: 0.12,
+    }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  root.add(floor);
+
+  addDuelZoneFrame(root, 0x38bdf8, 0xf2c12e, pulsers);
+
+  // GLSL Hamon / (P)luck Knight Crest Floor Aura
+  const aura = createFloorAura(3.35, 0x38bdf8, 0xf2c12e);
+  shaderUniforms.push(aura.uniforms);
+  root.add(aura.mesh);
+
+  // Shared Medieval Materials
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x525a64, roughness: 0.78, metalness: 0.1 });
+  const darkSlateMat = new THREE.MeshStandardMaterial({ color: 0x262f3b, roughness: 0.65, metalness: 0.2 });
+  const mountainMat = new THREE.MeshStandardMaterial({ color: 0x1c2530, roughness: 0.9, metalness: 0.05 });
+  const plasterMat = new THREE.MeshStandardMaterial({ color: 0x9b9282, roughness: 0.82 });
+  const timberMat = new THREE.MeshStandardMaterial({ color: 0x35251a, roughness: 0.85 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x2a313a, metalness: 0.85, roughness: 0.32 });
+  const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xf2c12e,
+    emissive: 0x8a6408,
+    emissiveIntensity: 0.45,
+    metalness: 0.92,
+    roughness: 0.2,
+  });
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: 0xdceeff,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.55,
+    metalness: 0.95,
+    roughness: 0.12,
+  });
+  const windowGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xffc86b,
+    emissive: 0xff9b26,
+    emissiveIntensity: 0.85,
+    roughness: 0.25,
+  });
+  pulsers.push({ mat: bladeMat, base: 0.5, amp: 0.35, speed: 2.6, phase: 0 });
+  pulsers.push({ mat: windowGlowMat, base: 0.78, amp: 0.18, speed: 1.9, phase: 1.1 });
+
+  // Upper Center Landmark: Knight's Stone Pedestal & Hovering Sword (P)luck!
+  const pedestal = new THREE.Group();
+  pedestal.position.set(0, 0, -5.65);
+  const step1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.32, 2.0), darkSlateMat);
+  step1.position.y = 0.16;
+  step1.receiveShadow = true;
+  const step2 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.34, 1.3), stoneMat);
+  step2.position.y = 0.49;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.74, 0.75, 8), stoneMat);
+  plinth.position.y = 1.02;
+  plinth.castShadow = true;
+  pedestal.add(step1, step2, plinth);
+
+  const pluckSword = new THREE.Group();
+  pluckSword.position.set(0, 2.35, 0);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.55, 0.05), bladeMat);
+  blade.position.y = 0.12;
+  const bladeTip = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.35, 4), bladeMat);
+  bladeTip.position.y = -0.82;
+  bladeTip.rotation.x = Math.PI;
+  bladeTip.rotation.y = Math.PI / 4;
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.11, 0.14), goldMat);
+  guard.position.y = 0.88;
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.42, 8), timberMat);
+  grip.position.y = 1.14;
+  const pommel = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), goldMat);
+  pommel.position.y = 1.4;
+  pluckSword.add(blade, bladeTip, guard, grip, pommel);
+
+  const pluckLight = new THREE.PointLight(0x60c8ff, 4.4, 11, 1.7);
+  pluckLight.position.set(0, 2.5, 0.4);
+  pedestal.add(pluckSword, pluckLight);
+  root.add(pedestal);
+  bobbers.push({ obj: pluckSword, baseY: 2.35, ampY: 0.18, speed: 2.1, phase: 0, spinY: 0.9 });
+
+  // Jagged Alpine Mountain Peaks & Dio's Gothic Castle Spires at Upper Corners
+  for (const side of [-1, 1] as const) {
+    const crag1 = new THREE.Mesh(new THREE.ConeGeometry(2.6, 5.4, 6), mountainMat);
+    crag1.position.set(side * 10.2, 2.7, -6.2);
+    crag1.rotation.y = side * 0.4;
+    const crag2 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.8, 5), mountainMat);
+    crag2.position.set(side * 7.8, 1.9, -6.6);
+    root.add(crag1, crag2);
+
+    const tower = new THREE.Group();
+    tower.position.set(side * 8.4, 0, -4.9);
+    const towerBody = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 4.2, 8), stoneMat);
+    towerBody.position.y = 2.1;
+    towerBody.castShadow = true;
+    const towerSpire = new THREE.Mesh(new THREE.ConeGeometry(1.08, 1.95, 8), darkSlateMat);
+    towerSpire.position.y = 5.15;
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.68, 0.16), windowGlowMat);
+    win.position.set(-side * 0.72, 2.85, 0.42);
+    win.rotation.y = -side * 0.55;
+    tower.add(towerBody, towerSpire, win);
+    root.add(tower);
+  }
+
+  // Windknight's Lot Medieval Timber-Framed Cottages flanking Left & Right
+  for (const [hx, hz, rotY] of [
+    [-9.1, -1.5, 0.12],
+    [-9.2, 2.4, -0.08],
+    [9.1, -1.5, -0.12],
+    [9.2, 2.4, 0.08],
+  ] as [number, number, number][]) {
+    const house = new THREE.Group();
+    house.position.set(hx, 0, hz);
+    house.rotation.y = rotY;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.55, 2.6), stoneMat);
+    base.position.y = 0.275;
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.7, 2.45), plasterMat);
+    walls.position.y = 1.4;
+    walls.castShadow = true;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.95, 1.55, 4), darkSlateMat);
+    roof.position.y = 3.0;
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.14, 2.52), timberMat);
+    beam.position.y = 2.22;
+    const houseWin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 0.48), windowGlowMat);
+    houseWin.position.set(hx < 0 ? 1.06 : -1.06, 1.45, 0);
+    house.add(base, walls, roof, beam, houseWin);
+    root.add(house);
+  }
+
+  // 4 Medieval Iron-Banded Stone Braziers with GLSL Volumetric Torch Fire
+  const brazierCoords: [number, number][] = [
+    [-6.8, -3.4],
+    [-6.8, 3.4],
+    [6.8, -3.4],
+    [6.8, 3.4],
+  ];
+  brazierCoords.forEach(([bx, bz], i) => {
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 1.1, 8), stoneMat);
+    pillar.position.set(bx, 0.55, bz);
+    pillar.castShadow = true;
+    const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.26, 0.44, 8), ironMat);
+    basket.position.set(bx, 1.24, bz);
+    root.add(pillar, basket);
+
+    const flame = createShaderFlame(bx, 1.42, bz, {
+      scale: 1.25,
+      outerColor: 0xe64a19,
+      midColor: 0xffb703,
+      coreColor: 0xfff8dc,
+      lightColor: 0xff9b3d,
+      lightIntensity: 5.2,
+      lightDistance: 15,
+      withLight: i === 0 || i === 3,
+      phase: i * 1.4,
+    });
+    flames.push(flame);
+    root.add(flame.group);
+  });
+
+  // GLSL Volumetric Alpine Valley Mist drifting over Windknight's Lot
+  const mist = createMistLayer(34, 22, 0.24, 0x7aa2c9, 0.24, 0.045, 0.02);
+  shaderUniforms.push(mist.uniforms);
+  root.add(mist.mesh);
+
+  // Soft Glowing Mountain Mist Motes / Hamon Sparks
+  const orbTex = makeSpriteTexture('ORB');
+  textures.push(orbTex);
+  const motes = createParticleSystem(
+    isMobile ? 60 : 115,
+    0x93c5fd,
+    0.3,
+    { minX: -11.5, maxX: 11.5, minY: 0.2, maxY: 6.8, minZ: -7.5, maxZ: 7.5 },
+    'FLOAT',
+    orbTex,
+    0.78,
+  );
+  particles.push(motes);
+  root.add(motes.points);
+
+  return h;
+}
+
+// ============================================================================
 // 3. COLISEO DE ROMA (Pillar Men Ruins & Red Stone of Aja · 1938)
 // ============================================================================
 function buildColosseumRuins(scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -1898,6 +2154,7 @@ function buildMoriohTown(scene: THREE.Scene, isMobile: boolean): SceneHandles {
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
+  'windknights-lot': 0x7cb8ff,
   'colosseum-ruins': 0x45e5b0,
   'cairo-desert': 0xffcf70,
   'dio-mansion': 0xc084fc,
@@ -1910,6 +2167,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildJoestarMansion(scene, isMobile);
     case 'ogre-street':
       return buildOgreStreet(scene, isMobile);
+    case 'windknights-lot':
+      return buildWindknightsLot(scene, isMobile);
     case 'colosseum-ruins':
       return buildColosseumRuins(scene, isMobile);
     case 'cairo-desert':

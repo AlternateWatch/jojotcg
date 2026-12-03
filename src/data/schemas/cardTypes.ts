@@ -281,6 +281,11 @@ export type LocationEffect =
     }
   | {
       kind: 'END_TURN_BOTH_PLAYERS_COIN_BLEED';
+    }
+  | {
+      kind: 'PLUCK_EQUIP_AND_BONUS';
+      itemCardId: string;
+      bonusDamage: number;
     };
 
 export interface LocationCard extends BaseCard {

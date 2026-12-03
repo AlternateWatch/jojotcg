@@ -167,6 +167,11 @@ export function getLocationDamageBonusForCharacter(
       (isJoestarCharacter(inst.cardId) || isJoestarCharacter(profile.currentCardId))
     ) {
       bonus += eff.bonusDamage;
+    } else if (
+      eff.kind === 'PLUCK_EQUIP_AND_BONUS' &&
+      inst.attachedItems.some((it) => it.cardId === eff.itemCardId)
+    ) {
+      bonus += eff.bonusDamage;
     }
   }
   return bonus;

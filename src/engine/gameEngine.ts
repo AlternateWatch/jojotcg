@@ -486,7 +486,7 @@ export function dispatchAction(
       break;
 
     case 'PLAY_LOCATION':
-      applyPlayLocation(state, events, action.playerId, action.handIndex);
+      applyPlayLocation(state, events, action.playerId, action.handIndex, rng);
       break;
 
     case 'EVOLVE_CARD':

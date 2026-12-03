@@ -31,4 +31,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'END_TURN_BOTH_PLAYERS_COIN_BLEED' }],
     tags: ['official', 'location', 'ogre-street'],
   },
+  {
+    id: 'loc-windknights-lot',
+    name: "Windknight's Lot",
+    type: 'LOCATION',
+    part: 1,
+    imageId: 'windknights-lot',
+    assetFolder: 'locations',
+    description:
+      'Un pequeño y tranquilo pueblo escondido tras unas montañas, ahora convertido en una fábrica de zombies por Dio Brando. Al entrar en activo: Cada uno de los dos jugadores busca en su mazo a (P)luck. Si alguno de los dos jugadores la encuentra, (P)luck se une inmediatamente al personaje activo (si no lo está ya). Al estar en activo: (P)luck otorga 10 puntos extra de daño.',
+    effects: [{ kind: 'PLUCK_EQUIP_AND_BONUS', itemCardId: 'item-pluck', bonusDamage: 10 }],
+    tags: ['official', 'location', 'windknights-lot', 'pluck'],
+  },
 ];

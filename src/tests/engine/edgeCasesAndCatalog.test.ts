@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(2);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(3);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2058,6 +2058,58 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     state = mustDispatch(state, { type: 'END_TURN', playerId: 'P1' }, seqRng);
     expect(state.players.P1.active!.statuses.bleedStacks.length).toBe(1);
     expect(state.players.P2.active!.statuses.bleedStacks.length).toBe(0);
+  });
+
+  it("supports Windknight's Lot Location (auto-equips (P)luck from both decks on entry, +10 extra damage with (P)luck, pre-active in p1-s8..p1-s13)", () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(
+        path.join(projectRoot, 'public', 'assets', 'cards', 'locations', 'windknights-lot.png'),
+      ),
+    ).toBe(true);
+
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-jonathan-joestar',
+      p1Hand: ['loc-windknights-lot'],
+      p1Deck: ['energy-electric', 'item-pluck', 'energy-colorless'],
+      p1ActiveEnergies: ['COLORLESS'],
+      p2ActiveId: 'char-dio-brando', // 140 HP
+      p2Deck: ['item-pluck', 'energy-water'],
+      phase: 'PREPARATION',
+    });
+
+    state = mustDispatch(state, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+
+    expect(state.activeLocation?.cardId).toBe('loc-windknights-lot');
+    // Both players automatically found and equipped (P)luck from their decks!
+    expect(state.players.P1.active!.attachedItems.some((it) => it.cardId === 'item-pluck')).toBe(
+      true,
+    );
+    expect(state.players.P2.active!.attachedItems.some((it) => it.cardId === 'item-pluck')).toBe(
+      true,
+    );
+    expect(state.players.P1.deck).not.toContain('item-pluck');
+    expect(state.players.P2.deck).not.toContain('item-pluck');
+
+    // Jonathan's Zoom Punch: base 20 + 10 (P)luck + 10 Windknight's Lot = 40 dmg -> Dio 140 -> 100
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-zoom-punch',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(100);
+
+    // Campaign Part 1 Windknight's Lot stages (p1-s8..p1-s13) start with loc-windknights-lot active!
+    const part1 = CAMPAIGN_PARTS.find((p) => p.part === 1)!;
+    for (const sid of ['p1-s8', 'p1-s9', 'p1-s10', 'p1-s11', 'p1-s12', 'p1-s13']) {
+      const stage = part1.stages.find((s) => s.id === sid)!;
+      expect(stage.initialLocationId).toBe('loc-windknights-lot');
+    }
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

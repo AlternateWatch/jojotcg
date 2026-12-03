@@ -1433,11 +1433,52 @@ export function validatePlayLocation(
   return { ok: true };
 }
 
+export function triggerActiveLocationOnEnterEffects(
+  state: GameState,
+  eventsOut: CombatEvent[],
+  rng?: RngProvider,
+): void {
+  if (!state.activeLocation) return;
+  const activeLoc = getLocationCard(state.activeLocation.cardId);
+  if (!activeLoc) return;
+
+  const effectiveRng = rng ?? createSystemRng();
+  for (const eff of activeLoc.effects) {
+    if (eff.kind === 'PLUCK_EQUIP_AND_BONUS') {
+      const itemCard = getItemCard(eff.itemCardId);
+      const itemName = itemCard?.name ?? '(P)luck';
+      for (const pid of ['P1', 'P2'] as const) {
+        const p = state.players[pid];
+        if (!p.active) continue;
+        if (p.active.attachedItems.some((it) => it.cardId === eff.itemCardId)) continue;
+        const deckIdx = p.deck.indexOf(eff.itemCardId);
+        if (deckIdx === -1) continue;
+        p.deck.splice(deckIdx, 1);
+        p.deck = effectiveRng.shuffle(p.deck);
+        p.active.attachedItems.push({
+          instanceId: nextEntityId(state, 'itm'),
+          cardId: eff.itemCardId,
+          isFoil: Boolean(p.foilCardIds?.includes(eff.itemCardId)),
+        });
+        const activeName = getEffectiveCharacterProfile(p.active).name;
+        pushEvent(state, eventsOut, {
+          type: 'ABILITY_TRIGGERED',
+          playerId: pid,
+          abilityName: activeLoc.name,
+          message: `¡${activeLoc.name}! ${p.name} encuentra ${itemName} en su mazo y la equipa inmediatamente a ${activeName}.`,
+        });
+        checkImmediateDeckOut(state, eventsOut, pid, effectiveRng);
+      }
+    }
+  }
+}
+
 export function applyPlayLocation(
   state: GameState,
   eventsOut: CombatEvent[],
   playerId: PlayerId,
   handIndex: number,
+  rng?: RngProvider,
 ): void {
   const player = state.players[playerId];
   const cardId = player.hand.splice(handIndex, 1)[0]!;
@@ -1492,6 +1533,8 @@ export function applyPlayLocation(
       ? `${player.name} juega el Lugar ${newLoc.name}, reemplazando a ${replacedName} (afecta a ambos jugadores).`
       : `${player.name} juega el Lugar ${newLoc.name} en el centro del campo (afecta a ambos jugadores).`,
   });
+
+  triggerActiveLocationOnEnterEffects(state, eventsOut, rng);
 }
 
 export function validatePlayToBench(

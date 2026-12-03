@@ -165,6 +165,7 @@ export const CARD_RARITY_MAP: Record<string, CardRarity> = {
   'item-mascara-de-piedra': 'RARE',
   'loc-mansion-de-los-joestar': 'RARE',
   'loc-ogre-street': 'RARE',
+  'loc-windknights-lot': 'RARE',
   'item-piedra-roja-de-aja': 'RARE',
   'item-cinta-de-caesar': 'RARE',
   'item-mechero-de-polpo': 'RARE',
@@ -324,6 +325,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'item-estilo-de-combate-ogre-street',
       'loc-mansion-de-los-joestar',
       'loc-ogre-street',
+      'loc-windknights-lot',
     ],
   },
   {
@@ -573,6 +575,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'item-estilo-de-combate-ogre-street',
       'loc-mansion-de-los-joestar',
       'loc-ogre-street',
+      'loc-windknights-lot',
     ],
   },
   {
@@ -850,6 +853,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
     poolCardIds: [
       'loc-mansion-de-los-joestar',
       'loc-ogre-street',
+      'loc-windknights-lot',
     ],
   },
 ];
