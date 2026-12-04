@@ -316,6 +316,14 @@ export type PlayerPrompt =
       revealerPlayerId: PlayerId;
       revealCount: number;
       sourceLabel: string;
+    }
+  | {
+      kind: 'TRANSFER_KO_ENERGY_TO_BENCH';
+      playerId: PlayerId;
+      koCharacterName: string;
+      availableEnergies: EnergyType[];
+      eligibleTargetInstanceIds: string[];
+      sourceLabel: string;
     };
 
 export interface ActiveLocationState {

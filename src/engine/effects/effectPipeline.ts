@@ -461,6 +461,7 @@ export function handleCharacterKo(
       message: `${standProfile.name} regresa al mazo de ${owner.name} tras caer ${profile.name}.`,
     });
   }
+  const koAttachedEnergies = [...character.attachedEnergies];
   for (const energy of character.attachedEnergies) {
     owner.discard.push(`energy-${energy.toLowerCase()}`);
   }
@@ -625,6 +626,9 @@ export function handleCharacterKo(
     }
   }
 
+  // Capture bench ally IDs before step 9 potentially auto-promotes a sole bench character (for Hotel Gessler)
+  const koBenchTargetIds = owner.bench.map((b) => b.instanceId);
+
   // 9. If Active was KO'd, promote sole bench character or ask owner to choose replacement
   if (zone === 'ACTIVE') {
     if (owner.bench.length === 1) {
@@ -668,6 +672,24 @@ export function handleCharacterKo(
       filter: 'ANY',
       maxPickCount: 1,
       sourceLabel: 'Orientación (Kenny G)',
+    });
+  }
+
+  // 11. Hotel Gessler ("ON_KO_TRANSFER_ONE_ENERGY_TO_BENCH"): owner may move 1 attached energy from KO'd character to a bench ally
+  const activeLoc = state.activeLocation ? getLocationCard(state.activeLocation.cardId) : null;
+  if (
+    activeLoc?.effects.some((e) => e.kind === 'ON_KO_TRANSFER_ONE_ENERGY_TO_BENCH') &&
+    koAttachedEnergies.length > 0 &&
+    koBenchTargetIds.length > 0 &&
+    state.phase !== 'GAME_OVER'
+  ) {
+    enqueuePrompt(state, {
+      kind: 'TRANSFER_KO_ENERGY_TO_BENCH',
+      playerId: ownerPlayerId,
+      koCharacterName: profile.name,
+      availableEnergies: koAttachedEnergies,
+      eligibleTargetInstanceIds: koBenchTargetIds,
+      sourceLabel: activeLoc.name,
     });
   }
 

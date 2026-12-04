@@ -21,7 +21,8 @@ export type PromptResponsePayload =
   | { kind: 'CHOOSE_HAND_CHARACTER_SWAP'; handIndex: number }
   | { kind: 'CHOOSE_TOP_DECK_KEEP'; keepIndices: number[] }
   | { kind: 'CHOOSE_DARBY_COIN_FLIP'; flipIndex: number | null }
-  | { kind: 'CHOOSE_HAND_CARDS_TO_REVEAL'; handIndices: number[] };
+  | { kind: 'CHOOSE_HAND_CARDS_TO_REVEAL'; handIndices: number[] }
+  | { kind: 'TRANSFER_KO_ENERGY_TO_BENCH'; energyIndex: number | null; targetInstanceId?: string };
 
 export type GameAction =
   | { type: 'PERFORM_MULLIGAN'; playerId: PlayerId }

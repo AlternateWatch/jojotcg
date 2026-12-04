@@ -313,6 +313,9 @@ export type LocationEffect =
       kind: 'END_TURN_DRAW_IF_ACTIVE_ENERGIES_AT_LEAST';
       minEnergies: number;
       drawCount: number;
+    }
+  | {
+      kind: 'ON_KO_TRANSFER_ONE_ENERGY_TO_BENCH';
     };
 
 export interface LocationCard extends BaseCard {

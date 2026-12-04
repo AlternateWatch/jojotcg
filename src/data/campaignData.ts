@@ -1083,6 +1083,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     featuredCardId: 'char-wamuu',
     difficulty: 'NORMAL',
     isBoss: false,
+    initialLocationId: 'loc-hotel-gessler',
     opponentDeckIds: buildPart1Deck(
       ['char-wamuu', 'char-kars'],
       [
@@ -1112,6 +1113,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     featuredCardId: 'char-wamuu',
     difficulty: 'HARD',
     isBoss: true,
+    initialLocationId: 'loc-hotel-gessler',
     opponentDeckIds: buildPart1Deck(
       ['char-wamuu', 'char-kars', 'char-esidisi'],
       [

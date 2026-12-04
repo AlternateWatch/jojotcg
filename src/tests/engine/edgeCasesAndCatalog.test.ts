@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(10);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(11);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2447,6 +2447,59 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(part2.stages.find((s) => s.id === 'p2-s11')!.initialLocationId).toBe(
       'loc-isla-air-supplena',
     );
+  });
+
+  it('supports Hotel Gessler Location: when a character is KO-ed, owner can move 1 attached energy to a bench ally and Part 2 stages p2-s14/p2-s15 start with it', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(path.join(projectRoot, 'public', 'assets', 'cards', 'locations', 'hotel-gessler.png')),
+    ).toBe(true);
+
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-dio',
+      p1ActiveStandId: 'stand-the-world',
+      p1ActiveEnergies: ['PSYCHIC', 'PSYCHIC', 'PSYCHIC'],
+      p2ActiveId: 'char-caesar-zeppeli',
+      p2ActiveEnergies: ['WATER', 'LIGHT'],
+      p2BenchIds: ['char-joseph-joestar'],
+      phase: 'COMBAT',
+    });
+    state.activeLocation = { cardId: 'loc-hotel-gessler', playedBy: 'P2' };
+    state.players.P1.isAi = true; // Auto-draw prize card so Hotel Gessler prompt surfaces immediately
+    state.players.P2.active!.currentHp = 30;
+
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-muda-muda',
+    });
+
+    expect(state.pendingPrompt?.kind).toBe('TRANSFER_KO_ENERGY_TO_BENCH');
+    if (state.pendingPrompt?.kind === 'TRANSFER_KO_ENERGY_TO_BENCH') {
+      expect(state.pendingPrompt.playerId).toBe('P2');
+      expect(state.pendingPrompt.availableEnergies).toEqual(['WATER', 'LIGHT']);
+      expect(state.pendingPrompt.eligibleTargetInstanceIds).toHaveLength(1);
+      const josephId = state.pendingPrompt.eligibleTargetInstanceIds[0]!;
+      // Transfer 'LIGHT' (index 1) to Joseph (who auto-promoted to Active!)
+      state = mustDispatch(state, {
+        type: 'RESPOND_PROMPT',
+        playerId: 'P2',
+        response: {
+          kind: 'TRANSFER_KO_ENERGY_TO_BENCH',
+          energyIndex: 1,
+          targetInstanceId: josephId,
+        },
+      });
+    }
+    expect(state.pendingPrompt).toBeNull();
+    expect(state.players.P2.active?.attachedEnergies).toContain('LIGHT');
+    expect(state.players.P2.discard).toContain('energy-water');
+    expect(state.players.P2.discard).not.toContain('energy-light');
+
+    // Campaign Part 2 Hotel Gessler stages (p2-s14, p2-s15) start with loc-hotel-gessler
+    const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2)!;
+    expect(part2.stages.find((s) => s.id === 'p2-s14')!.initialLocationId).toBe('loc-hotel-gessler');
+    expect(part2.stages.find((s) => s.id === 'p2-s15')!.initialLocationId).toBe('loc-hotel-gessler');
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

@@ -178,6 +178,7 @@ export const OFFICIAL_LOCATION_IMAGE_IDS = new Set<string>([
   'roma',
   'venecia',
   'isla-air-supplena',
+  'hotel-gessler',
 ]);
 
 export const OFFICIAL_CARD_EXTENSIONS: Record<string, 'webp'> = {

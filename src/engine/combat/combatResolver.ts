@@ -1812,6 +1812,25 @@ export function validatePromptResponse(
       }
       return { ok: true };
     }
+    case 'TRANSFER_KO_ENERGY_TO_BENCH': {
+      const r = response as Extract<PromptResponsePayload, { kind: 'TRANSFER_KO_ENERGY_TO_BENCH' }>;
+      if (r.energyIndex === null) return { ok: true };
+      if (
+        !Number.isInteger(r.energyIndex) ||
+        r.energyIndex < 0 ||
+        r.energyIndex >= prompt.availableEnergies.length
+      ) {
+        return { ok: false, reason: 'Energía seleccionada no válida.' };
+      }
+      if (
+        !r.targetInstanceId ||
+        !prompt.eligibleTargetInstanceIds.includes(r.targetInstanceId) ||
+        !findCharacterOnBoard(state, playerId, r.targetInstanceId)
+      ) {
+        return { ok: false, reason: 'Aliado objetivo no válido.' };
+      }
+      return { ok: true };
+    }
   }
 }
 
@@ -2292,6 +2311,29 @@ export function resolvePendingPrompt(
         abilityName: prompt.sourceLabel,
         message: `¡${prompt.sourceLabel}! ${player.name} enseña ${chosenIds.length} carta(s) de su mano: ${names}.`,
       });
+      break;
+    }
+    case 'TRANSFER_KO_ENERGY_TO_BENCH': {
+      const r = response as Extract<PromptResponsePayload, { kind: 'TRANSFER_KO_ENERGY_TO_BENCH' }>;
+      if (r.energyIndex !== null && r.targetInstanceId) {
+        const chosenEnergy = prompt.availableEnergies[r.energyIndex]!;
+        const target = findCharacterOnBoard(state, playerId, r.targetInstanceId)?.character;
+        if (target) {
+          const discardCardId = `energy-${chosenEnergy.toLowerCase()}`;
+          const dIdx = player.discard.lastIndexOf(discardCardId);
+          if (dIdx !== -1) {
+            player.discard.splice(dIdx, 1);
+          }
+          target.attachedEnergies.push(chosenEnergy);
+          const targetName = getEffectiveCharacterProfile(target).name;
+          pushEvent(state, eventsOut, {
+            type: 'ABILITY_TRIGGERED',
+            playerId,
+            abilityName: prompt.sourceLabel,
+            message: `¡${prompt.sourceLabel}! ${player.name} traslada 1 energía ${chosenEnergy} de ${prompt.koCharacterName} a ${targetName}.`,
+          });
+        }
+      }
       break;
     }
   }

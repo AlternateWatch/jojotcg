@@ -602,6 +602,33 @@ function buildPromptResponse(
         handIndices: ranked,
       };
     }
+    case 'TRANSFER_KO_ENERGY_TO_BENCH': {
+      const liveTargets = prompt.eligibleTargetInstanceIds
+        .map((id) =>
+          player.active?.instanceId === id
+            ? player.active
+            : player.bench.find((b) => b.instanceId === id),
+        )
+        .filter((ch): ch is NonNullable<typeof ch> => Boolean(ch));
+      if (liveTargets.length === 0 || prompt.availableEnergies.length === 0) {
+        return { kind: 'TRANSFER_KO_ENERGY_TO_BENCH', energyIndex: null };
+      }
+      // Prefer active (newly promoted) or highest-HP target, matching a needed energy color
+      const target = [...liveTargets].sort((a, b) => {
+        const aActive = player.active?.instanceId === a.instanceId ? 100 : 0;
+        const bActive = player.active?.instanceId === b.instanceId ? 100 : 0;
+        return bActive + b.currentHp - (aActive + a.currentHp);
+      })[0]!;
+      const neededColors = new Set(
+        getAvailableAttacks(target).flatMap((a) => a.attack.energyCost),
+      );
+      const preferredEnergyIdx = prompt.availableEnergies.findIndex((e) => neededColors.has(e));
+      return {
+        kind: 'TRANSFER_KO_ENERGY_TO_BENCH',
+        energyIndex: preferredEnergyIdx >= 0 ? preferredEnergyIdx : 0,
+        targetInstanceId: target.instanceId,
+      };
+    }
     case 'SEARCH_DECK_CARDS': {
       const boardChars = [...(player.active ? [player.active] : []), ...player.bench];
       const candidates: { idx: number; score: number }[] = [];

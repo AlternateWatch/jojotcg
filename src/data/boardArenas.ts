@@ -8,7 +8,8 @@ export type BoardArenaId =
   | 'mexico-desert'
   | 'roma-colosseum'
   | 'venecia-canals'
-  | 'air-supplena';
+  | 'air-supplena'
+  | 'hotel-gessler';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -119,6 +120,16 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Patio de piedra sobre acantilados del Adriático, la Torre del Infierno (Pilar Aceitado), agujas góticas de la ciudadela y chispas doradas de Hamon.',
   },
+  {
+    id: 'hotel-gessler',
+    name: 'Hotel Gessler',
+    subtitle: 'Hotel Abandonado en los Alpes Suizos · 1938',
+    partLabel: 'Parte 2',
+    accentHex: '#38bdf8',
+    isBright: true,
+    features:
+      'Patio y hall nevado del Hotel Gessler entre picos alpinos y pinos nevados, columnas derruidas, cruz de piedra, rayo de sol atravesando las ruinas, burbujas doradas de Hamon y ventisca de nieve.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -136,6 +147,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-roma': 'roma-colosseum',
   'loc-venecia': 'venecia-canals',
   'loc-isla-air-supplena': 'air-supplena',
+  'loc-hotel-gessler': 'hotel-gessler',
 };
 
 export interface ResolveBoardArenaInput {

@@ -127,4 +127,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'END_TURN_DRAW_IF_ACTIVE_ENERGIES_AT_LEAST', minEnergies: 3, drawCount: 1 }],
     tags: ['official', 'location', 'air-supplena', 'hamon', 'draw'],
   },
+  {
+    id: 'loc-hotel-gessler',
+    name: 'Hotel Gessler',
+    type: 'LOCATION',
+    part: 2,
+    imageId: 'hotel-gessler',
+    assetFolder: 'locations',
+    description:
+      'El fatídico hotel donde Caesar le dio su último hamon a Joseph. Al estar en activo: Cuando un personaje es derrotado, el jugador dueño del personaje puede mover una energía unida a ese personaje hacia un aliado en su banca.',
+    effects: [{ kind: 'ON_KO_TRANSFER_ONE_ENERGY_TO_BENCH' }],
+    tags: ['official', 'location', 'hotel-gessler', 'caesar', 'hamon'],
+  },
 ];

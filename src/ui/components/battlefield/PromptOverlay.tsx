@@ -12,6 +12,7 @@ import { getStatusLabel } from '../../../engine/statuses/statusSystem';
 import type { PromptResponsePayload } from '../../../engine/types/actions';
 import type { GameState, PlayerPrompt } from '../../../engine/types/state';
 import { CardView } from '../cards/CardView';
+import { EnergyBadge } from '../cards/EnergyBadge';
 
 interface PromptOverlayProps {
   state: GameState;
@@ -26,6 +27,7 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
   const [reorderIndices, setReorderIndices] = useState<number[]>([]);
   const [peekTarget, setPeekTarget] = useState<'SELF' | 'OPPONENT' | null>(null);
   const [selectedPrizeIndex, setSelectedPrizeIndex] = useState<number | null>(null);
+  const [selectedEnergyIndex, setSelectedEnergyIndex] = useState<number>(0);
 
   useEffect(() => {
     if (prompt.kind === 'DISTRIBUTE_BENCH_DAMAGE') {
@@ -45,6 +47,8 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
       setPeekTarget(null);
     } else if (prompt.kind === 'CHOOSE_PRIZE_CARD') {
       setSelectedPrizeIndex(null);
+    } else if (prompt.kind === 'TRANSFER_KO_ENERGY_TO_BENCH') {
+      setSelectedEnergyIndex(0);
     }
   }, [prompt]);
 
@@ -891,6 +895,92 @@ export function PromptOverlay({ state, prompt, onRespond }: PromptOverlayProps) 
                 <span className="block skew-x-10">
                   Enseñar ({pickedIndices.length}/{prompt.revealCount})
                 </span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {prompt.kind === 'TRANSFER_KO_ENERGY_TO_BENCH' && (
+          <div className="space-y-4">
+            <h3 className="font-jojo-display text-2xl text-[#f5efe0] uppercase">
+              {prompt.sourceLabel} — Legado de Energía
+            </h3>
+            <p className="text-xs text-zinc-300">
+              <strong className="text-[#f2c12e]">{prompt.koCharacterName}</strong> fue derrotado.
+              Elige 1 energía que tenía unida y pulsa el aliado al que deseas trasladarla (o
+              omítelo).
+            </p>
+            <div className="space-y-2">
+              <div className="font-jojo-heading text-[11px] tracking-widest text-zinc-400 uppercase">
+                1. Selecciona la energía a trasladar
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {prompt.availableEnergies.map((energy, idx) => (
+                  <button
+                    key={`ko-en-${idx}-${energy}`}
+                    type="button"
+                    onClick={() => setSelectedEnergyIndex(idx)}
+                    className={`rounded-full p-1 transition ${
+                      selectedEnergyIndex === idx
+                        ? 'ring-2 ring-[#f2c12e] bg-[#f2c12e]/20 scale-105'
+                        : 'opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <EnergyBadge type={energy} size="md" showLabel />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="font-jojo-heading text-[11px] tracking-widest text-zinc-400 uppercase">
+                2. Elige el aliado destino
+              </div>
+              <div className="flex flex-wrap justify-center gap-3">
+                {prompt.eligibleTargetInstanceIds.map((instId) => {
+                  const ally =
+                    player.active?.instanceId === instId
+                      ? player.active
+                      : player.bench.find((b) => b.instanceId === instId);
+                  if (!ally) return null;
+                  const profile = getEffectiveCharacterProfile(ally);
+                  const card = getCardById(profile.currentCardId);
+                  if (!card) return null;
+                  return (
+                    <div key={instId} className="flex flex-col items-center gap-1.5">
+                      <CardView
+                        card={card}
+                        size="md"
+                        foil={ally.isFoil ?? Boolean(player.foilCardIds?.includes(card.id))}
+                        highlighted
+                        badgeText="TRASLADAR"
+                        onClick={() =>
+                          onRespond({
+                            kind: 'TRANSFER_KO_ENERGY_TO_BENCH',
+                            energyIndex: selectedEnergyIndex,
+                            targetInstanceId: instId,
+                          })
+                        }
+                      />
+                      <span className="font-jojo-heading text-xs tracking-wider text-zinc-200">
+                        {profile.name}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() =>
+                  onRespond({
+                    kind: 'TRANSFER_KO_ENERGY_TO_BENCH',
+                    energyIndex: null,
+                  })
+                }
+                className="jojo-btn-ink -skew-x-10 px-5 py-2 font-jojo-heading text-xs tracking-widest text-zinc-200 uppercase"
+              >
+                <span className="block skew-x-10">No mover energía</span>
               </button>
             </div>
           </div>

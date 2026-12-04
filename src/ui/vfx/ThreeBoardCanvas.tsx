@@ -3559,6 +3559,276 @@ function buildAirSupplena(scene: THREE.Scene, isMobile: boolean): SceneHandles {
   return h;
 }
 
+// =============================================================================
+// ARENA 11: HOTEL GESSLER (Snowy Swiss Alps Abandoned Hotel & Caesar's Last Hamon · 1938)
+// =============================================================================
+function buildHotelGessler(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root } = h;
+
+  // Crisp Swiss Alpine winter sky & misty mountain horizon
+  scene.background = new THREE.Color(0x9bc7e6);
+  scene.fog = new THREE.FogExp2(0xc4dff2, 0.014);
+
+  // Cool winter sky bounce + dramatic diagonal golden sunbeam piercing the clouds
+  const hemi = new THREE.HemisphereLight(0xeef7ff, 0x4b5c6e, 1.25);
+  root.add(hemi);
+
+  const sunLight = new THREE.DirectionalLight(0xfff1cc, 2.25);
+  sunLight.position.set(11, 18, 8);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 48;
+  sunLight.shadow.camera.left = -16;
+  sunLight.shadow.camera.right = 16;
+  sunLight.shadow.camera.top = 14;
+  sunLight.shadow.camera.bottom = -14;
+  sunLight.shadow.bias = -0.0005;
+  root.add(sunLight);
+
+  // Procedural snow-dusted Swiss stone hall / courtyard flagstones
+  const hallTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#9aa4b0';
+      ctx.fillRect(0, 0, w, h2);
+      const tile = 64;
+      for (let y = 0; y < h2; y += tile) {
+        for (let x = 0; x < w; x += tile) {
+          const alt = ((x + y) / tile) % 2 === 0;
+          ctx.fillStyle = alt ? '#a7b2be' : '#8d97a4';
+          ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
+          ctx.strokeStyle = 'rgba(35, 42, 52, 0.38)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 2, y + 2, tile - 4, tile - 4);
+        }
+      }
+      // Subtle drifted snow patches along edges
+      ctx.fillStyle = 'rgba(240, 248, 255, 0.45)';
+      ctx.fillRect(0, 0, w, 26);
+      ctx.fillRect(0, h2 - 26, w, 26);
+      ctx.fillRect(0, 0, 26, h2);
+      ctx.fillRect(w - 26, 0, 26, h2);
+    },
+    2,
+    2,
+  );
+  h.textures.push(hallTex);
+
+  // Sculpted snow-covered Alpine slope around the perimeter
+  const snowMat = new THREE.MeshStandardMaterial({
+    color: 0xeaf4fc,
+    roughness: 0.78,
+    metalness: 0.05,
+  });
+  const snowFloor = new THREE.Mesh(new THREE.PlaneGeometry(42, 30), snowMat);
+  snowFloor.rotation.x = -Math.PI / 2;
+  snowFloor.receiveShadow = true;
+  root.add(snowFloor);
+
+  // Central abandoned Hotel Gessler stone floor slab
+  const slab = new THREE.Mesh(
+    new THREE.BoxGeometry(13.2, 0.14, 8.0),
+    new THREE.MeshStandardMaterial({ map: hallTex, roughness: 0.82, metalness: 0.08 }),
+  );
+  slab.position.y = 0.03;
+  slab.receiveShadow = true;
+  root.add(slab);
+
+  // Materials for Hotel Gessler facade, spires, ruins & alpine pines
+  const hotelStoneMat = new THREE.MeshStandardMaterial({ color: 0x6c737d, roughness: 0.86 });
+  const hotelTrimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.65 });
+  const roofSlateMat = new THREE.MeshStandardMaterial({ color: 0x2c3440, roughness: 0.6, metalness: 0.25 });
+  const darkWindowMat = new THREE.MeshStandardMaterial({ color: 0x151a22, roughness: 0.25, metalness: 0.5 });
+  const pineGreenMat = new THREE.MeshStandardMaterial({ color: 0x1f4a38, roughness: 0.88 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x473022, roughness: 0.9 });
+  const peakRockMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
+
+  // Grand Twin-Towered Abandoned Swiss Hotel Facade (matching Hotel Gessler.png!)
+  const hotel = new THREE.Group();
+  hotel.position.set(0, 0, -6.4);
+
+  // Central hotel wing
+  const centerBody = new THREE.Mesh(new THREE.BoxGeometry(6.2, 3.2, 2.2), hotelStoneMat);
+  centerBody.position.set(0, 1.6, 0);
+  centerBody.castShadow = true;
+  const centerCornice = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.22, 2.4), hotelTrimMat);
+  centerCornice.position.set(0, 3.25, 0);
+  const centerArch = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.7, 0.3), darkWindowMat);
+  centerArch.position.set(0, 0.9, 1.05);
+  const centerBalcony = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.24, 0.6), hotelTrimMat);
+  centerBalcony.position.set(0, 1.9, 1.2);
+  hotel.add(centerBody, centerCornice, centerArch, centerBalcony);
+
+  // Twin side towers with mansard roofs & lightning-rod spires
+  for (const side of [-1, 1]) {
+    const tx = side * 3.8;
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.1, 2.5), hotelStoneMat);
+    tower.position.set(tx, 2.05, 0.25);
+    tower.castShadow = true;
+    const towerTrim = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.22, 2.75), hotelTrimMat);
+    towerTrim.position.set(tx, 4.15, 0.25);
+    const mansard = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.45, 1.15, 4), roofSlateMat);
+    mansard.rotation.y = Math.PI / 4;
+    mansard.position.set(tx, 4.82, 0.25);
+    const snowCap = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 1.05, 0.25, 4), snowMat);
+    snowCap.rotation.y = Math.PI / 4;
+    snowCap.position.set(tx, 5.28, 0.25);
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.1, 6), roofSlateMat);
+    spire.position.set(tx, 5.9, 0.25);
+    // Dark tall hotel windows
+    for (const wy of [1.2, 2.8]) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.14), darkWindowMat);
+      win.position.set(tx, wy, 1.48);
+      hotel.add(win);
+    }
+    hotel.add(tower, towerTrim, mansard, snowCap, spire);
+  }
+  root.add(hotel);
+
+  // Jagged Snow-Capped Swiss Alpine Mountain Peaks in far background
+  const peaks: [number, number, number, number][] = [
+    [-11.2, -7.8, 3.8, 6.2],
+    [-7.6, -8.8, 3.2, 5.1],
+    [7.8, -8.6, 3.4, 5.4],
+    [11.4, -7.6, 4.0, 6.5],
+  ];
+  for (const [px, pz, rad, ht] of peaks) {
+    const mtn = new THREE.Mesh(new THREE.ConeGeometry(rad, ht, 5), peakRockMat);
+    mtn.position.set(px, ht / 2 - 0.1, pz);
+    mtn.rotation.y = px * 0.3;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.56, ht * 0.52, 5), snowMat);
+    cap.position.set(px, ht * 0.74, pz);
+    cap.rotation.y = px * 0.3;
+    root.add(mtn, cap);
+  }
+
+  // Snow-Laden Alpine Pine Trees framing both flanks (gently swaying in the wind)
+  const pineCoords: [number, number, number][] = [
+    [-8.6, -4.4, 1.15],
+    [-9.4, -1.5, 1.0],
+    [-8.4, 1.8, 1.1],
+    [-9.0, 4.5, 0.95],
+    [8.6, -4.4, 1.1],
+    [9.4, -1.4, 1.05],
+    [8.4, 1.9, 1.15],
+    [9.0, 4.4, 0.95],
+  ];
+  pineCoords.forEach(([tx, tz, sc], i) => {
+    const tree = new THREE.Group();
+    tree.position.set(tx, 0, tz);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.2 * sc, 1.0 * sc, 6), trunkMat);
+    trunk.position.y = 0.5 * sc;
+    const boughs = new THREE.Group();
+    boughs.position.y = 0.9 * sc;
+    for (let tier = 0; tier < 3; tier++) {
+      const r = (1.05 - tier * 0.24) * sc;
+      const th = (1.15 - tier * 0.15) * sc;
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(r, th, 7), pineGreenMat);
+      cone.position.y = tier * 0.65 * sc + 0.4 * sc;
+      cone.castShadow = true;
+      const frost = new THREE.Mesh(new THREE.ConeGeometry(r * 0.72, th * 0.48, 7), snowMat);
+      frost.position.y = tier * 0.65 * sc + 0.66 * sc;
+      boughs.add(cone, frost);
+    }
+    tree.add(trunk, boughs);
+    root.add(tree);
+    h.swayers.push({ obj: boughs, ampZ: 0.04, speed: 1.5 + (i % 3) * 0.2, phase: i * 1.1 });
+  });
+
+  // Iconic Broken Stone Cross & Glowing Golden Sunbeam Shaft (Caesar's Last Stand!)
+  const crossGroup = new THREE.Group();
+  crossGroup.position.set(7.1, 0.16, -2.5);
+  crossGroup.rotation.y = -0.35;
+  const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 1.7), hotelTrimMat);
+  const crossH = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.22, 0.5), hotelTrimMat);
+  crossH.position.z = -0.25;
+  crossGroup.add(crossV, crossH);
+  root.add(crossGroup);
+
+  // Translucent Golden Sunbeam Shaft piercing down onto the ruins
+  const sunbeam = new THREE.Mesh(
+    new THREE.ConeGeometry(1.45, 7.2, 16, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0xffe899,
+      transparent: true,
+      opacity: 0.13,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  sunbeam.position.set(6.5, 3.2, -2.3);
+  sunbeam.rotation.z = -0.22;
+  root.add(sunbeam);
+
+  // Floating Golden-Crimson Hamon Bubble Orbs (Caesar's final bubble!)
+  const bubbleMat = new THREE.MeshStandardMaterial({
+    color: 0xfde047,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 0.75,
+    transparent: true,
+    opacity: 0.78,
+    roughness: 0.1,
+    metalness: 0.3,
+  });
+  h.pulsers.push({ mat: bubbleMat, base: 0.65, amp: 0.35, speed: 2.2, phase: 0 });
+  const bubbleSpots: [number, number, number, number][] = [
+    [-6.6, 1.5, -2.4, 0.28],
+    [6.9, 1.6, -2.4, 0.34],
+    [-6.8, 1.4, 2.5, 0.24],
+    [6.7, 1.35, 2.6, 0.26],
+  ];
+  bubbleSpots.forEach(([bx, by, bz, br], i) => {
+    const bubble = new THREE.Mesh(new THREE.SphereGeometry(br, 14, 14), bubbleMat);
+    bubble.position.set(bx, by, bz);
+    root.add(bubble);
+    h.bobbers.push({ obj: bubble, baseY: by, ampY: 0.25, speed: 1.7 + i * 0.2, phase: i * 1.4 });
+  });
+
+  // 2 Warm Golden Entrance Lantern PointLights (<= 2 dynamic lights rule)
+  const lanternL = new THREE.PointLight(0xffd27d, 4.2, 14, 1.6);
+  lanternL.position.set(-5.8, 2.5, -3.5);
+  const lanternR = new THREE.PointLight(0xffd27d, 4.2, 14, 1.6);
+  lanternR.position.set(6.5, 2.5, -2.3);
+  root.add(lanternL, lanternR);
+
+  // Duel Zone Frame + GLSL Golden Hamon / Ice Aura
+  addDuelZoneFrame(root, 0x38bdf8, 0xfacc15, h.pulsers);
+  const aura = createFloorAura(3.4, 0x38bdf8, 0xfacc15);
+  aura.mesh.position.y = 0.11;
+  root.add(aura.mesh);
+  h.shaderUniforms.push(aura.uniforms);
+
+  // Falling Swiss Alpine Snowflakes + Rising Golden Hamon Sparks
+  const orbTex = makeSpriteTexture('ORB');
+  h.textures.push(orbTex);
+  const snow = createParticleSystem(
+    isMobile ? 85 : 170,
+    0xffffff,
+    0.26,
+    { minX: -12.5, maxX: 12.5, minY: 0.2, maxY: 9.5, minZ: -8.5, maxZ: 8.5 },
+    'PETAL',
+    orbTex,
+    0.85,
+  );
+  const hamonGlow = createParticleSystem(
+    isMobile ? 35 : 65,
+    0xfde047,
+    0.24,
+    { minX: -9.5, maxX: 9.5, minY: 0.2, maxY: 6.0, minZ: -6.5, maxZ: 6.5 },
+    'RISE',
+    orbTex,
+    0.72,
+  );
+  h.particles.push(snow, hamonGlow);
+  root.add(snow.points, hamonGlow.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
@@ -3570,6 +3840,7 @@ const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'roma-colosseum': 0xf43f5e,
   'venecia-canals': 0x06b6d4,
   'air-supplena': 0xfacc15,
+  'hotel-gessler': 0x9bc7e6,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -3594,6 +3865,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildVeneciaCanals(scene, isMobile);
     case 'air-supplena':
       return buildAirSupplena(scene, isMobile);
+    case 'hotel-gessler':
+      return buildHotelGessler(scene, isMobile);
   }
 }
 
