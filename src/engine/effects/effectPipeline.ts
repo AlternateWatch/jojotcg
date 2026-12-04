@@ -996,10 +996,17 @@ export function resolveEndOfTurnEffects(
 
     // 2. Burn (10 fixed damage at end of affected player's turn)
     if (character.statuses.burn?.active) {
+      const activeLocBurnOverride = state.activeLocation
+        ? getLocationCard(state.activeLocation.cardId)?.effects.find(
+            (e): e is Extract<typeof e, { kind: 'FIRE_DAMAGE_BONUS_AND_BURN_DAMAGE_OVERRIDE' }> =>
+              e.kind === 'FIRE_DAMAGE_BONUS_AND_BURN_DAMAGE_OVERRIDE',
+          )
+        : undefined;
+      const burnAmount = activeLocBurnOverride?.burnDamage ?? character.statuses.burn.damagePerTurn;
       dealDamageToCharacter(state, eventsOut, {
         targetPlayerId: endingPlayerId,
         targetInstanceId: instId,
-        amount: character.statuses.burn.damagePerTurn,
+        amount: burnAmount,
         source: 'BURN',
         attackerPlayerId: opponentId,
         rng,

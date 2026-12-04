@@ -10,7 +10,8 @@ export type BoardArenaId =
   | 'venecia-canals'
   | 'air-supplena'
   | 'hotel-gessler'
-  | 'skeleton-heel-stone';
+  | 'skeleton-heel-stone'
+  | 'isla-volcan';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -140,6 +141,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Cráter circular de piedra antigua bajo luna alpina, pista de carros concéntrica, pilares megalíticos con antorchas de fuego vivo, foso central, estandartes de piedra y ráfagas de viento de Wamuu.',
   },
+  {
+    id: 'isla-volcan',
+    name: 'Isla Volcán',
+    subtitle: 'Cráter en Erupción · Isla de Vulcano 1939',
+    partLabel: 'Parte 2',
+    accentHex: '#ff4500',
+    features:
+      'Caldera basáltica rodeada de ríos de lava fundida GLSL, cono volcánico en erupción con llamas y columna de ceniza, mar Tirreno en los bordes, grietas incandescentes y lluvia de brasas.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -159,6 +169,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-isla-air-supplena': 'air-supplena',
   'loc-hotel-gessler': 'hotel-gessler',
   'loc-piedra-del-tacon-esqueleto': 'skeleton-heel-stone',
+  'loc-isla-volcan': 'isla-volcan',
 };
 
 export interface ResolveBoardArenaInput {

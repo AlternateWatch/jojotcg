@@ -127,7 +127,7 @@ describe('Combat Clarity & Three.js VFX Classifier', () => {
   });
 
   it('defaults to 2D playmat in auto mode and dynamically activates 3D arenas when a Location card is played', () => {
-    expect(BOARD_ARENAS).toHaveLength(12);
+    expect(BOARD_ARENAS).toHaveLength(13);
 
     // Base state (auto, no active Location card) -> 2D Playmat (null)
     expect(resolveBoardArenaId({ preference: 'auto', activeLocationCardId: null })).toBeNull();
@@ -206,6 +206,12 @@ describe('Combat Clarity & Three.js VFX Classifier', () => {
         activeLocationCardId: 'loc-piedra-del-tacon-esqueleto',
       }),
     ).toBe('skeleton-heel-stone');
+    expect(
+      resolveBoardArenaId({
+        preference: 'auto',
+        activeLocationCardId: 'loc-isla-volcan',
+      }),
+    ).toBe('isla-volcan');
 
     // Manual off disables 3D; otherwise 3D arenas are strictly bound to Location cards
     expect(resolveBoardArenaId({ preference: 'off', activeLocationCardId: 'loc-ogre-street' })).toBeNull();

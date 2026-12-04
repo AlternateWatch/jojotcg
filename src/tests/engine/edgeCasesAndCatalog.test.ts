@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(12);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(13);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -3515,5 +3515,52 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     });
     expect(state.players.P2.active!.currentHp).toBe(100);
     expect(state.players.P1.active!.currentHp).toBe(80);
+  });
+
+  it('supports Isla Volcán (Location, Part 2): +10 dmg on Fire-energy attacks, 20 Burn dmg at end of turn, and Part 2 volcano finale stage binding', () => {
+    const headsRng = { ...createSeededRng(1), flipCoin: () => 'HEADS' as const };
+
+    // 1. Play Isla Volcán; non-Fire attack (Tentáculos de Carne: 1 COLORLESS, 20 dmg) gets +0 bonus
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-esidisi',
+      p1ActiveEnergies: ['FIRE', 'FIRE'],
+      p1Hand: ['loc-isla-volcan'],
+      p2ActiveId: 'char-dio', // 160 HP
+      phase: 'PREPARATION',
+    });
+    state = mustDispatch(state, { type: 'PLAY_LOCATION', playerId: 'P1', handIndex: 0 });
+    expect(state.activeLocation?.cardId).toBe('loc-isla-volcan');
+
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(state, {
+      type: 'USE_ATTACK',
+      playerId: 'P1',
+      attackId: 'atk-tentaculos-de-carne',
+    });
+    expect(state.players.P2.active!.currentHp).toBe(140); // 160 - 20 (no Fire bonus)
+
+    // 2. Fire-energy attack (Erratic Blaze King: 2 FIRE, 70 dmg + HEADS Burn) deals 70 + 10 = 80 dmg -> 140 - 80 = 60 HP
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P2' });
+    state = mustDispatch(state, { type: 'ENTER_COMBAT_PHASE', playerId: 'P1' });
+    state = mustDispatch(
+      state,
+      {
+        type: 'USE_ATTACK',
+        playerId: 'P1',
+        attackId: 'atk-erratic-blaze-king',
+      },
+      headsRng,
+    );
+    expect(state.players.P2.active!.currentHp).toBe(60); // 140 - (70 + 10)
+    expect(state.players.P2.active!.statuses.burn?.active).toBe(true);
+
+    // 3. End of P2's turn: Burn deals 20 damage (instead of 10) -> 60 - 20 = 40 HP!
+    state = mustDispatch(state, { type: 'END_TURN', playerId: 'P2' });
+    expect(state.players.P2.active!.currentHp).toBe(40);
+
+    // 4. Part 2 finale stage (p2-s20) starts with Isla Volcán active
+    const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2);
+    const volcanoStage = part2?.stages.find((s) => s.id === 'p2-s20');
+    expect(volcanoStage?.initialLocationId).toBe('loc-isla-volcan');
   });
 });

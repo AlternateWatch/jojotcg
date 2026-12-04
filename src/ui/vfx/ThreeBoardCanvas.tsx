@@ -265,6 +265,60 @@ const MIST_FRAG = /* glsl */ `
   }
 `;
 
+const LAVA_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const LAVA_FRAG = /* glsl */ `
+  varying vec2 vUv;
+  uniform float uTime;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.54;
+    for (int i = 0; i < 3; i++) {
+      v += a * noise(p);
+      p *= 2.08;
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  void main() {
+    vec2 uv = vUv * 5.2;
+    float t = uTime * 0.28;
+    float warp = fbm(uv + vec2(t, -t * 0.6));
+    float magma = fbm(uv * 1.35 + vec2(warp * 1.4 - t * 0.5, warp * 1.1 + t * 0.35));
+    // Dark cooled basalt crust with glowing incandescent lava fissures
+    float heat = smoothstep(0.36, 0.74, magma);
+    float hotCore = smoothstep(0.64, 0.86, magma);
+    vec3 crust = vec3(0.08, 0.04, 0.04);
+    vec3 redMagma = vec3(0.88, 0.16, 0.02);
+    vec3 brightLava = vec3(1.0, 0.72, 0.14);
+    vec3 col = mix(crust, redMagma, heat);
+    col = mix(col, brightLava, hotCore);
+    float pulse = 0.92 + 0.08 * sin(uTime * 2.4 + magma * 6.0);
+    gl_FragColor = vec4(col * pulse, 1.0);
+  }
+`;
+
 // ============================================================================
 // TEXTURE & SPRITE HELPERS (PBR Bump + Soft Particle Sprites + PMREM Env)
 // ============================================================================
@@ -4044,6 +4098,254 @@ function buildSkeletonHeelStone(scene: THREE.Scene, isMobile: boolean): SceneHan
   return h;
 }
 
+// =============================================================================
+// ARENA 13: ISLA VOLCÁN (Erupting Caldera, GLSL Molten Lava & Tyrrhenian Sea · 1939)
+// =============================================================================
+function buildIslaVolcan(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root } = h;
+
+  // Dramatic volcanic haze over deep Mediterranean twilight-blue sky
+  scene.background = new THREE.Color(0x160a08);
+  scene.fog = new THREE.FogExp2(0x240e09, 0.022);
+
+  // Fiery magma underglow + smoky sky bounce
+  const hemi = new THREE.HemisphereLight(0xffb07c, 0x5c1808, 1.15);
+  root.add(hemi);
+
+  const sunLight = new THREE.DirectionalLight(0xffcb8c, 1.65);
+  sunLight.position.set(10, 18, 7);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 48;
+  sunLight.shadow.camera.left = -16;
+  sunLight.shadow.camera.right = 16;
+  sunLight.shadow.camera.top = 14;
+  sunLight.shadow.camera.bottom = -14;
+  sunLight.shadow.bias = -0.0005;
+  root.add(sunLight);
+
+  // Procedural Cracked Volcanic Basalt Plateau Texture + Bump Map
+  const basaltTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#221d1d';
+      ctx.fillRect(0, 0, w, h2);
+      // Polygonal volcanic rock slabs
+      for (let i = 0; i < 42; i++) {
+        const rx = ((i * 97) % 480) + 16;
+        const ry = ((i * 131) % 480) + 16;
+        const rad = 32 + (i % 4) * 14;
+        ctx.fillStyle = i % 2 === 0 ? '#2b2424' : '#1c1717';
+        ctx.beginPath();
+        ctx.arc(rx, ry, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Glowing hairline magma fissures across the basalt
+      ctx.strokeStyle = 'rgba(255, 92, 20, 0.42)';
+      ctx.lineWidth = 2.5;
+      for (let f = 0; f < 9; f++) {
+        ctx.beginPath();
+        const sy = (f * 61) % h2;
+        ctx.moveTo(0, sy);
+        ctx.bezierCurveTo(w * 0.3, sy + 28, w * 0.65, sy - 24, w, (sy + 40) % h2);
+        ctx.stroke();
+      }
+    },
+    3,
+    2,
+  );
+  const basaltBump = makeCanvasTexture(
+    256,
+    256,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#888888';
+      ctx.fillRect(0, 0, w, h2);
+      ctx.strokeStyle = '#181818';
+      ctx.lineWidth = 4;
+      for (let f = 0; f < 9; f++) {
+        const sy = (f * 31) % h2;
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, (sy + 20) % h2);
+        ctx.stroke();
+      }
+    },
+    3,
+    2,
+    false,
+  );
+  h.textures.push(basaltTex, basaltBump);
+
+  // Far Tyrrhenian Sea Rim (matching Isla Volcán's island-in-the-sea coastline!)
+  const seaMat = new THREE.MeshStandardMaterial({
+    color: 0x0e3b5c,
+    roughness: 0.28,
+    metalness: 0.45,
+  });
+  const seaFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 34), seaMat);
+  seaFloor.rotation.x = -Math.PI / 2;
+  seaFloor.position.y = -0.18;
+  root.add(seaFloor);
+
+  // GLSL Flowing Molten Lava Caldera Lake surrounding the basalt duel plateau
+  const lavaUniforms = { uTime: { value: 0 } };
+  h.shaderUniforms.push(lavaUniforms);
+  const lavaMat = new THREE.ShaderMaterial({
+    vertexShader: LAVA_VERT,
+    fragmentShader: LAVA_FRAG,
+    uniforms: lavaUniforms,
+  });
+  const lavaLake = new THREE.Mesh(new THREE.CircleGeometry(14.5, 40), lavaMat);
+  lavaLake.rotation.x = -Math.PI / 2;
+  lavaLake.position.y = -0.02;
+  root.add(lavaLake);
+
+  // Central Cracked Basalt Island Duel Plateau
+  const plateauMat = new THREE.MeshStandardMaterial({
+    map: basaltTex,
+    bumpMap: basaltBump,
+    bumpScale: 0.08,
+    roughness: 0.85,
+    metalness: 0.12,
+  });
+  const plateau = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.24, 7.8), plateauMat);
+  plateau.position.y = 0.04;
+  plateau.receiveShadow = true;
+  root.add(plateau);
+
+  // Sculpted Volcanic Basalt Crags & Hexagonal Rock Spires around the caldera
+  const cragMat = new THREE.MeshStandardMaterial({ color: 0x262020, roughness: 0.92, metalness: 0.08 });
+  const scorchedMat = new THREE.MeshStandardMaterial({ color: 0x3b2722, roughness: 0.88 });
+  const scrubMat = new THREE.MeshStandardMaterial({ color: 0x2d4a2b, roughness: 0.9 });
+
+  // Erupting Main Volcanic Cone at upper-center (z = -7.0)
+  const volcano = new THREE.Group();
+  volcano.position.set(0, 0, -7.0);
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 4.6, 4.2, 12), cragMat);
+  cone.position.y = 2.0;
+  cone.castShadow = true;
+  const craterGlow = new THREE.Mesh(
+    new THREE.CircleGeometry(1.42, 16),
+    new THREE.MeshBasicMaterial({ color: 0xff6a00 }),
+  );
+  craterGlow.rotation.x = -Math.PI / 2;
+  craterGlow.position.y = 4.12;
+  volcano.add(cone, craterGlow);
+  root.add(volcano);
+
+  // Giant GLSL Volumetric Eruption Plume atop the Volcano Crater
+  const eruptionFlame = createShaderFlame(0, 3.95, -7.0, {
+    scale: 2.35,
+    outerColor: 0xd91e00,
+    midColor: 0xff7b00,
+    coreColor: 0xfff5b8,
+    withLight: false,
+    phase: 0.3,
+  });
+  h.flames.push(eruptionFlame);
+  root.add(eruptionFlame.group);
+
+  // Flanking Jagged Volcanic Crags & Sparse Mediterranean Island Scrub
+  const crags: [number, number, number, number][] = [
+    [-9.2, -4.6, 2.2, 4.0],
+    [-9.6, 0.2, 1.9, 3.2],
+    [-8.8, 4.4, 2.0, 3.5],
+    [9.2, -4.6, 2.4, 4.2],
+    [9.6, 0.2, 1.8, 3.0],
+    [8.8, 4.4, 2.1, 3.6],
+  ];
+  for (const [cx, cz, rad, ht] of crags) {
+    const rock = new THREE.Mesh(new THREE.ConeGeometry(rad, ht, 6), cx < 0 ? cragMat : scorchedMat);
+    rock.position.set(cx, ht / 2 - 0.1, cz);
+    rock.rotation.y = cx * 0.4;
+    rock.castShadow = true;
+    root.add(rock);
+    // Patch of charred green coastal scrub on lower rock shelf
+    const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), scrubMat);
+    bush.position.set(cx * 0.88, 0.35, cz + 0.8);
+    root.add(bush);
+  }
+
+  // Joseph's Crashed WWII Plane Wing / Tail Debris Easter Egg on lower-left crag
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.72, roughness: 0.38 });
+  const planeDebris = new THREE.Group();
+  planeDebris.position.set(-7.6, 0.42, 3.4);
+  planeDebris.rotation.set(0.18, 0.55, -0.25);
+  const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 1.8, 8), metalMat);
+  fuselage.rotation.z = Math.PI / 2;
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 2.3), metalMat);
+  planeDebris.add(fuselage, wing);
+  root.add(planeDebris);
+
+  // 4 Glowing Magma Fissure Vents with GLSL Roaring Flames (2 dynamic lights!)
+  const ventCoords: [number, number][] = [
+    [-7.3, -2.8],
+    [-7.3, 2.6],
+    [7.3, -2.8],
+    [7.3, 2.6],
+  ];
+  ventCoords.forEach(([vx, vz], i) => {
+    const mound = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.78, 0.55, 8), cragMat);
+    mound.position.set(vx, 0.25, vz);
+    root.add(mound);
+
+    const flame = createShaderFlame(vx, 0.48, vz, {
+      scale: 1.38,
+      outerColor: 0xe62400,
+      midColor: 0xff8c1a,
+      coreColor: 0xfff6c2,
+      lightColor: 0xff5a14,
+      lightIntensity: 6.2,
+      lightDistance: 16,
+      withLight: i === 0 || i === 3,
+      phase: i * 1.6,
+    });
+    h.flames.push(flame);
+    root.add(flame.group);
+  });
+
+  // Duel Zone Frame + GLSL Incandescent Magma Aura
+  addDuelZoneFrame(root, 0xff5500, 0xfacc15, h.pulsers);
+  const aura = createFloorAura(3.4, 0xff4500, 0xfacc15);
+  aura.mesh.position.y = 0.17;
+  root.add(aura.mesh);
+  h.shaderUniforms.push(aura.uniforms);
+
+  // GLSL Billowing Volcanic Ash / Heat Smoke Veil
+  const ashVeil = createMistLayer(28, 18, 0.65, 0x453532, 0.18, 0.85, 0.25);
+  h.shaderUniforms.push(ashVeil.uniforms);
+  root.add(ashVeil.mesh);
+
+  // Rising Incandescent Volcanic Embers & Falling Ash
+  const orbTex = makeSpriteTexture('ORB');
+  h.textures.push(orbTex);
+  const embers = createParticleSystem(
+    isMobile ? 95 : 190,
+    0xff7b1a,
+    0.34,
+    { minX: -12, maxX: 12, minY: 0.1, maxY: 8.8, minZ: -8.0, maxZ: 7.5 },
+    'RISE',
+    orbTex,
+    0.92,
+  );
+  const ash = createParticleSystem(
+    isMobile ? 55 : 105,
+    0x9ca3af,
+    0.22,
+    { minX: -12, maxX: 12, minY: 0.2, maxY: 8.5, minZ: -8.0, maxZ: 8.0 },
+    'PETAL',
+    orbTex,
+    0.55,
+  );
+  h.particles.push(embers, ash);
+  root.add(embers.points, ash.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
@@ -4057,6 +4359,7 @@ const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'air-supplena': 0xfacc15,
   'hotel-gessler': 0x9bc7e6,
   'skeleton-heel-stone': 0x38bdf8,
+  'isla-volcan': 0xff5500,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -4085,6 +4388,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildHotelGessler(scene, isMobile);
     case 'skeleton-heel-stone':
       return buildSkeletonHeelStone(scene, isMobile);
+    case 'isla-volcan':
+      return buildIslaVolcan(scene, isMobile);
   }
 }
 

@@ -151,4 +151,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'EXTRA_BASIC_ENERGY_ATTACHMENTS_PER_TURN', extraAttachments: 1 }],
     tags: ['official', 'location', 'skeleton-heel-stone', 'wamuu', 'chariot', 'energy'],
   },
+  {
+    id: 'loc-isla-volcan',
+    name: 'Isla Volcán',
+    type: 'LOCATION',
+    part: 2,
+    imageId: 'isla-volcan',
+    assetFolder: 'locations',
+    description:
+      'Una pequeña isla con un volcán cerca de Cerdeña. Al estar en activo: Los ataques que usen alguna energía de fuego infligen 10 puntos de daño extra. Además, el daño por quemadura al final del turno pasa a ser de 20 puntos (en lugar de 10).',
+    effects: [{ kind: 'FIRE_DAMAGE_BONUS_AND_BURN_DAMAGE_OVERRIDE', bonusDamage: 10, burnDamage: 20 }],
+    tags: ['official', 'location', 'volcano', 'fire', 'burn', 'kars'],
+  },
 ];

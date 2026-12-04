@@ -198,6 +198,11 @@ export function getLocationDamageBonusForCharacter(
       attack?.energyCost.includes('WATER')
     ) {
       bonus += eff.bonusDamage;
+    } else if (
+      eff.kind === 'FIRE_DAMAGE_BONUS_AND_BURN_DAMAGE_OVERRIDE' &&
+      attack?.energyCost.includes('FIRE')
+    ) {
+      bonus += eff.bonusDamage;
     }
   }
   return bonus;

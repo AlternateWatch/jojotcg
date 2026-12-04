@@ -320,6 +320,11 @@ export type LocationEffect =
   | {
       kind: 'EXTRA_BASIC_ENERGY_ATTACHMENTS_PER_TURN';
       extraAttachments: number;
+    }
+  | {
+      kind: 'FIRE_DAMAGE_BONUS_AND_BURN_DAMAGE_OVERRIDE';
+      bonusDamage: number;
+      burnDamage: number;
     };
 
 export interface LocationCard extends BaseCard {

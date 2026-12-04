@@ -1262,6 +1262,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
       '¡JEFE FINAL DE LA PARTE 2! Kars evoluciona a la Forma de Vida Definitiva y domina incluso el Hamon del Sol. ¡Lánzalo al espacio y llévate 2 Sobres de Parte 2!',
     opponentName: 'Kars · Forma de Vida Definitiva',
     featuredCardId: 'evo-kars-ultimate',
+    initialLocationId: 'loc-isla-volcan',
     difficulty: 'HARD',
     isBoss: true,
     opponentDeckIds: buildPart1Deck(
