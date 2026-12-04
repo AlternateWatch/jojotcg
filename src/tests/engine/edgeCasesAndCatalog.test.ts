@@ -22,7 +22,7 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     expect(OFFICIAL_CARD_IMAGE_IDS.size).toBe(117);
     expect(OFFICIAL_ITEM_IMAGE_IDS.size).toBe(16);
     expect(OFFICIAL_ENERGY_IMAGE_IDS.size).toBe(8);
-    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(11);
+    expect(OFFICIAL_LOCATION_IMAGE_IDS.size).toBe(12);
 
     for (const imageId of OFFICIAL_CARD_IMAGE_IDS) {
       const filePath = path.join(
@@ -2500,6 +2500,69 @@ describe('Asset Integrity, Additional Official Card Abilities & Multi-Match AI S
     const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2)!;
     expect(part2.stages.find((s) => s.id === 'p2-s14')!.initialLocationId).toBe('loc-hotel-gessler');
     expect(part2.stages.find((s) => s.id === 'p2-s15')!.initialLocationId).toBe('loc-hotel-gessler');
+  });
+
+  it('supports Piedra del Tacón Esqueleto Location: allows both players to attach up to 2 basic energies per turn and Part 2 stages p2-s16/p2-s17 start with it', () => {
+    const projectRoot = path.resolve(process.cwd());
+    expect(
+      fs.existsSync(
+        path.join(projectRoot, 'public', 'assets', 'cards', 'locations', 'piedra-del-tacon-esqueleto.png'),
+      ),
+    ).toBe(true);
+
+    let state = buildControlledBattleState({
+      p1ActiveId: 'char-joseph-joestar',
+      p1Hand: ['loc-piedra-del-tacon-esqueleto', 'energy-light', 'energy-electric', 'energy-water'],
+      p2ActiveId: 'char-wamuu',
+      phase: 'PREPARATION',
+    });
+
+    // Play Piedra del Tacón Esqueleto
+    state = mustDispatch(state, {
+      type: 'PLAY_LOCATION',
+      playerId: 'P1',
+      handIndex: 0,
+    });
+    expect(state.activeLocation?.cardId).toBe('loc-piedra-del-tacon-esqueleto');
+
+    const activeId = state.players.P1.active!.instanceId;
+    // Attach 1st basic energy -> succeeds
+    state = mustDispatch(state, {
+      type: 'ATTACH_ENERGY',
+      playerId: 'P1',
+      handIndex: 0,
+      targetInstanceId: activeId,
+    });
+    // Attach 2nd basic energy in the SAME turn -> succeeds!
+    state = mustDispatch(state, {
+      type: 'ATTACH_ENERGY',
+      playerId: 'P1',
+      handIndex: 0,
+      targetInstanceId: activeId,
+    });
+    expect(state.players.P1.active!.attachedEnergies).toEqual(['LIGHT', 'ELECTRIC']);
+
+    // 3rd basic energy in the same turn -> blocked!
+    const thirdRes = dispatchAction(
+      state,
+      {
+        type: 'ATTACH_ENERGY',
+        playerId: 'P1',
+        handIndex: 0,
+        targetInstanceId: activeId,
+      },
+      createSeededRng(1),
+    );
+    expect(thirdRes.ok).toBe(false);
+
+    // Campaign Part 2 Skeleton Heel Stone stages (p2-s16, p2-s17) start with it
+    const part2 = CAMPAIGN_PARTS.find((p) => p.part === 2)!;
+    expect(part2.stages.find((s) => s.id === 'p2-s16')!.initialLocationId).toBe(
+      'loc-piedra-del-tacon-esqueleto',
+    );
+    expect(part2.stages.find((s) => s.id === 'p2-s17')!.initialLocationId).toBe(
+      'loc-piedra-del-tacon-esqueleto',
+    );
   });
 
   it('supports Mannish Boy (Geniecillo free bench swap after >=2 draws) and Death 13 (Guadaña + Control del Mundo de los Sueños)', () => {

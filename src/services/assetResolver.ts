@@ -179,6 +179,7 @@ export const OFFICIAL_LOCATION_IMAGE_IDS = new Set<string>([
   'venecia',
   'isla-air-supplena',
   'hotel-gessler',
+  'piedra-del-tacon-esqueleto',
 ]);
 
 export const OFFICIAL_CARD_EXTENSIONS: Record<string, 'webp'> = {

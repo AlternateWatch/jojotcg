@@ -139,4 +139,16 @@ export const LOCATION_CARDS: LocationCard[] = [
     effects: [{ kind: 'ON_KO_TRANSFER_ONE_ENERGY_TO_BENCH' }],
     tags: ['official', 'location', 'hotel-gessler', 'caesar', 'hamon'],
   },
+  {
+    id: 'loc-piedra-del-tacon-esqueleto',
+    name: 'Piedra del Tacón Esqueleto',
+    type: 'LOCATION',
+    part: 2,
+    imageId: 'piedra-del-tacon-esqueleto',
+    assetFolder: 'locations',
+    description:
+      'Antiguamente un lugar de reunión y entretenimiento, hoy elegido por Wamuu para su enfrentamiento final con Joseph. Al estar en activo: Durante la fase de preparación, ambos jugadores pueden unir hasta dos energías básicas por turno (en lugar de una).',
+    effects: [{ kind: 'EXTRA_BASIC_ENERGY_ATTACHMENTS_PER_TURN', extraAttachments: 1 }],
+    tags: ['official', 'location', 'skeleton-heel-stone', 'wamuu', 'chariot', 'energy'],
+  },
 ];

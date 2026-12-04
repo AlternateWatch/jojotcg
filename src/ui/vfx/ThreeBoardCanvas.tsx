@@ -3829,6 +3829,221 @@ function buildHotelGessler(scene: THREE.Scene, isMobile: boolean): SceneHandles 
   return h;
 }
 
+// =============================================================================
+// ARENA 12: PIEDRA DEL TACÓN ESQUELETO (Skeleton Heel Stone Chariot Colosseum · 1939)
+// =============================================================================
+function buildSkeletonHeelStone(scene: THREE.Scene, isMobile: boolean): SceneHandles {
+  const h = createEmptyHandles();
+  const { root } = h;
+
+  // Dramatic moonlit Swiss mountain night sky & cold rocky mist
+  scene.background = new THREE.Color(0x0b111c);
+  scene.fog = new THREE.FogExp2(0x111a29, 0.022);
+
+  // Crisp silver moonlight + deep slate bounce
+  const hemi = new THREE.HemisphereLight(0xa5c8f0, 0x1e293b, 0.95);
+  root.add(hemi);
+
+  const moonLight = new THREE.DirectionalLight(0xd8ecff, 1.85);
+  moonLight.position.set(-10, 19, -7);
+  moonLight.castShadow = true;
+  moonLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  moonLight.shadow.camera.near = 2;
+  moonLight.shadow.camera.far = 48;
+  moonLight.shadow.camera.left = -16;
+  moonLight.shadow.camera.right = 16;
+  moonLight.shadow.camera.top = 14;
+  moonLight.shadow.camera.bottom = -14;
+  moonLight.shadow.bias = -0.0005;
+  root.add(moonLight);
+
+  // Procedural Concentric Chariot Track & Ancient Cracked Megalithic Stone Texture
+  const colosseumTex = makeCanvasTexture(
+    512,
+    512,
+    (ctx, w, h2) => {
+      ctx.fillStyle = '#2d333d';
+      ctx.fillRect(0, 0, w, h2);
+      const cx = w / 2;
+      const cy = h2 / 2;
+      // Concentric weathered stone rings (matching Skeleton Heel Stone crater!)
+      for (let r = 240; r >= 48; r -= 26) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = (r / 26) % 2 === 0 ? '#3a424f' : '#2f3642';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(12, 16, 24, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      // Radial stone slab joints
+      ctx.strokeStyle = 'rgba(14, 18, 26, 0.5)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * 52, cy + Math.sin(a) * 52);
+        ctx.lineTo(cx + Math.cos(a) * 245, cy + Math.sin(a) * 245);
+        ctx.stroke();
+      }
+      // Chariot wheel rut marks in pale dust
+      ctx.strokeStyle = 'rgba(186, 210, 232, 0.16)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 155, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 178, 0, Math.PI * 2);
+      ctx.stroke();
+      // Central abyssal pit
+      const pitGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, 48);
+      pitGrad.addColorStop(0, '#04060a');
+      pitGrad.addColorStop(0.75, '#0b0f18');
+      pitGrad.addColorStop(1, '#262d38');
+      ctx.fillStyle = pitGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    1,
+    1,
+  );
+  h.textures.push(colosseumTex);
+
+  // Outer rocky alpine crater bed
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x262d38, roughness: 0.92, metalness: 0.06 });
+  const outerGround = new THREE.Mesh(new THREE.PlaneGeometry(42, 30), rockMat);
+  outerGround.rotation.x = -Math.PI / 2;
+  outerGround.receiveShadow = true;
+  root.add(outerGround);
+
+  // Main Circular Stepped Stone Chariot Track
+  const arenaFloor = new THREE.Mesh(
+    new THREE.CylinderGeometry(8.8, 9.2, 0.16, 48),
+    new THREE.MeshStandardMaterial({ map: colosseumTex, roughness: 0.84, metalness: 0.1 }),
+  );
+  arenaFloor.position.y = 0.04;
+  arenaFloor.receiveShadow = true;
+  root.add(arenaFloor);
+
+  // Raised Stepped Amphitheater Stone Rim curving around the outer flanks
+  const monolithMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.88, metalness: 0.08 });
+  const darkSlateMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.9 });
+  const rimTiers: [number, number, number][] = [
+    [9.1, 0.45, 0.25],
+    [10.2, 0.95, 0.55],
+    [11.4, 1.55, 0.85],
+  ];
+  for (const [rad, ht, yPos] of rimTiers) {
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.65, 6, 36), monolithMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.scale.set(1.12, 0.84, ht);
+    rim.position.y = yPos;
+    rim.receiveShadow = true;
+    root.add(rim);
+  }
+
+  // Megalithic Standing Monoliths / Stonehenge Pillars around the crater rim (matching the manga!)
+  const pillarSpots: [number, number, number, number][] = [
+    [-8.6, -4.4, 4.4, 0.15],
+    [-9.2, -0.8, 3.6, -0.1],
+    [-8.4, 3.6, 4.0, 0.08],
+    [8.6, -4.4, 4.6, -0.12],
+    [9.2, -0.8, 3.8, 0.12],
+    [8.4, 3.6, 4.2, -0.06],
+    [-4.2, -6.4, 4.8, 0.04],
+    [4.2, -6.4, 4.5, -0.05],
+  ];
+  for (const [px, pz, ph, tilt] of pillarSpots) {
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.54, ph, 6), monolithMat);
+    pillar.position.set(px, ph / 2, pz);
+    pillar.rotation.z = tilt;
+    pillar.castShadow = true;
+    root.add(pillar);
+  }
+
+  // Iconic Dolmen / Broken Stone Archway (upper background)
+  const dolmen = new THREE.Group();
+  dolmen.position.set(0, 0, -6.8);
+  const dLeft = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.4, 0.95), monolithMat);
+  dLeft.position.set(-1.9, 1.7, 0);
+  dLeft.castShadow = true;
+  const dRight = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.2, 0.95), monolithMat);
+  dRight.position.set(1.9, 1.6, 0);
+  dRight.castShadow = true;
+  const dLintel = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.72, 1.25), darkSlateMat);
+  dLintel.position.set(0, 3.55, 0);
+  dLintel.rotation.z = -0.04;
+  dLintel.castShadow = true;
+  dolmen.add(dLeft, dRight, dLintel);
+  root.add(dolmen);
+
+  // 4 Ancient Stone Torch Pedestals with GLSL Volumetric Roaring Flames (2 dynamic lights!)
+  const torchCoords: [number, number][] = [
+    [-7.1, -3.2],
+    [-7.1, 3.2],
+    [7.1, -3.2],
+    [7.1, 3.2],
+  ];
+  torchCoords.forEach(([tx, tz], i) => {
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 1.6, 7), darkSlateMat);
+    ped.position.set(tx, 0.8, tz);
+    ped.castShadow = true;
+    root.add(ped);
+
+    const flame = createShaderFlame(tx, 1.56, tz, {
+      scale: 1.22,
+      outerColor: 0xe83b00,
+      midColor: 0xff9d1a,
+      coreColor: 0xfff4c2,
+      lightColor: 0xff8c2b,
+      lightIntensity: 5.8,
+      lightDistance: 16,
+      withLight: i === 0 || i === 3,
+      phase: i * 1.55,
+    });
+    h.flames.push(flame);
+    root.add(flame.group);
+  });
+
+  // Duel Zone Frame + GLSL Swirling Wind/Chariot Aura (Wamuu's Wind Mode!)
+  addDuelZoneFrame(root, 0x38bdf8, 0xf59e0b, h.pulsers);
+  const aura = createFloorAura(3.6, 0x38bdf8, 0x94a3b8);
+  aura.mesh.position.y = 0.135;
+  root.add(aura.mesh);
+  h.shaderUniforms.push(aura.uniforms);
+
+  // GLSL Swirling Alpine Wind Mist + Flying Dust & Sparks
+  const windVeil = createMistLayer(28, 18, 0.45, 0x93c5fd, 0.14, 1.5, -0.35);
+  h.shaderUniforms.push(windVeil.uniforms);
+  root.add(windVeil.mesh);
+
+  const orbTex = makeSpriteTexture('ORB');
+  h.textures.push(orbTex);
+  const windDust = createParticleSystem(
+    isMobile ? 95 : 185,
+    0xcbe7ff,
+    0.26,
+    { minX: -12.5, maxX: 12.5, minY: 0.2, maxY: 6.2, minZ: -8.5, maxZ: 8.5 },
+    'SAND',
+    orbTex,
+    0.62,
+  );
+  const embers = createParticleSystem(
+    isMobile ? 35 : 65,
+    0xffa94d,
+    0.24,
+    { minX: -9.5, maxX: 9.5, minY: 0.2, maxY: 6.5, minZ: -6.5, maxZ: 6.5 },
+    'RISE',
+    orbTex,
+    0.78,
+  );
+  h.particles.push(windDust, embers);
+  root.add(windDust.points, embers.points);
+
+  return h;
+}
+
 const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'joestar-mansion': 0xff8a3d,
   'ogre-street': 0x6ea8fe,
@@ -3841,6 +4056,7 @@ const ARENA_ENV_TINT: Record<BoardArenaId, number> = {
   'venecia-canals': 0x06b6d4,
   'air-supplena': 0xfacc15,
   'hotel-gessler': 0x9bc7e6,
+  'skeleton-heel-stone': 0x38bdf8,
 };
 
 function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: boolean): SceneHandles {
@@ -3867,6 +4083,8 @@ function buildArenaScene(arenaId: BoardArenaId, scene: THREE.Scene, isMobile: bo
       return buildAirSupplena(scene, isMobile);
     case 'hotel-gessler':
       return buildHotelGessler(scene, isMobile);
+    case 'skeleton-heel-stone':
+      return buildSkeletonHeelStone(scene, isMobile);
   }
 }
 

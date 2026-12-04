@@ -174,6 +174,7 @@ export const CARD_RARITY_MAP: Record<string, CardRarity> = {
   'loc-venecia': 'RARE',
   'loc-isla-air-supplena': 'RARE',
   'loc-hotel-gessler': 'RARE',
+  'loc-piedra-del-tacon-esqueleto': 'RARE',
   'item-piedra-roja-de-aja': 'RARE',
   'item-cinta-de-caesar': 'RARE',
   'item-mechero-de-polpo': 'RARE',
@@ -375,6 +376,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-venecia',
       'loc-isla-air-supplena',
       'loc-hotel-gessler',
+      'loc-piedra-del-tacon-esqueleto',
     ],
   },
   {
@@ -600,6 +602,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-venecia',
       'loc-isla-air-supplena',
       'loc-hotel-gessler',
+      'loc-piedra-del-tacon-esqueleto',
     ],
   },
   {
@@ -886,6 +889,7 @@ export const BOOSTER_PACKS: BoosterPackDef[] = [
       'loc-venecia',
       'loc-isla-air-supplena',
       'loc-hotel-gessler',
+      'loc-piedra-del-tacon-esqueleto',
     ],
   },
 ];

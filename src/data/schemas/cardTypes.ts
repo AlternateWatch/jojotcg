@@ -316,6 +316,10 @@ export type LocationEffect =
     }
   | {
       kind: 'ON_KO_TRANSFER_ONE_ENERGY_TO_BENCH';
+    }
+  | {
+      kind: 'EXTRA_BASIC_ENERGY_ATTACHMENTS_PER_TURN';
+      extraAttachments: number;
     };
 
 export interface LocationCard extends BaseCard {

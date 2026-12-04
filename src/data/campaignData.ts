@@ -1148,6 +1148,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     featuredCardId: 'char-wamuu',
     difficulty: 'NORMAL',
     isBoss: false,
+    initialLocationId: 'loc-piedra-del-tacon-esqueleto',
     opponentDeckIds: buildPart1Deck(
       ['char-wamuu', 'char-santana'],
       [
@@ -1174,6 +1175,7 @@ const PART_2_STAGES: CampaignStageDef[] = [
     featuredCardId: 'char-wamuu',
     difficulty: 'NORMAL',
     isBoss: false,
+    initialLocationId: 'loc-piedra-del-tacon-esqueleto',
     opponentDeckIds: buildPart1Deck(
       ['char-wamuu', 'char-esidisi', 'char-kars'],
       [

@@ -9,7 +9,8 @@ export type BoardArenaId =
   | 'roma-colosseum'
   | 'venecia-canals'
   | 'air-supplena'
-  | 'hotel-gessler';
+  | 'hotel-gessler'
+  | 'skeleton-heel-stone';
 
 export type BoardArenaPreference = 'auto' | 'off';
 
@@ -130,6 +131,15 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     features:
       'Patio y hall nevado del Hotel Gessler entre picos alpinos y pinos nevados, columnas derruidas, cruz de piedra, rayo de sol atravesando las ruinas, burbujas doradas de Hamon y ventisca de nieve.',
   },
+  {
+    id: 'skeleton-heel-stone',
+    name: 'Piedra del Tacón Esqueleto',
+    subtitle: 'Coliseo de Esqueletos · Duelo de Carros 1939',
+    partLabel: 'Parte 2',
+    accentHex: '#38bdf8',
+    features:
+      'Cráter circular de piedra antigua bajo luna alpina, pista de carros concéntrica, pilares megalíticos con antorchas de fuego vivo, foso central, estandartes de piedra y ráfagas de viento de Wamuu.',
+  },
 ];
 
 export const BOARD_ARENA_BY_ID: Record<BoardArenaId, BoardArenaDef> = Object.fromEntries(
@@ -148,6 +158,7 @@ const LOCATION_TO_ARENA: Record<string, BoardArenaId> = {
   'loc-venecia': 'venecia-canals',
   'loc-isla-air-supplena': 'air-supplena',
   'loc-hotel-gessler': 'hotel-gessler',
+  'loc-piedra-del-tacon-esqueleto': 'skeleton-heel-stone',
 };
 
 export interface ResolveBoardArenaInput {

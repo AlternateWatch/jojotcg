@@ -367,9 +367,21 @@ export function isStandCompatibleWithCharacter(
 }
 
 export function getMaxEnergyAttachmentsThisTurn(state: GameState, playerId: PlayerId): number {
+  let locationBonus = 0;
+  if (state.activeLocation) {
+    const loc = getLocationCard(state.activeLocation.cardId);
+    if (loc) {
+      for (const eff of loc.effects) {
+        if (eff.kind === 'EXTRA_BASIC_ENERGY_ATTACHMENTS_PER_TURN') {
+          locationBonus += eff.extraAttachments;
+        }
+      }
+    }
+  }
   return (
     state.rules.maxEnergyAttachmentsPerTurn +
-    state.players[playerId].bonusEnergyAttachmentsThisTurn
+    state.players[playerId].bonusEnergyAttachmentsThisTurn +
+    locationBonus
   );
 }
 
