@@ -18,6 +18,8 @@ export interface BoardArenaDef {
   subtitle: string;
   partLabel: string;
   accentHex: string;
+  /** True for bright sunlit/daytime 3D arenas where UI badges need a higher-contrast dark backing */
+  isBright?: boolean;
   /** Ambient feature summary shown in Settings / Board Selector */
   features: string;
 }
@@ -45,6 +47,7 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     subtitle: 'Valle Alpino y Aldea Medieval · 1888',
     partLabel: 'Parte 1',
     accentHex: '#4ade80',
+    isBright: true,
     features:
       'Praderas verdes soleadas, árboles mecidos por el viento, casas medievales, montañas, espada (P)luck y motas doradas de luz.',
   },
@@ -72,6 +75,7 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     subtitle: 'Avenida de Manhattan al Atardecer · 1938',
     partLabel: 'Parte 2',
     accentHex: '#f59e0b',
+    isBright: true,
     features:
       'Atardecer dorado sobre Manhattan, rascacielos Art Déco, taxis amarillos de 1938, río East, puente de Brooklyn y vapor de alcantarillas.',
   },
@@ -81,6 +85,7 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     subtitle: 'Desierto Abrasador y Ruinas · 1938',
     partLabel: 'Parte 2',
     accentHex: '#eab308',
+    isBright: true,
     features:
       'Meseta desértica bajo sol abrasador, cactus órgano y saguaros, mesas de arenisca, pozo y ruinas aztecas, viento de arena y calima solar.',
   },
@@ -90,6 +95,7 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     subtitle: 'Coliseo Romano y Fuente · 1938',
     partLabel: 'Parte 2',
     accentHex: '#f43f5e',
+    isBright: true,
     features:
       'Arena del Coliseo Romano bajo sol mediterráneo, gradas de travertino con arcos, columnas clásicas, fuente de Roma, cipreses y estandartes imperiales.',
   },
@@ -99,6 +105,7 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     subtitle: 'Gran Canal y Puente de Rialto · 1938',
     partLabel: 'Parte 2',
     accentHex: '#06b6d4',
+    isBright: true,
     features:
       'Aguas turquesas del Gran Canal, puente de Rialto, palacios venecianos con contraventanas verdes, góndolas balanceándose y postes de amarre.',
   },
@@ -108,6 +115,7 @@ export const BOARD_ARENAS: BoardArenaDef[] = [
     subtitle: 'Ciudadela del Hamon y Pilar Aceitado · 1938',
     partLabel: 'Parte 2',
     accentHex: '#facc15',
+    isBright: true,
     features:
       'Patio de piedra sobre acantilados del Adriático, la Torre del Infierno (Pilar Aceitado), agujas góticas de la ciudadela y chispas doradas de Hamon.',
   },
@@ -148,4 +156,10 @@ export function resolveBoardArenaId(input: ResolveBoardArenaInput): BoardArenaId
   }
 
   return null;
+}
+
+export function isBrightLocationArena(activeLocationCardId?: string | null): boolean {
+  if (!activeLocationCardId) return false;
+  const arenaId = LOCATION_TO_ARENA[activeLocationCardId];
+  return Boolean(arenaId && BOARD_ARENA_BY_ID[arenaId]?.isBright);
 }

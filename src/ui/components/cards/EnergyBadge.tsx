@@ -15,6 +15,8 @@ interface EnergyBadgeProps {
   size?: 'xs' | 'sm' | 'md';
   showLabel?: boolean;
   count?: number;
+  /** Adds an opaque dark backing behind the badge so translucent colors stay crisp over bright 3D arenas */
+  solidBackdrop?: boolean;
 }
 
 const SIZE_CLASSES = {
@@ -29,7 +31,13 @@ const ICON_SIZES = {
   md: 15,
 };
 
-export function EnergyBadge({ type, size = 'sm', showLabel = false, count }: EnergyBadgeProps) {
+export function EnergyBadge({
+  type,
+  size = 'sm',
+  showLabel = false,
+  count,
+  solidBackdrop = false,
+}: EnergyBadgeProps) {
   const meta = ENERGY_META[type];
   const iconSize = ICON_SIZES[size];
 
@@ -63,6 +71,21 @@ export function EnergyBadge({ type, size = 'sm', showLabel = false, count }: Ene
         {renderIcon()}
         <span>{meta.label}</span>
         {count !== undefined && <span className="font-bold">×{count}</span>}
+      </span>
+    );
+  }
+
+  if (solidBackdrop) {
+    return (
+      <span
+        title={meta.label}
+        className={`inline-flex items-center justify-center rounded-full bg-[#0b090e] shadow-[0_1px_4px_rgba(0,0,0,0.85)] shrink-0`}
+      >
+        <span
+          className={`inline-flex items-center justify-center rounded-full border ${meta.bgClass} ${meta.textClass} ${SIZE_CLASSES[size]}`}
+        >
+          {renderIcon()}
+        </span>
       </span>
     );
   }

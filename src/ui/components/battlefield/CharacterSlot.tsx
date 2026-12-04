@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Package, ShieldCheck, Wind } from 'lucide-react';
+import { isBrightLocationArena } from '../../../data/boardArenas';
 import { getCardById } from '../../../data/cardRegistry';
 import {
   computeEffectiveMaxHp,
@@ -338,17 +339,37 @@ export function CharacterSlot({
         </div>
 
         {/* Attached Energies + Compact Active Buffs */}
-        {(character.attachedEnergies.length > 0 ||
-          character.attachedItems.length > 0 ||
-          character.dodgeNextAttack ||
-          character.hotBloodBonusReady ||
-          (charProfile.signatureAbility.id === 'WIND_SENSE_WAMUU' && !character.windSenseUsed) ||
-          (charProfile.signatureAbility.id === 'SUPERIOR_INTELLECT_KARS' &&
-            !character.superiorIntellectUsed)) && (
-          <div className="flex flex-wrap items-center justify-center gap-1">
-            {character.attachedEnergies.map((energy, i) => (
-              <EnergyBadge key={`${character.instanceId}-en-${i}`} type={energy} size="xs" />
-            ))}
+        {(() => {
+          const brightArena = isBrightLocationArena(state.activeLocation?.cardId);
+          if (
+            !(
+              character.attachedEnergies.length > 0 ||
+              character.attachedItems.length > 0 ||
+              character.dodgeNextAttack ||
+              character.hotBloodBonusReady ||
+              (charProfile.signatureAbility.id === 'WIND_SENSE_WAMUU' && !character.windSenseUsed) ||
+              (charProfile.signatureAbility.id === 'SUPERIOR_INTELLECT_KARS' &&
+                !character.superiorIntellectUsed)
+            )
+          ) {
+            return null;
+          }
+          return (
+            <div
+              className={`flex flex-wrap items-center justify-center gap-1 ${
+                brightArena
+                  ? 'rounded-md border border-[#060508]/90 bg-[#0b090e]/85 px-1.5 py-0.5 shadow-[0_2px_6px_rgba(0,0,0,0.65)] backdrop-blur-[2px]'
+                  : ''
+              }`}
+            >
+              {character.attachedEnergies.map((energy, i) => (
+                <EnergyBadge
+                  key={`${character.instanceId}-en-${i}`}
+                  type={energy}
+                  size="xs"
+                  solidBackdrop={brightArena}
+                />
+              ))}
             {character.attachedItems.map((it) => {
               const itemCard = getCardById(it.cardId);
               const itemIsFoil = it.isFoil ?? Boolean(ownerFoilIds?.includes(it.cardId));
@@ -397,13 +418,14 @@ export function CharacterSlot({
                 VACÍO
               </span>
             )}
-            {character.hotBloodBonusReady && (
-              <span className="border border-[#060508] bg-[#ff6b1a] px-1 py-0.5 text-[9px] font-bold text-[#0b090e]">
-                +20
-              </span>
-            )}
-          </div>
-        )}
+              {character.hotBloodBonusReady && (
+                <span className="border border-[#060508] bg-[#ff6b1a] px-1 py-0.5 text-[9px] font-bold text-[#0b090e]">
+                  +20
+                </span>
+              )}
+            </div>
+          );
+        })()}
 
         {actionButton && (
           <button
